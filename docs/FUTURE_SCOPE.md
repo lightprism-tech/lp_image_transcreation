@@ -16,7 +16,7 @@ Potential directions and extensions for the Image Transcreation Pipeline beyond 
 
 - Single API that accepts an image and target culture and returns the transcreated image.
 - Optional web UI for upload, culture selection, and side-by-side comparison.
-- Batch processing and job queue for large volumes.
+- Job queue and managed batch service for large volumes (local batch runner exists: `scripts/run_dataset_batch.py` + `scripts/config/batch_defaults.yaml`).
 
 ---
 

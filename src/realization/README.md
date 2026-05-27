@@ -5,9 +5,11 @@ The Visual Realization module applies Stage-2 edit plans to images with mask-bas
 ## Current implementation
 
 - Object replacement:
+  - batches **non-overlapping** bboxes and runs inpaint **in parallel** within each batch (`REALIZATION_MAX_WORKERS`, default `4`)
   - prefers proper diffusers inpaint pipeline (`image + mask + prompt`)
   - falls back to FLUX image-edit endpoint (`image + mask + prompt`)
   - falls back to mock overlay if no inpaint backend is available.
+  - Azure gpt-image path honors `Retry-After` and size retries (`inpaint.py`)
 - Text replacement:
   - uses OCR region bbox + style metadata (`font_family`, `font_weight`, `font_size`, color/background) where available.
 - Actionability checks:
@@ -177,6 +179,7 @@ Merged load order: `src/realization/config/defaults.yaml` → `data/config/reali
 | Artifact gate | `artifact_gate.min_mean_abs_change`, `min_changed_pixel_ratio`, `min_p95_channel_change` | Avoid rejecting valid dark illustration edits |
 | Inpaint | `inpaint_mask_pad_pct`, `max_inpaint_prompt_passes` | Mask padding and prompt retries |
 | Text gate | `quality_gate.text_*` | Occupancy, contrast, color delta |
+| Parallelism | env `REALIZATION_MAX_WORKERS` | Concurrent inpaint for non-overlapping boxes in a batch |
 
 Example `.env`:
 
@@ -246,8 +249,8 @@ Before running realization, verify `stage2_adapted_india.json` has non-empty `ed
 
 ## Key files
 
-- `engine.py`: edit execution, text rendering, and quality gates.
-- `inpaint.py`: diffusers and FLUX backends.
+- `engine.py`: edit execution, parallel inpaint batches, text rendering, and quality gates.
+- `inpaint.py`: diffusers, FLUX, and Azure gpt-image backends.
 - `models.py`: edit action schema (`EditTextAction` includes optional style metadata).
 - `schema.py`: Stage-2 to Stage-3 plan adaptation.
 - `main.py`: CLI orchestration.

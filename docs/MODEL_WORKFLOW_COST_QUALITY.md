@@ -17,8 +17,8 @@ The target is to keep cost low while preserving output quality.
 Based on current code and configuration:
 
 - Stage 1 already runs mostly local models (`YOLO`, `BLIP`, `CLIP`, `PaddleOCR`), so recurring API cost is low.
-- Stage 2 supports `groq` or `openai` via `LLM_PROVIDER`.
-- Stage 3 uses an inpainter backend and can run with inpainting plus quality gates and fallbacks.
+- Stage 2 supports `groq` or `openai` via `LLM_PROVIDER`, with parallel per-object calls (`REASONING_MAX_WORKERS`, `REASONING_CALL_INTERVAL_S`).
+- Stage 3 uses an inpainter backend and can run with inpainting plus quality gates and fallbacks; non-overlapping boxes may inpaint in parallel (`REALIZATION_MAX_WORKERS`).
 
 This means your main recurring cloud cost is Stage 2 (LLM) and optional Stage 3 external image API usage.
 
@@ -197,8 +197,10 @@ Use separate `.env` profiles for repeatable operation.
 
 - `LLM_PROVIDER=groq`
 - `LLM_MODEL=llama-3.1-8b-instant`
+- `REASONING_MAX_WORKERS=4` with `REASONING_CALL_INTERVAL_S=0.35` (raise interval if rate-limited)
 - local realization backend active
 - stage cache enabled
+- batch runs via `python scripts/run_dataset_batch.py --target <culture>`
 
 ## Profile B: balanced_escalation
 

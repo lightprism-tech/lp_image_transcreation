@@ -10,9 +10,22 @@ policy:
     icon: SYMBOL
     symbol: SYMBOL
     logo: SYMBOL
+    flag: FLAG
   grounding_min_label_token_overlap: 1
   grounding_min_embedding_token_overlap: 2
   type_inference_min_token_overlap: 1
+  caption_type_weight_when_authoritative: 3
+  label_type_weight_when_authoritative: 1
+  caption_type_weight_default: 1
+  label_type_weight_default: 2
+  caption_authoritative_max_fused_confidence: 0.5
+  type_vocab_compat_min_jaccard: 0.02
+  substitution_min_fitness: 0.12
+  catalog_type_match_fitness_floor: 0.45
+  fitness_token_weight: 0.5
+  fitness_type_weight: 0.35
+  fitness_caption_bonus_weight: 0.15
+  person_region_target_type: CLOTHING
   use_embedding_label_grounding: true
   type_inference_stopwords:
     - a
@@ -36,6 +49,67 @@ policy:
     - front
     - la
     - de
+  detector_person_labels:
+    - person
+    - people
+  human_subject_tokens:
+    - bride
+    - groom
+    - man
+    - woman
+    - boy
+    - girl
+    - child
+    - cowboy
+    - couple
+    - people
+    - person
+    - portrait
+  human_subject_excluded_inference_types:
+    - ARCHITECTURE
+    - LANDMARK
+    - FOOD
+    - FESTIVAL
+    - SCENE
+    - PLACE
+    - EVENT
+    - FLAG
+  human_subject_default_type: CLOTHING
+  transform_type_compatibility:
+    CLOTHING:
+      - CLOTHING
+    FOOD:
+      - FOOD
+    SPORT:
+      - SPORT
+    SYMBOL:
+      - SYMBOL
+      - ART
+    ART:
+      - ART
+      - SYMBOL
+    LANDMARK:
+      - LANDMARK
+      - ARCHITECTURE
+    ARCHITECTURE:
+      - ARCHITECTURE
+      - LANDMARK
+    FLAG:
+      - FLAG
+    FESTIVAL:
+      - FESTIVAL
+      - SYMBOL
+    object:
+      - CLOTHING
+      - FOOD
+      - SPORT
+      - SYMBOL
+      - ART
+      - LANDMARK
+      - ARCHITECTURE
+      - FESTIVAL
+      - FLAG
+  rationale_target_min_token_overlap: 1
   type_label_cues:
     building: LANDMARK
     temple: LANDMARK
@@ -44,15 +118,138 @@ policy:
     tower: LANDMARK
     palace: LANDMARK
     monument: LANDMARK
+    bride: CLOTHING
+    groom: CLOTHING
+    cowboy: CLOTHING
+    costume: CLOTHING
+    hat: CLOTHING
+    jeans: CLOTHING
+    wedding: FESTIVAL
+    ghost: SYMBOL
+    bear: SYMBOL
+    inflatable: SYMBOL
     ninja: SYMBOL
     origami: SYMBOL
     fan: SYMBOL
     plant: SYMBOL
     silhouette: SYMBOL
+    flag: FLAG
+    national flag: FLAG
     sushi: FOOD
     ramen: FOOD
     burger: FOOD
+    hotdog: FOOD
+    hot dog: FOOD
+    kebab: FOOD
+    gyro: FOOD
+    sausage: FOOD
+    chicken: FOOD
+    beef: FOOD
+    pancake: FOOD
     kimono: CLOTHING
+  strict_kb_grounded_transforms: false
+  min_cultural_density: 2
+  allow_cross_type_forced_fallback: false
+  enable_llm_placeholder_classifier: true
+  default_source_culture: Unknown
+  default_unknown_target_label: Unknown
+  default_object_type: object
+  preserve_confidence_cap: 0.54
+  catalog_type_match_score_floor: 0.55
+  grounded_fallback_confidence: 0.55
+  forced_fallback_confidence: 0.51
+  scene_mismatch_threshold: 0.85
+  scene_override_confidence: 0.6
+  default_canvas_width: 1024
+  default_canvas_height: 1024
+  scene_override_object_id: 900000
+  region_replace_object_id_base: 100000
+  grounding_embedding_top_k: 8
+  min_signal_token_length: 2
+  grounding_min_token_length: 3
+  perception_settings_path: src/perception/config/settings.yaml
+  scene_override_allowed_image_types:
+    - infographic
+    - poster
+    - ui
+  text_edit_image_types:
+    - document
+    - poster
+    - ui
+    - social_media
+    - infographic
+    - ad
+  region_replace_image_types:
+    - infographic
+    - document
+    - poster
+  no_action_warning_image_types:
+    - infographic
+    - document
+    - poster
+  western_context_token: western
+  scene_override_tokens_use_prompt_list: true
+  text_edits:
+    max_per_image: 8
+    min_ocr_length: 2
+    neighbor_context_max_chars: 500
+    global_rewrite_token: global
+    global_rewrite_template: "{target_culture} local"
+    placeholder_min_compact_len: 3
+    placeholder_min_hits: 2
+    placeholder_classifier_min_len: 8
+    placeholder_classifier_max_chars: 200
+    placeholder_ambiguous_min_words: 4
+    placeholder_ambiguous_unique_ratio: 0.65
+    placeholder_ambiguous_long_min_words: 8
+    placeholder_ambiguous_long_unique_ratio: 0.8
+  text_rewrite_sizing:
+    default_font_size: 14
+    min_char_width: 5.0
+    char_width_font_ratio: 0.55
+    line_height_font_ratio: 1.35
+    min_max_chars: 8
+    max_max_chars: 200
+    fallback_len_multiplier: 1.3
+    fallback_min_chars: 12
+    min_len_ratio: 0.45
+    max_len_ratio: 1.55
+    min_absolute_len: 2
+    overflow_penalty: 2.5
+  infographic_mode:
+    min_confidence: 0.5
+    min_text_count: 6
+    min_icon_cluster_count: 3
+    person_min_confidence: 0.72
+    preserve_min_confidence_with_icon: 0.65
+    person_context_tokens:
+      - portrait
+      - photo
+      - real person
+    semantic_preserve_types:
+      - icon
+      - symbol
+      - logo
+    row_geometry:
+      left_band_ratio: 0.35
+      min_row_height: 10
+      max_row_width_ratio: 0.75
+      merge_gap_px: 6
+      row_gap_px: 8
+      min_row_width: 24
+      min_row_height_bbox: 12
+  scene_override:
+    max_elements_in_target: 3
+    original_label: scene region
+    target_suffix_with_details: "{target_culture} {scene_name} cultural infographic with {details}"
+    target_suffix_with_scene: "{target_culture} {scene_name} cultural infographic"
+    target_suffix_default: "{target_culture} cultural infographic"
+    environment_target_template: "{target_culture} cultural environment"
+    visual_attributes:
+      shape: full frame composition
+      color_template: "{target_culture} culturally consistent palette"
+      texture: environment-level realistic texture
+      context_palette: culturally consistent palette
 
 prompts:
   tokens:
@@ -180,7 +377,9 @@ prompts:
       LLM-first decision policy:
       - Use scene context and cultural knowledge to choose the best substitute for {target_culture}.
       - Prefer concrete, visually drawable nouns suitable for a bounded image edit (icon/landmark/food/object).
+      - For person/human regions (labels or captions mentioning bride, groom, man, woman, cowboy, etc.): only CLOTHING or accessory substitutes; never buildings, landmarks, or food as target_object.
       - Set action to "transform" when a clear, culturally appropriate substitute exists; otherwise "preserve".
+      - target_object must match the stated substitute in rationale (do not say Mandap in rationale and Temple in target_object).
       - target_object should name the substitute you want (e.g. "Taj Mahal", "Samosa", "Peacock") — a later step will map it to the knowledge base catalog.
       - Do not use broad abstractions ("culture", "tradition", "lifestyle") as target_object.
       - Confidence: >=0.75 strong fit, 0.55-0.74 usable, <0.55 preserve.

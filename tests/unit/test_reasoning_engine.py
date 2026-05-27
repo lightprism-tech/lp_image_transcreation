@@ -14,6 +14,11 @@ from src.reasoning.engine import (
     _dedupe_transformations_by_original,
     _ground_llm_target_to_kb,
     _reasoning_strategy,
+    _is_human_subject,
+    _validate_reasoning_for_object,
+    _reconcile_preservations_and_transformations,
+    _select_scene_adaptation,
+    _types_allow_transform,
 )
 from src.reasoning.schemas import (
     ReasoningInput,
@@ -46,12 +51,26 @@ def engine_with_mocks(mock_loader, mock_llm, tmp_path):
         mock_loader.get_label_to_type.return_value = {}
         mock_loader.get_candidates_from_kb.return_value = []
         mock_loader.get_preferred_substitution.return_value = None
+        mock_loader.get_transcreation_candidates.return_value = []
         mock_loader.get_style_priors.return_value = None
         mock_loader.get_sensitivity_notes.return_value = []
         mock_loader.get_kb_entry.return_value = None
         mock_loader.get_all_labels.return_value = []
+        mock_loader.get_scene_candidates.return_value = [
+            {
+                "name": "Street Market",
+                "elements": ["market stalls"],
+                "lighting": "natural",
+                "style": "vibrant",
+            }
+        ]
         mock_loader.rank_candidates_by_embedding.side_effect = lambda _q, cands: list(cands)
         mock_llm.generate_candidates.return_value = []
+        engine._type_token_index = {
+            "FOOD": {"burger", "samosa", "biryani", "sushi"},
+            "CLOTHING": {"saree", "hat", "jeans", "bride", "groom"},
+            "LANDMARK": {"taj", "temple", "fort"},
+        }
         return engine
 
 
@@ -509,6 +528,123 @@ def test_resolve_obj_type_avoids_country_node_type_for_bbox_icons():
     assert obj_type == "FOOD"
 
 
+def test_is_human_subject_detects_person_detector_and_attributes():
+    assert _is_human_subject({"detector_label": "person", "label": "bench"}, "bench") is True
+    assert _is_human_subject({"attributes": {"gender": "male"}, "label": "man_cowboy_hat"}, "man_cowboy_hat") is True
+    assert _is_human_subject({"label": "plate_sushi"}, "plate_sushi") is False
+
+
+def test_resolve_obj_type_human_subject_avoids_architecture_from_church_caption():
+    class _Node:
+        def __init__(self, label, node_type):
+            self.label = label
+            self.type = node_type
+            self.id = label
+
+    loader = MagicMock()
+    loader.find_node.return_value = None
+    loader.get_label_to_type.return_value = {}
+    loader.get_culture_of_node.return_value = "Unknown"
+
+    obj = {
+        "label": "bride_groom_walking",
+        "detector_label": "person",
+        "caption": "bride and groom walking down the aisle of a church",
+        "quality_flags": ["detector_caption_mismatch"],
+    }
+    obj_type, _ = _resolve_obj_type_for_localized_edit(
+        obj=obj,
+        source_label="bride_groom_walking",
+        kg_loader=loader,
+        type_token_index={
+            "ARCHITECTURE": {"church", "temple", "palace"},
+            "CLOTHING": {"saree", "sherwani", "lehenga"},
+        },
+    )
+    assert obj_type == "CLOTHING"
+
+
+def test_validate_reasoning_rejects_architecture_target_for_human_subject():
+    class _Node:
+        def __init__(self, label, node_type):
+            self.label = label
+            self.type = node_type
+            self.id = label
+
+    loader = MagicMock()
+    loader.find_node.side_effect = lambda label: {
+        "temple": _Node("Temple", "ARCHITECTURE"),
+        "saree": _Node("Saree", "CLOTHING"),
+    }.get(str(label).lower())
+
+    obj = {
+        "label": "bride_groom_walking",
+        "detector_label": "person",
+        "caption": "bride and groom walking down the aisle of a church",
+        "quality_flags": ["detector_caption_mismatch"],
+    }
+    result = _validate_reasoning_for_object(
+        {
+            "action": "transform",
+            "target_object": "Temple",
+            "rationale": "Use a mandap as the central architectural element",
+            "confidence": 0.85,
+        },
+        obj=obj,
+        obj_type="CLOTHING",
+        source_label="bride_groom_walking",
+        candidate_labels=["Saree", "Temple"],
+        kg_loader=loader,
+        is_human=True,
+    )
+    assert result["action"] == "transform"
+    assert result["target_object"] == "Saree"
+    assert "Temple" not in result["target_object"]
+
+
+def test_reconcile_preservations_drops_conflicts_with_transformations():
+    transformations = [
+        Transformation(
+            original_object="bride_groom_walking",
+            original_type="CLOTHING",
+            target_object="Saree",
+            rationale="localized attire",
+            confidence=0.8,
+        )
+    ]
+    preservations = [
+        Preservation(
+            original_object="bride_groom_walking",
+            rationale="keep couple",
+        )
+    ]
+    reconciled = _reconcile_preservations_and_transformations(transformations, preservations)
+    assert reconciled == []
+
+
+def test_select_scene_adaptation_prefers_context_overlap():
+    candidates = [
+        {"name": "Fort", "elements": ["Fort details"]},
+        {"name": "Street Market", "elements": ["vendors", "market stalls"]},
+    ]
+    selected = _select_scene_adaptation(
+        "bride and groom walking down a market street",
+        candidates,
+    )
+    assert selected["name"] == "Street Market"
+
+
+def test_types_allow_transform_enforces_compatibility_matrix():
+    assert _types_allow_transform("CLOTHING", "CLOTHING") is True
+    assert _types_allow_transform("CLOTHING", "ARCHITECTURE") is False
+    assert _types_allow_transform("FOOD", "FOOD") is True
+
+
+def test_infer_type_from_label_cues_maps_ghost_and_bear():
+    assert _infer_type_from_label_cues({"label": "araffe_inflatable_ghost"}, "araffe_inflatable_ghost") == "SYMBOL"
+    assert _infer_type_from_label_cues({"label": "white_polar_bear"}, "white_polar_bear") == "SYMBOL"
+
+
 def test_dedupe_transformations_by_original():
     items = [
         Transformation(
@@ -529,3 +665,66 @@ def test_dedupe_transformations_by_original():
     deduped = _dedupe_transformations_by_original(items)
     assert len(deduped) == 1
     assert deduped[0].target_object == "Peacock"
+
+
+class TestFlagDirectSubstitution:
+    """Verify clip_flag_detector objects bypass KB and get direct flag mapping."""
+
+    @patch("src.reasoning.engine.CulturalReasoningEngine._run_llm_first_object_reasoning")
+    @patch("src.reasoning.engine.CulturalReasoningEngine._run_kg_first_object_reasoning")
+    def test_flag_objects_get_direct_substitution(self, mock_kg_first, mock_llm_first):
+        """Flag objects should produce a transformation without calling the LLM."""
+        engine = CulturalReasoningEngine.__new__(CulturalReasoningEngine)
+        engine.kg_loader = MagicMock()
+        engine.kg_loader.find_node.return_value = None
+        engine.kg_loader.get_scene_candidates.return_value = [
+            {"name": "Indian Market", "elements": ["vendors"], "lighting": "natural", "style": "vibrant"}
+        ]
+        engine.kg_loader.get_avoid_list.return_value = []
+        engine.kg_loader.get_style_priors.return_value = {}
+        engine.kg_loader.get_sensitivity_notes.return_value = []
+        engine.kg_loader.get_all_labels.return_value = []
+        engine._type_token_index = {}
+        engine.llm_client = MagicMock()
+        engine.debug_plan = False
+        engine.debug_kg_selection = False
+        engine.strict_mode = False
+        engine._debug_trace = {"raw_plan": [], "normalized_plan": [], "kg_selections": []}
+
+        reasoning_input = ReasoningInput(
+            scene_graph={
+                "scene": {"description": "hand holding american flag"},
+                "objects": [
+                    {
+                        "id": 1,
+                        "bbox": [494, 0, 741, 162],
+                        "label": "flag_united_states",
+                        "class_name": "flag_united_states",
+                        "detector_backend": "clip_flag_detector",
+                        "detector_label": "United States Flag",
+                        "confidence": 0.78,
+                        "quality_flags": [],
+                        "semantic_type": "icon",
+                        "caption": "flag of the united states of america",
+                    },
+                ],
+                "text": {"regions": []},
+                "visual_regions": [],
+                "layout": {"structure": "visual region grid", "image_type": "social_media"},
+                "quality_summary": {"flag_count": 1},
+                "infographic_analysis": {"mode": "standard"},
+            },
+            target_culture="India",
+        )
+
+        result = engine.analyze_image(reasoning_input)
+
+        assert mock_kg_first.call_count == 0, "KG reasoning should not be called for flag objects"
+        assert mock_llm_first.call_count == 0, "LLM reasoning should not be called for flag objects"
+
+        flag_transforms = [
+            t for t in result.transformations if t.original_type == "FLAG"
+        ]
+        assert len(flag_transforms) == 1
+        assert flag_transforms[0].target_object == "India Flag"
+        assert "United States Flag" in flag_transforms[0].rationale

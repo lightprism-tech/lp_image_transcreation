@@ -1,7 +1,9 @@
 import logging
 import os
 import tempfile
-from typing import Dict, Any, List, Optional
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Dict, Any, List, Optional, Tuple
 import numpy as np
 import re
 
@@ -55,7 +57,7 @@ class RealizationEngine:
         if plan.adjust_style:
             self._adjust_style(plan.adjust_style)
 
-        # 2. Object Replacement (Inpainting) - chain results so each replace uses updated image
+        # 2. Object Replacement (Inpainting) - parallel batches of non-overlapping bboxes
         replacements = list(plan.replace or [])
         replace_stats = {
             "planned": len(plan.replace or []),
@@ -64,20 +66,55 @@ class RealizationEngine:
             "failed": 0,
             "skipped": 0,
         }
-        for replacement in replacements:
-            next_path = self._replace_object(current_path, replacement)
-            if next_path and os.path.exists(next_path):
-                replace_stats["succeeded"] += 1
-                if current_path != input_image_path:
-                    try:
-                        os.remove(current_path)
-                    except OSError:
-                        pass
-                current_path = next_path
-            elif self._last_replace_status == "skipped":
-                replace_stats["skipped"] += 1
+        max_parallel = max(1, int(os.getenv("REALIZATION_MAX_WORKERS", "4")))
+        batches = self._build_parallel_batches(current_path, replacements)
+        logger.info(
+            "Parallel inpaint plan: %d replacements grouped into %d non-overlapping batches (max_workers=%d)",
+            len(replacements),
+            len(batches),
+            max_parallel,
+        )
+        for batch_idx, batch in enumerate(batches):
+            if len(batch) == 1:
+                action = batch[0]
+                next_path = self._replace_object(current_path, action)
+                if next_path and os.path.exists(next_path):
+                    replace_stats["succeeded"] += 1
+                    if current_path != input_image_path:
+                        try:
+                            os.remove(current_path)
+                        except OSError:
+                            pass
+                    current_path = next_path
+                elif self._last_replace_status == "skipped":
+                    replace_stats["skipped"] += 1
+                else:
+                    replace_stats["failed"] += 1
             else:
-                replace_stats["failed"] += 1
+                batch_start = time.monotonic()
+                results = self._run_batch_parallel(current_path, batch, max_parallel)
+                composited = self._composite_batch_results(current_path, results)
+                if composited:
+                    if current_path != input_image_path:
+                        try:
+                            os.remove(current_path)
+                        except OSError:
+                            pass
+                    current_path = composited
+                for r in results:
+                    if r["status"] == "succeeded":
+                        replace_stats["succeeded"] += 1
+                    elif r["status"] == "skipped":
+                        replace_stats["skipped"] += 1
+                    else:
+                        replace_stats["failed"] += 1
+                logger.info(
+                    "Batch %d/%d complete: %d actions in %.1fs",
+                    batch_idx + 1,
+                    len(batches),
+                    len(batch),
+                    time.monotonic() - batch_start,
+                )
 
         # 3. Text Editing
         for text_edit in plan.edit_text:
@@ -114,6 +151,121 @@ class RealizationEngine:
         if current_path != input_image_path:
             return current_path
         return ""  # Signal: no real output, use mock overlay
+
+    @staticmethod
+    def _bboxes_overlap(a: ReplaceAction, b: ReplaceAction, pad: float = 0.1) -> bool:
+        """Check if two replace actions' bboxes overlap (with proportional padding)."""
+        ba = a.bbox
+        bb = b.bbox
+        if not ba or len(ba) < 4 or not bb or len(bb) < 4:
+            return False
+        aw = max(1, ba[2] - ba[0])
+        ah = max(1, ba[3] - ba[1])
+        bw = max(1, bb[2] - bb[0])
+        bh = max(1, bb[3] - bb[1])
+        ax1 = ba[0] - aw * pad
+        ay1 = ba[1] - ah * pad
+        ax2 = ba[2] + aw * pad
+        ay2 = ba[3] + ah * pad
+        bx1 = bb[0] - bw * pad
+        by1 = bb[1] - bh * pad
+        bx2 = bb[2] + bw * pad
+        by2 = bb[3] + bh * pad
+        return ax1 < bx2 and ax2 > bx1 and ay1 < by2 and ay2 > by1
+
+    def _build_parallel_batches(
+        self,
+        image_path: str,
+        replacements: List[ReplaceAction],
+    ) -> List[List[ReplaceAction]]:
+        """
+        Group replacements into batches of non-overlapping bboxes.
+
+        Within each batch, all bboxes are independent and can be inpainted
+        in parallel from the same source image.
+        """
+        if not replacements:
+            return []
+        batches: List[List[ReplaceAction]] = []
+        for action in replacements:
+            placed = False
+            for batch in batches:
+                conflicts = any(self._bboxes_overlap(action, existing) for existing in batch)
+                if not conflicts:
+                    batch.append(action)
+                    placed = True
+                    break
+            if not placed:
+                batches.append([action])
+        return batches
+
+    def _run_batch_parallel(
+        self,
+        image_path: str,
+        batch: List[ReplaceAction],
+        max_workers: int,
+    ) -> List[Dict[str, Any]]:
+        """Run all replacements in a batch in parallel, each starting from the same base image."""
+        results: List[Dict[str, Any]] = [None] * len(batch)
+
+        def _do_replace(idx: int, action: ReplaceAction) -> Dict[str, Any]:
+            path = self._replace_object(image_path, action)
+            if path and os.path.exists(path):
+                return {"idx": idx, "action": action, "status": "succeeded", "path": path}
+            return {"idx": idx, "action": action, "status": "failed", "path": None}
+
+        with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(batch)))) as executor:
+            futures = {
+                executor.submit(_do_replace, idx, action): idx
+                for idx, action in enumerate(batch)
+            }
+            for future in as_completed(futures):
+                idx = futures[future]
+                try:
+                    results[idx] = future.result()
+                except Exception as exc:
+                    logger.warning("Parallel inpaint failed for batch item %d: %s", idx, exc)
+                    results[idx] = {"idx": idx, "action": batch[idx], "status": "failed", "path": None}
+        return results
+
+    def _composite_batch_results(
+        self,
+        base_image_path: str,
+        results: List[Dict[str, Any]],
+    ) -> Optional[str]:
+        """Composite all succeeded batch results onto the base image."""
+        from PIL import Image
+        succeeded = [r for r in results if r.get("status") == "succeeded" and r.get("path")]
+        if not succeeded:
+            return None
+        base = Image.open(base_image_path).convert("RGB")
+        base_arr = np.array(base)
+        for r in succeeded:
+            action = r["action"]
+            bbox = action.bbox
+            if not bbox or len(bbox) < 4:
+                continue
+            try:
+                edited = Image.open(r["path"]).convert("RGB")
+                edited_arr = np.array(edited)
+                x1 = max(0, int(bbox[0]))
+                y1 = max(0, int(bbox[1]))
+                x2 = min(base_arr.shape[1], int(bbox[2]))
+                y2 = min(base_arr.shape[0], int(bbox[3]))
+                if x2 > x1 and y2 > y1 and edited_arr.shape[:2] == base_arr.shape[:2]:
+                    base_arr[y1:y2, x1:x2] = edited_arr[y1:y2, x1:x2]
+            except Exception as exc:
+                logger.warning("Composite failed for object_id=%s: %s", action.object_id, exc)
+            finally:
+                try:
+                    os.remove(r["path"])
+                except OSError:
+                    pass
+        result = Image.fromarray(base_arr)
+        fd, out_path = tempfile.mkstemp(suffix=".png")
+        os.close(fd)
+        result.save(out_path, format="PNG")
+        return out_path
 
     def _adjust_style(self, style: AdjustStyleAction):
         """

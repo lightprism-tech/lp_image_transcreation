@@ -1,0 +1,15 @@
+# Defaults for scripts/run_dataset_batch.py (override via CLI flags)
+
+input_dir: data/input/samples/DataSet
+target_culture: India
+docker_compose: docker-compose
+service: pipeline
+container_app_root: /app
+image_extensions:
+  - .jpg
+  - .jpeg
+  - .png
+  - .bmp
+  - .webp
+  - .jfif
+no_cache: true

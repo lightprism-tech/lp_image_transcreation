@@ -1,0 +1,463 @@
+{
+  "schema_version": "1",
+  "description": "Transcreation mappings: perception labels, token rules, and preferred targets. Loaded with countries_graph.json by the reasoning engine.",
+  "label_to_type": {
+    "bride_groom_walking": "CLOTHING",
+    "man_cowboy_hat": "CLOTHING",
+    "cowboy_hat": "CLOTHING",
+    "bench_that_sitting": "ARCHITECTURE",
+    "white_polar_bear": "ANIMAL",
+    "araffe_inflatable_ghost": "SYMBOL",
+    "large_white_ghost": "SYMBOL",
+    "araffes_costume": "CLOTHING",
+    "plate_sushi": "FOOD",
+    "burger": "FOOD",
+    "hot_dog": "FOOD",
+    "pizza": "FOOD",
+    "church": "ARCHITECTURE",
+    "wedding": "FESTIVAL",
+    "halloween": "FESTIVAL",
+    "ghost": "SYMBOL",
+    "inflatable": "SYMBOL",
+    "pumpkin": "SYMBOL",
+    "person": "CLOTHING",
+    "bench": "ARCHITECTURE",
+    "aisle": "ARCHITECTURE",
+    "kimono": "CLOTHING",
+    "sushi": "FOOD",
+    "torii": "LANDMARK",
+    "origami": "SYMBOL",
+    "statue": "LANDMARK",
+    "costume": "CLOTHING",
+    "sneakers": "CLOTHING",
+    "balloon": "SYMBOL",
+    "snowboard": "SPORT",
+    "surfboard": "SPORT",
+    "necktie": "CLOTHING",
+    "tie": "CLOTHING",
+    "suit_jacket": "CLOTHING",
+    "blazer": "CLOTHING",
+    "taco": "FOOD",
+    "burrito": "FOOD",
+    "waffle": "FOOD",
+    "pancake": "FOOD",
+    "cereal": "FOOD",
+    "latte": "FOOD",
+    "espresso": "FOOD",
+    "coffee_cup": "FOOD",
+    "wine_glass": "FOOD",
+    "beer_can": "FOOD",
+    "steak_plate": "FOOD",
+    "cathedral": "ARCHITECTURE",
+    "synagogue": "ARCHITECTURE",
+    "pickup_truck": "TECHNOLOGY",
+    "motorcycle": "TECHNOLOGY",
+    "motorbike": "TECHNOLOGY",
+    "scooter": "TECHNOLOGY",
+    "school_bus": "TECHNOLOGY",
+    "traffic_light": "TECHNOLOGY",
+    "street_lamp": "ARCHITECTURE",
+    "mailbox": "HOME_FEATURE",
+    "hoodie": "CLOTHING",
+    "flip_flops": "CLOTHING",
+    "sandals": "CLOTHING",
+    "cowboy_boots": "CLOTHING",
+    "baseball_cap": "CLOTHING",
+    "graduation_cap": "CLOTHING",
+    "chef_hat": "CLOTHING",
+    "ramen": "FOOD",
+    "pho": "FOOD",
+    "udon": "FOOD",
+    "meatballs": "FOOD",
+    "submarine_sandwich": "FOOD"
+  },
+  "preferred_substitutions": [
+    {
+      "object_label": "man_cowboy_hat",
+      "target_culture": "India",
+      "target_object": "Sherwani"
+    },
+    {
+      "object_label": "bride_groom_walking",
+      "target_culture": "India",
+      "target_object": "Sherwani"
+    },
+    {
+      "object_label": "bench_that_sitting",
+      "target_culture": "India",
+      "target_object": "Mandap"
+    },
+    {
+      "object_label": "araffe_inflatable_ghost",
+      "target_culture": "India",
+      "target_object": "Pret"
+    },
+    {
+      "object_label": "large_white_ghost",
+      "target_culture": "India",
+      "target_object": "Pret"
+    },
+    {
+      "object_label": "white_polar_bear",
+      "target_culture": "India",
+      "target_object": "Peacock"
+    }
+  ],
+  "substitution_rules": [
+    {
+      "target_culture": "India",
+      "source_type": "CLOTHING",
+      "source_tokens": ["bride", "groom", "couple", "wedding", "walking"],
+      "targets": ["Sherwani", "Lehenga", "Saree", "Bridal Lehenga"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "CLOTHING",
+      "source_tokens": ["cowboy", "hat", "jeans", "western", "man"],
+      "targets": ["Sherwani", "Kurta", "Turban", "Safa"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "ARCHITECTURE",
+      "source_tokens": ["church", "aisle", "chapel", "pew", "bench"],
+      "targets": ["Mandap", "Wedding Mandap", "Temple", "Haveli"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "FESTIVAL",
+      "source_tokens": ["wedding", "marriage", "ceremony"],
+      "targets": ["Indian Wedding", "Vivah", "Diwali"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "SYMBOL",
+      "source_tokens": ["ghost", "inflatable", "halloween", "pumpkin", "lantern"],
+      "targets": ["Pret", "Diya", "Rangoli", "Toran"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "ANIMAL",
+      "source_tokens": ["bear", "polar", "white"],
+      "targets": ["Peacock", "Elephant", "Tiger"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "FOOD",
+      "source_tokens": ["burger", "hot", "dog", "pizza", "fries", "sandwich"],
+      "targets": ["Samosa", "Vada Pav", "Chapati", "Biryani"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "FOOD",
+      "source_tokens": ["sushi", "bento", "japanese", "plate"],
+      "targets": ["Dosa", "Idli", "Thali platter", "Samosa"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "CLOTHING",
+      "source_tokens": ["kimono", "yukata", "hakama", "japanese"],
+      "targets": ["Saree", "Sherwani", "Salwar Kameez", "Kurta"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "LANDMARK",
+      "source_tokens": ["torii", "shrine", "pagoda", "temple", "gate"],
+      "targets": ["Temple", "Mandap", "Golden Temple", "Taj Mahal"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "SYMBOL",
+      "source_tokens": ["origami", "crane", "lantern", "paper"],
+      "targets": ["Rangoli", "Diya", "Toran", "Kolam"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "SPORT",
+      "source_tokens": ["snowboard", "surfboard", "skateboard", "ski"],
+      "targets": ["Cricket", "Kabaddi", "Wrestling", "Archery"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "CLOTHING",
+      "source_tokens": ["suit", "blazer", "necktie", "tie", "tuxedo", "oxford shoes"],
+      "targets": ["Bandhgala", "Sherwani", "Nehru Jacket", "Kurta Pajama", "Dupatta"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "FOOD",
+      "source_tokens": ["waffle", "pancake", "cereal", "bacon", "toast", "brunch"],
+      "targets": ["Idli", "Dosa", "Misal Pav", "Thali platter"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "FOOD",
+      "source_tokens": ["taco", "burrito", "burrito bowl", "quesadilla"],
+      "targets": ["Kathi Roll Kolkata street wrap", "Chole Bhature", "Vada Pav", "Bombay Sandwich street"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "FOOD",
+      "source_tokens": ["latte", "espresso", "cappuccino", "coffee cup", "cafe latte"],
+      "targets": ["Filter coffee", "Masala Chai", "Irani chai Osmania biscuit dunk"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "ARCHITECTURE",
+      "source_tokens": ["synagogue", "jewish temple facade"],
+      "targets": ["Jew Town synagogue lane Cochin", "Temple", "Colonial bungalow tea estate Munnar"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "ARCHITECTURE",
+      "source_tokens": ["cathedral", "gothic arches", "vaulted nave"],
+      "targets": ["Colonial Residency Lucknow ruins British", "Bombay Indo-Saracenic railway station facade", "Victoria Memorial Kolkata"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "FOOD",
+      "source_tokens": ["ramen", "pho", "udon", "laksa", "instant noodles"],
+      "targets": ["Hakka noodle chilli garlic smoky wok Karol Bagh stall", "Misal Pav", "Thali platter"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "CLOTHING",
+      "source_tokens": ["hoodie", "sweatshirt", "track pants", "jogger pants"],
+      "targets": ["Kurta", "Salwar Kameez", "Nehru Jacket", "Bandhgala"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "CLOTHING",
+      "source_tokens": ["flip flops", "sandals slides", "beach slippers", "slides footwear"],
+      "targets": ["Kolhapuri Chappal"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "CLOTHING",
+      "source_tokens": ["cowboy boots", "western boots stitched"],
+      "targets": ["Kolhapuri Chappal"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "CLOTHING",
+      "source_tokens": ["baseball cap", "trucker hat", "snapback"],
+      "targets": ["Turban Punjab style", "Kurta with Nehru cap festival"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "India",
+      "source_type": "TECHNOLOGY",
+      "source_tokens": ["motorcycle", "motorbike", "vespa", "electric scooter commuter"],
+      "targets": ["Auto Rickshaw"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "Japan",
+      "source_type": "FOOD",
+      "source_tokens": ["burger", "pizza", "hot", "dog", "fries"],
+      "targets": ["Ramen Bowl", "Sushi Plate", "Bento Box"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "Japan",
+      "source_type": "CLOTHING",
+      "source_tokens": ["cowboy", "jeans", "suit", "dress", "hat"],
+      "targets": ["Kimono", "Yukata", "Hakama"],
+      "min_token_overlap": 1
+    },
+    {
+      "target_culture": "Japan",
+      "source_type": "ARCHITECTURE",
+      "source_tokens": ["church", "chapel", "cathedral"],
+      "targets": ["Shinto Shrine", "Pagoda", "Torii Gate"],
+      "min_token_overlap": 1
+    }
+  ],
+  "visual_attributes_by_label": {
+    "Mandap": {
+      "shape": "open pavilion with pillars and canopy",
+      "color": "red gold and marigold orange",
+      "texture": "fabric drapes and floral garlands",
+      "context": "outdoor Indian wedding ceremony setting"
+    },
+    "Wedding Mandap": {
+      "shape": "decorated four-pillar wedding canopy",
+      "color": "red marigold and gold",
+      "texture": "textile drapes with fresh flowers",
+      "context": "central ritual space in an Indian wedding"
+    },
+    "Sherwani": {
+      "shape": "long tailored coat over fitted trousers",
+      "color": "ivory gold or deep festive tones",
+      "texture": "brocade or silk embroidery",
+      "context": "formal Indian wedding or celebration attire"
+    },
+    "Lehenga": {
+      "shape": "long skirt with blouse and dupatta",
+      "color": "red pink gold or jewel tones",
+      "texture": "embroidered silk or velvet",
+      "context": "Indian bridal or festive dress"
+    },
+    "Saree": {
+      "shape": "draped six-yard garment",
+      "color": "rich festive palette",
+      "texture": "silk or cotton weave",
+      "context": "everyday or ceremonial Indian dress"
+    },
+    "Pret": {
+      "shape": "ethereal humanoid spirit form",
+      "color": "pale white with subtle shadows",
+      "texture": "mist-like translucent surface",
+      "context": "Indian folklore spirit in a festive night scene"
+    },
+    "Peacock": {
+      "shape": "bird with fanned tail",
+      "color": "iridescent blue and green",
+      "texture": "feathered natural texture",
+      "context": "Indian symbolic animal in garden or celebration"
+    },
+    "Diya": {
+      "shape": "small oil lamp with flame",
+      "color": "warm brass or clay with golden flame",
+      "texture": "clay or metal with soft glow",
+      "context": "Indian festive lighting accent"
+    },
+    "Rangoli": {
+      "shape": "floor geometric floral pattern",
+      "color": "bright powder colors",
+      "texture": "colored powder or flower petals",
+      "context": "decorative Indian floor art at entrance or courtyard"
+    },
+    "Kimono": {
+      "shape": "wrapped robe with wide sleeves",
+      "color": "seasonal prints or solid silk tones",
+      "texture": "woven silk with obi sash",
+      "context": "Japanese formal or festival attire"
+    },
+    "Torii Gate": {
+      "shape": "two posts with curved top lintel",
+      "color": "vermillion red with black accents",
+      "texture": "painted wood or stone",
+      "context": "shrine entrance in a Japanese landscape"
+    },
+    "Indian Wedding": {
+      "shape": "multi-day celebration scene",
+      "color": "red gold and marigold palette",
+      "texture": "textiles flowers and ritual objects",
+      "context": "Indian wedding ceremony and reception"
+    },
+    "Vada Pav": {
+      "shape": "spiced potato fritter in bread roll",
+      "color": "golden brown with green chutney",
+      "texture": "crisp exterior soft interior",
+      "context": "Indian street food snack"
+    },
+    "Thali platter": {
+      "shape": "round segmented steel platter with bowls",
+      "color": "silver steel with turmeric yellow dal and greens",
+      "texture": "metal compartments with curry sheen",
+      "context": "Indian restaurant or home meals with varied curries breads rice"
+    },
+    "Masala Chai": {
+      "shape": "small glass or kulhad cup with steaming tea",
+      "color": "amber brown milk tea with spice flecks",
+      "texture": "frothy brewed surface",
+      "context": "Indian roadside tea stall morning or evening snack"
+    },
+    "Hyderabadi Biryani dum sealed": {
+      "shape": "wide brass handi with dome lid sealing rice layers",
+      "color": "saffron strands on white rice beside browned meat pieces",
+      "texture": "aromatic spiced rice fluffy separated grains",
+      "context": "Deccan ceremonial or weekend meal spread"
+    },
+    "Banarasi silk saree brocade wedding": {
+      "shape": "heavy silk saree with draped pallu",
+      "color": "deep reds and gold brocade motifs",
+      "texture": "zari shimmer with intricate weave",
+      "context": "North Indian bridal or ceremonial attire"
+    },
+    "Auto Rickshaw": {
+      "shape": "three-wheeled open cabin vehicle",
+      "color": "green yellow or black with signage",
+      "texture": "painted metal and canopy",
+      "context": "urban Indian street transport"
+    }
+  },
+  "knowledge": {
+    "mappings_filename": "cultural_mappings.json",
+    "relation_part_of": "PART_OF"
+  },
+  "visual_inference": {
+    "defaults": {
+      "base_color": "multicolor",
+      "shape": "recognizable local form",
+      "texture": "natural material texture",
+      "context": "placed naturally in the scene",
+      "texture_food": "fresh cooked texture",
+      "texture_clothing_art": "woven textile texture"
+    },
+    "color_by_token_groups": [
+      {"color": "warm beige", "tokens": ["rice", "bread", "naan", "bun", "chapati", "idli"]},
+      {"color": "golden yellow", "tokens": ["soup", "curry", "stew", "sauce", "dal"]},
+      {"color": "deep brown", "tokens": ["tea", "coffee"]}
+    ],
+    "shape_by_token_groups": [
+      {"shape": "rounded", "tokens": ["ball", "dumpling", "jamun"]},
+      {"shape": "elongated handheld", "tokens": ["roll", "wrap", "pav", "sandwich"]},
+      {"shape": "container-centered", "tokens": ["plate", "bowl", "cup"]}
+    ],
+    "texture_by_type": {
+      "FOOD": "fresh cooked texture",
+      "CLOTHING": "woven textile texture",
+      "ART": "woven textile texture"
+    },
+    "context_with_culture_template": "placed naturally in a {culture_name} cultural setting",
+    "context_feature_template": "{context}, featuring {token}"
+  },
+  "scene_inference": {
+    "candidate_node_types": ["SCENE", "PLACE", "EVENT", "ARCHITECTURE"],
+    "default_lighting": "natural",
+    "default_style": "vibrant",
+    "element_detail_template": "{name} details",
+    "local_context_template": "{culture_name} local context",
+    "fallback_scene": {
+      "name_template": "{culture_name} street market",
+      "name_without_culture": "local street market",
+      "tags": ["food", "crowded", "local"],
+      "elements": ["vendors", "signboards", "people"]
+    },
+    "embedding_model": "all-MiniLM-L6-v2"
+  },
+  "culture_avoid": {
+    "India": [
+      "stereotypical snake charmer scene",
+      "cartoon turban caricature unrelated to attire",
+      "random Taj Mahal on unrelated objects",
+      "replacing people with buildings",
+      "sacred figure parody",
+      "brown filter poverty tourism gaze",
+      "single story exotic India shorthand"
+    ]
+  }
+}

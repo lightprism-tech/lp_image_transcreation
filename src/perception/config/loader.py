@@ -63,6 +63,7 @@ def load_settings(config_path: Path | None = None) -> "Settings":
     output_cfg = data.get("output", {})
     pipeline_cfg = data.get("pipeline", {})
     logging_cfg = data.get("logging", {})
+    flag_detector_cfg = data.get("flag_detector", {})
 
     ENV = os.getenv("PERCEPTION_ENV", env_cfg.get("env", "development"))
     DEBUG = _env_bool("DEBUG", env_cfg.get("debug", False))
@@ -103,7 +104,9 @@ def load_settings(config_path: Path | None = None) -> "Settings":
 
     max_size = image_cfg.get("max_size", [1920, 1080])
     MAX_IMAGE_SIZE: Tuple[int, int] = (int(max_size[0]), int(max_size[1]))
-    IMAGE_FORMATS: List[str] = image_cfg.get("formats", [".jpg", ".jpeg", ".png", ".bmp", ".webp"])
+    IMAGE_FORMATS: List[str] = image_cfg.get(
+        "formats", [".jpg", ".jpeg", ".jfif", ".png", ".bmp", ".webp"]
+    )
 
     OCR_LANGUAGES: List[str] = ocr_cfg.get("languages", ["en"])
     OCR_GPU = _env_bool("OCR_GPU", ocr_cfg.get("gpu", False))
@@ -129,7 +132,16 @@ def load_settings(config_path: Path | None = None) -> "Settings":
         "ENABLE_MODEL_WARMUP",
         pipeline_cfg.get("enable_model_warmup", True),
     )
+    ENABLE_FLAG_DETECTION = _env_bool(
+        "ENABLE_FLAG_DETECTION",
+        pipeline_cfg.get("enable_flag_detection", True),
+    )
+    FLAG_DETECTOR_CONFIG = flag_detector_cfg
     BATCH_SIZE = _env_int("BATCH_SIZE", pipeline_cfg.get("batch_size", 1))
+    OBJECT_TEXT_LINK_MIN_IOU = _env_float(
+        "OBJECT_TEXT_LINK_MIN_IOU",
+        pipeline_cfg.get("object_text_link_min_iou", 0.05),
+    )
     FALLBACK_ACTIONABLE_CLASSES: List[str] = pipeline_cfg.get(
         "fallback_actionable_classes",
         [],
@@ -141,7 +153,7 @@ def load_settings(config_path: Path | None = None) -> "Settings":
     vit_cfg = detectors_cfg.get("vit", {})
     text_det_cfg = detectors_cfg.get("text", {})
     face_det_cfg = detectors_cfg.get("face", {})
-    YOLO_IOU_THRESHOLD = _env_float("YOLO_IOU_THRESHOLD", yolo_cfg.get("iou_threshold", 0.45))
+    YOLO_IOU_THRESHOLD = _env_float("YOLO_IOU_THRESHOLD", yolo_cfg.get("iou_threshold", 0.35))
     YOLO_IMAGE_SIZE = _env_int("YOLO_IMAGE_SIZE", yolo_cfg.get("imgsz", 1280))
     YOLO_MAX_DET = _env_int("YOLO_MAX_DET", yolo_cfg.get("max_det", 300))
     YOLO_SUPPLEMENTAL_ENABLED = _env_bool(
@@ -234,7 +246,10 @@ def load_settings(config_path: Path | None = None) -> "Settings":
         ENABLE_FACE_DETECTION=ENABLE_FACE_DETECTION,
         ENABLE_TYPOGRAPHY_SUMMARY=ENABLE_TYPOGRAPHY_SUMMARY,
         ENABLE_MODEL_WARMUP=ENABLE_MODEL_WARMUP,
+        ENABLE_FLAG_DETECTION=ENABLE_FLAG_DETECTION,
+        FLAG_DETECTOR_CONFIG=FLAG_DETECTOR_CONFIG,
         BATCH_SIZE=BATCH_SIZE,
+        OBJECT_TEXT_LINK_MIN_IOU=OBJECT_TEXT_LINK_MIN_IOU,
         FALLBACK_ACTIONABLE_CLASSES=FALLBACK_ACTIONABLE_CLASSES,
         YOLO_IOU_THRESHOLD=YOLO_IOU_THRESHOLD,
         YOLO_IMAGE_SIZE=YOLO_IMAGE_SIZE,
@@ -263,6 +278,8 @@ def load_settings(config_path: Path | None = None) -> "Settings":
         PERCEPTION_PROMPTS=prompts_cfg,
         OPEN_VOCABULARY_DETECTOR=prompts_cfg.get("open_vocabulary_detector", {}),
         SEMANTIC_REGION_CONFIG=prompts_cfg.get("semantic_regions", {}),
+        INFOGRAPHIC_CONFIG=prompts_cfg.get("infographic", {}),
+        TEXT_CALIBRATION_CONFIG=prompts_cfg.get("text_calibration", {}),
     )
 
 

@@ -141,7 +141,17 @@ def _log_stage2_actionability(scene_graph: Dict[str, Any], edit_plan: Dict[str, 
         "Stage-2 produced no actionable edits (transformations=0, edit_text=0, region_replace=0). "
         "image_type=%s, detected_objects=%d."
     )
-    if image_type in {"infographic", "document", "poster"}:
+    try:
+        from src.reasoning.policy_config import get_policy_list
+
+        warning_types = {
+            t.strip().lower()
+            for t in get_policy_list("no_action_warning_image_types")
+            if t.strip()
+        }
+    except Exception:
+        warning_types = {"infographic", "document", "poster"}
+    if image_type in warning_types:
         _stage_logger("2").warning(
             message + " This commonly happens for infographic/document-style images with no detectable replaceable objects.",
             image_type,
@@ -512,6 +522,9 @@ def run_full_pipeline(
                 avoid_list=avoid_list,
             )
             plan = engine.analyze_image(reasoning_input)
+            merged_objects = engine.get_merged_objects()
+            if merged_objects is not None:
+                scene_graph["objects"] = merged_objects
             edit_text = engine.build_text_edits(reasoning_input)
             region_replace = list(plan.region_replace or [])
             adapted_scene_graph = apply_plan_to_input(scene_graph, plan)

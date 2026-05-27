@@ -158,6 +158,7 @@ graph TD
     A --> D[Text Detector]
     
     C --> E[Object Captioner]
+    C --> FD[Flag Detector]
     E --> F[Attribute Extractor]
     
     D --> G[OCR Engine]
@@ -166,8 +167,9 @@ graph TD
     B --> I[Scene Summarizer]
     F --> I
     H --> I
+    FD --> J[Scene JSON Builder]
     
-    I --> J[Scene JSON Builder]
+    I --> J
     J --> K[Structured JSON Output]
 ```
 
@@ -179,7 +181,10 @@ The Stage 1 pipeline is currently implemented with the following production-grad
 |-----------|----------------|------------------------|
 | **Orchestration** | Python 3.8+ | Modular `perception` package with synchronous execution |
 | **Object Detection** | **YOLOv8x** | `yolov8x.pt` (Extra Large model) for maximum accuracy. Default confidence threshold: `0.5` |
-| **Captioning** | **BLIP** | `Salesforce/blip-image-captioning-base` for dense semantic captioning of cropped object regions |
+| **Open-vocabulary** | **OWL-ViT / OWLv2** | Configurable detector for classes outside COCO |
+| **Flag detection** | **CLIP** | Zero-shot national flags; grid scan + object regions; deduped (`flag_detector` in settings) |
+| **Cross-class NMS** | IoU merge | Collapses overlapping boxes from multiple detectors before JSON build |
+| **Captioning** | **BLIP** | `Salesforce/blip-image-captioning-large` (configurable) for dense semantic captioning of cropped object regions |
 | **Classification** | **CLIP** | `openai/clip-vit-large-patch14` for zero-shot scene categorization |
 | **OCR** | **PaddleOCR** | PP-OCRv4 (English) with angle classification. GPU acceleration optional. |
 | **Device Support** | CPU / CUDA | Optimized for CPU inference (ONNX/OpenVINO ready) but supports CUDA if available |
@@ -193,12 +198,13 @@ project_root/
 ├── data/
 │   ├── input/                  # Valid image sources (.jpg, .png, .webp)
 │   │   └── samples/            # Sample images (e.g. testing_image.jpg)
-│   ├── knowledge_base/         # Cultural knowledge graph (countries_graph.json, .pkl, .jsonl)
+│   ├── knowledge_base/         # countries_graph.*, cultural_mappings.json
 │   └── output/
 │       ├── debug/              # Visualizations (BBox overlays)
 │       └── json/               # JSON when saved via --output
 ├── scripts/
-│   └── knowledge_graph/       # KG generator: countries.json, generator.py
+│   ├── run_dataset_batch.py   # Batch full pipeline via Docker Compose
+│   └── knowledge_graph/       # KG generator: countries.json, transcreation_supplement.json
 └── src/
     └── perception/
         └── schemas/            # SINGLE SOURCE OF TRUTH for Data Contracts
@@ -233,7 +239,7 @@ sequenceDiagram
   KG->>S3: edit_plan + visual_attributes
 ```
 
-Object **type** (`FOOD`, `LANDMARK`, `SYMBOL`, …) is inferred before grounding using configurable label cues, stopword-filtered KB token matching, and perception `semantic_type`. Perception labels are kept as `original_object` in the plan.
+Object **type** (`FOOD`, `LANDMARK`, `SYMBOL`, `FLAG`, …) is inferred before grounding using `signal_resolver.py`, `cultural_mappings.json`, configurable label cues, stopword-filtered KB token matching, and perception `semantic_type`. Perception labels are kept as `original_object` in the plan. Per-object LLM calls run in parallel with rate limiting; overlapping scene objects are NMS-deduped first.
 
 #### Why External Knowledge Base?
 
@@ -569,7 +575,14 @@ interface StyleAdjustment {
 
 ## Implementation and deployment note
 
-The reference implementation runs perception and realization with downloadable vision models (Hugging Face Transformers, PaddleOCR, PyTorch Hub, and local checkpoints under `MODELS_DIR`). For Docker, the repository configures `HF_HOME`, `TORCH_HOME`, and `HOME` so caches live on a bind-mounted volume (see [QUICKSTART.md](QUICKSTART.md) and the root [README.md](../README.md)). This is an operational detail, not part of the research methodology above.
+The reference implementation runs perception and realization with downloadable vision models (Hugging Face Transformers, PaddleOCR, PyTorch Hub, and local checkpoints under `MODELS_DIR`). For Docker, the repository configures `HF_HOME`, `TORCH_HOME`, and `HOME` so caches live on a bind-mounted volume (see [QUICKSTART.md](QUICKSTART.md) and the root [README.md](../README.md)).
+
+**Operational tooling (not part of the research methodology):**
+
+- Full pipeline CLI: `src/main.py` (Stages 1–3, cache control, debug flags).
+- Batch evaluation: `scripts/run_dataset_batch.py` over `data/input/samples/DataSet/`.
+- Knowledge graph regeneration: `scripts/knowledge_graph/generator.py` with `transcreation_supplement.json` and merged `cultural_mappings.json`.
+- Tunable parallelism: `REASONING_MAX_WORKERS`, `REALIZATION_MAX_WORKERS`.
 
 ---
 

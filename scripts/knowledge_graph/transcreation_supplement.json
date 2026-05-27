@@ -1,0 +1,107 @@
+{
+  "description": "High-priority nodes for image transcreation. Always merged into the graph (not subject to per-culture attribute caps).",
+  "scopes": [
+    {
+      "country_code": "IND",
+      "nodes": [
+        {"label": "Mandap", "type": "ARCHITECTURE"},
+        {"label": "Wedding Mandap", "type": "ARCHITECTURE"},
+        {"label": "Indian Wedding", "type": "FESTIVAL"},
+        {"label": "Vivah", "type": "FESTIVAL"},
+        {"label": "Mehendi Ceremony", "type": "FESTIVAL"},
+        {"label": "Sangeet", "type": "FESTIVAL"},
+        {"label": "Bridal Lehenga", "type": "CLOTHING"},
+        {"label": "Sherwani", "type": "CLOTHING"},
+        {"label": "Safa", "type": "CLOTHING"},
+        {"label": "Pagri", "type": "CLOTHING"},
+        {"label": "Dupatta", "type": "CLOTHING"},
+        {"label": "Kurta Pajama", "type": "CLOTHING"},
+        {"label": "Anarkali Suit", "type": "CLOTHING"},
+        {"label": "Choli", "type": "CLOTHING"},
+        {"label": "Dhoti Kurta", "type": "CLOTHING"},
+        {"label": "Rangoli", "type": "ART"},
+        {"label": "Diya", "type": "ART"},
+        {"label": "Toran", "type": "ART"},
+        {"label": "Marigold Garland", "type": "ART"},
+        {"label": "Kalash", "type": "ART"},
+        {"label": "Incense Holder", "type": "ART"},
+        {"label": "Pret", "type": "MYTHOLOGY"},
+        {"label": "Naga", "type": "MYTHOLOGY"},
+        {"label": "Yaksha", "type": "MYTHOLOGY"},
+        {"label": "Auto Rickshaw", "type": "LANDMARK"},
+        {"label": "Street Vendor Cart", "type": "LANDMARK"},
+        {"label": "Bollywood Poster", "type": "ART"},
+        {"label": "Tiffin Box", "type": "FOOD"},
+        {"label": "Thali Plate", "type": "FOOD"},
+        {"label": "Masala Chai", "type": "FOOD"},
+        {"label": "Jalebi", "type": "FOOD"},
+        {"label": "Gulab Jamun", "type": "FOOD"},
+        {"label": "Peacock", "type": "ANIMAL"},
+        {"label": "Elephant", "type": "ANIMAL"},
+        {"label": "Lotus Pond", "type": "GEOGRAPHY"},
+        {"label": "Banyan Tree", "type": "GEOGRAPHY"},
+        {"label": "Courtyard Wedding", "type": "ARCHITECTURE"},
+        {"label": "Gurdwara", "type": "ARCHITECTURE"},
+        {"label": "Jaipur Palace", "type": "ARCHITECTURE"}
+      ]
+    },
+    {
+      "country_code": "USA",
+      "nodes": [
+        {"label": "Cowboy Hat", "type": "CLOTHING"},
+        {"label": "Western Boots", "type": "CLOTHING"},
+        {"label": "Wedding Chapel", "type": "ARCHITECTURE"},
+        {"label": "Church", "type": "ARCHITECTURE"},
+        {"label": "Pickup Truck", "type": "LANDMARK"},
+        {"label": "Suburban House", "type": "ARCHITECTURE"},
+        {"label": "Jack-o-lantern", "type": "ART"},
+        {"label": "Pumpkin Lantern", "type": "ART"},
+        {"label": "Inflatable Ghost", "type": "ART"},
+        {"label": "Halloween Decoration", "type": "FESTIVAL"},
+        {"label": "Thanksgiving Turkey", "type": "FOOD"},
+        {"label": "BBQ Grill", "type": "HOME_FEATURE"},
+        {"label": "Baseball Cap", "type": "CLOTHING"},
+        {"label": "Prom Dress", "type": "CLOTHING"},
+        {"label": "Tuxedo", "type": "CLOTHING"}
+      ]
+    },
+    {
+      "country_code": "JPN",
+      "nodes": [
+        {"label": "Kimono", "type": "CLOTHING"},
+        {"label": "Yukata", "type": "CLOTHING"},
+        {"label": "Hakama", "type": "CLOTHING"},
+        {"label": "Torii Gate", "type": "ARCHITECTURE"},
+        {"label": "Shinto Shrine", "type": "ARCHITECTURE"},
+        {"label": "Pagoda", "type": "ARCHITECTURE"},
+        {"label": "Sushi Plate", "type": "FOOD"},
+        {"label": "Ramen Bowl", "type": "FOOD"},
+        {"label": "Bento Box", "type": "FOOD"},
+        {"label": "Cherry Blossom", "type": "GEOGRAPHY"},
+        {"label": "Origami Crane", "type": "ART"},
+        {"label": "Lantern Festival", "type": "FESTIVAL"},
+        {"label": "Tea Ceremony", "type": "FESTIVAL"}
+      ]
+    },
+    {
+      "country_code": "FRA",
+      "nodes": [
+        {"label": "Beret", "type": "CLOTHING"},
+        {"label": "Croissant", "type": "FOOD"},
+        {"label": "Eiffel Tower", "type": "LANDMARK"},
+        {"label": "Cafe Terrace", "type": "ARCHITECTURE"},
+        {"label": "Baguette", "type": "FOOD"}
+      ]
+    },
+    {
+      "country_code": "MEX",
+      "nodes": [
+        {"label": "Sombrero", "type": "CLOTHING"},
+        {"label": "Day of the Dead Altar", "type": "FESTIVAL"},
+        {"label": "Sugar Skull", "type": "ART"},
+        {"label": "Taco", "type": "FOOD"},
+        {"label": "Mariachi Outfit", "type": "CLOTHING"}
+      ]
+    }
+  ]
+}

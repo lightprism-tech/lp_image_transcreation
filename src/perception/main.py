@@ -14,6 +14,7 @@ from perception.detectors.object_detector import ObjectDetector
 from perception.detectors.text_detector import TextDetector
 from perception.detectors.image_type_classifier import ImageTypeClassifier
 from perception.detectors.face_detector import FaceDetector
+from perception.detectors.flag_detector import FlagDetector
 from perception.segmentation.sam_segmenter import SAMSegmenter
 from perception.understanding.object_captioner import ObjectCaptioner
 from perception.understanding.attribute_extractor import AttributeExtractor
@@ -47,7 +48,160 @@ def _bbox_iou(box_a: list, box_b: list) -> float:
     return float(inter_area / denom) if denom > 0 else 0.0
 
 
-def _build_object_text_links(objects: list, extracted_text: list, min_iou: float = 0.05) -> list:
+def _cross_class_nms(
+    detections: list,
+    iou_threshold: float = 0.50,
+) -> list:
+    """
+    Class-agnostic NMS: remove overlapping detections regardless of class name.
+
+    Sorts by confidence descending, then greedily keeps detections whose bbox
+    does not overlap any already-kept detection above ``iou_threshold``.
+    Flags (semantic_type == "flag") are excluded from suppression since they
+    have their own deduplication.
+    """
+    flags = [d for d in detections if str(d.get("semantic_type", "")).lower() == "flag"]
+    non_flags = [d for d in detections if str(d.get("semantic_type", "")).lower() != "flag"]
+    sorted_dets = sorted(non_flags, key=lambda d: float(d.get("confidence", 0)), reverse=True)
+    kept: list = []
+    for det in sorted_dets:
+        bbox = det.get("bbox", [])
+        if len(bbox) < 4:
+            kept.append(det)
+            continue
+        suppressed = False
+        for existing in kept:
+            ex_bbox = existing.get("bbox", [])
+            if len(ex_bbox) < 4:
+                continue
+            if _bbox_iou(bbox, ex_bbox) >= iou_threshold:
+                suppressed = True
+                break
+        if not suppressed:
+            kept.append(det)
+    return kept + flags
+
+
+def _flag_intersect_ratio(flag_bbox: list, person_bbox: list) -> float:
+    """Fraction of the flag bbox area that falls inside a person bbox."""
+    fx1, fy1, fx2, fy2 = [float(v) for v in flag_bbox[:4]]
+    px1, py1, px2, py2 = [float(v) for v in person_bbox[:4]]
+    ix1 = max(fx1, px1)
+    iy1 = max(fy1, py1)
+    ix2 = min(fx2, px2)
+    iy2 = min(fy2, py2)
+    inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
+    flag_area = max(0.0, (fx2 - fx1) * (fy2 - fy1))
+    return float(inter / flag_area) if flag_area > 0 else 0.0
+
+
+def _suppress_flags_on_persons(
+    flag_detections: list,
+    object_detections: list,
+    logger,
+    iou_threshold: float = 0.40,
+    containment_threshold: float = 0.50,
+) -> list:
+    """
+    Remove flag detections whose bbox heavily overlaps a detected person/object.
+
+    Colorful clothing patterns (e.g. kimonos) can fool CLIP flag detection.
+    A flag is suppressed if:
+    - Its bbox IoU with any object bbox exceeds ``iou_threshold``, OR
+    - More than ``containment_threshold`` of its area falls inside any object bbox
+      (catches grid-scan false flags that are *within* a person but have low IoU
+      because the person bbox is much larger).
+    """
+    if not flag_detections or not object_detections:
+        return flag_detections
+    person_bboxes = []
+    for obj in object_detections:
+        bbox = obj.get("bbox", [])
+        if len(bbox) < 4:
+            continue
+        if str(obj.get("semantic_type", "")).lower() == "flag":
+            continue
+        person_bboxes.append(bbox)
+    if not person_bboxes:
+        return flag_detections
+    kept = []
+    for flag in flag_detections:
+        fbbox = flag.get("bbox", [])
+        if len(fbbox) < 4:
+            kept.append(flag)
+            continue
+        is_on_person = any(
+            _bbox_iou(fbbox, pb) >= iou_threshold
+            or _flag_intersect_ratio(fbbox, pb) >= containment_threshold
+            for pb in person_bboxes
+        )
+        if is_on_person:
+            logger.info(
+                "Suppressed false flag '%s' (overlaps detected object, likely clothing pattern)",
+                flag.get("label"),
+            )
+        else:
+            kept.append(flag)
+    return kept
+
+
+_FLAG_CAPTION_KEYWORDS = frozenset({
+    "flag", "flags", "banner", "banners", "emblem", "pennant",
+    "ensign", "national", "patriotic", "stripes",
+})
+
+
+def _validate_flags_by_caption(
+    bounding_boxes: list,
+    object_captions: list,
+    logger,
+) -> list:
+    """
+    Return indices of bounding boxes to KEEP after cross-validating
+    flag detections against BLIP captions.
+
+    For each object from clip_flag_detector, check whether any of its
+    BLIP captions mention flag-related terms.  If no caption corroborates
+    the flag hypothesis, the detection is almost certainly a false positive
+    (e.g. a building roof, sky gradient, or clothing pattern) and is removed.
+
+    This is scene-agnostic: it works for landscapes, architecture, people, etc.
+    """
+    keep_indices: list = []
+    for idx, bbox_entry in enumerate(bounding_boxes):
+        if bbox_entry.get("detector_backend") != "clip_flag_detector":
+            keep_indices.append(idx)
+            continue
+        caption_obj = object_captions[idx] if idx < len(object_captions) else {}
+        all_text_parts = []
+        if isinstance(caption_obj, dict):
+            main_cap = caption_obj.get("caption", "")
+            if main_cap:
+                all_text_parts.append(main_cap)
+            for cand in caption_obj.get("caption_candidates", []):
+                if isinstance(cand, dict) and cand.get("caption"):
+                    all_text_parts.append(cand["caption"])
+        combined = " ".join(all_text_parts).lower()
+        tokens = set(combined.split())
+        if tokens & _FLAG_CAPTION_KEYWORDS:
+            keep_indices.append(idx)
+        else:
+            logger.info(
+                "Caption cross-check: suppressed flag '%s' "
+                "(BLIP saw '%s', no flag-related terms)",
+                bbox_entry.get("label", "?"),
+                combined[:120],
+            )
+    return keep_indices
+
+
+def _build_object_text_links(
+    objects: list,
+    extracted_text: list,
+    min_iou: float | None = None,
+) -> list:
+    if min_iou is None:
+        min_iou = float(getattr(settings, "OBJECT_TEXT_LINK_MIN_IOU", 0.05))
     """Link OCR regions to most-overlapping detected object."""
     links = []
     for t_idx, text_item in enumerate(extracted_text or []):
@@ -201,7 +355,47 @@ def main(image_path: str, output_path: str = None):
         if 0 <= idx < len(bounding_boxes):
             bounding_boxes[idx]["segmentation"] = segmentation
 
-    logger.info(f"  - Detected {len(bounding_boxes)} objects")
+    # Step 2.7: Flag detection (CLIP zero-shot)
+    flag_detections = []
+    if settings.ENABLE_FLAG_DETECTION:
+        logger.info("Step 2.7: Running flag detection...")
+        flag_detector = FlagDetector(model_name=settings.CLIP_MODEL_NAME)
+        flag_detections = flag_detector.detect(image, bounding_boxes)
+        flag_detections = _suppress_flags_on_persons(flag_detections, bounding_boxes, logger)
+        for flag in flag_detections:
+            next_id = len(bounding_boxes)
+            bounding_boxes.append({
+                "bbox": flag["bbox"],
+                "class_name": flag["label"],
+                "label": flag["label"],
+                "original_class_name": flag["label"],
+                "detector_label": "flag",
+                "detector_backend": "clip_flag_detector",
+                "confidence": flag["confidence"],
+                "fused_confidence": flag["confidence"],
+                "quality_flags": [],
+                "semantic_type": "flag",
+                "semantic_score": flag["flag_presence_score"],
+                "icon_cluster_id": -1,
+                "flag_metadata": {
+                    "country": flag["country"],
+                    "country_score": flag["country_score"],
+                    "source": flag["source"],
+                },
+            })
+        logger.info("  - Detected %d flags", len(flag_detections))
+
+    pre_nms_count = len(bounding_boxes)
+    bounding_boxes = _cross_class_nms(bounding_boxes, iou_threshold=0.50)
+    if pre_nms_count != len(bounding_boxes):
+        logger.info(
+            "  - Cross-class NMS: %d -> %d objects (removed %d overlapping)",
+            pre_nms_count,
+            len(bounding_boxes),
+            pre_nms_count - len(bounding_boxes),
+        )
+
+    logger.info(f"  - Detected {len(bounding_boxes)} objects (after NMS)")
     logger.info(f"  - Detected {len(faces)} faces")
     logger.info(f"  - Detected {len(text_boxes)} text regions")
     logger.info(f"  - Image type: {image_type}")
@@ -213,6 +407,12 @@ def main(image_path: str, output_path: str = None):
     icon_analyzer = IconSemanticAnalyzer(model_name=settings.CLIP_MODEL_NAME)
 
     object_captions = object_captioner.caption(image, bounding_boxes)
+
+    keep_indices = _validate_flags_by_caption(bounding_boxes, object_captions, logger)
+    if len(keep_indices) < len(bounding_boxes):
+        bounding_boxes = [bounding_boxes[i] for i in keep_indices]
+        object_captions = [object_captions[i] for i in keep_indices if i < len(object_captions)]
+
     object_attributes = attribute_extractor.extract(image, bounding_boxes, object_captions)
     icon_semantics = icon_analyzer.analyze(image, bounding_boxes, image_type)
     for entry in icon_semantics.get("objects", []):
@@ -222,7 +422,11 @@ def main(image_path: str, output_path: str = None):
             bounding_boxes[idx]["semantic_score"] = entry.get("semantic_score")
             bounding_boxes[idx]["icon_cluster_id"] = entry.get("icon_cluster_id", -1)
 
-    object_text_links = _build_object_text_links(bounding_boxes, extracted_text)
+    object_text_links = _build_object_text_links(
+        bounding_boxes,
+        extracted_text,
+        min_iou=float(settings.OBJECT_TEXT_LINK_MIN_IOU),
+    )
     quality_summary = _build_quality_summary(
         objects=bounding_boxes,
         faces=faces,
@@ -231,6 +435,7 @@ def main(image_path: str, output_path: str = None):
         object_text_links=object_text_links,
         sam_status=sam_status,
     )
+    quality_summary["flag_count"] = len(flag_detections)
     infographic_analysis = compute_infographic_analysis(image_type, bounding_boxes, extracted_text)
     infographic_analysis["icon_cluster_count"] = max(
         int(infographic_analysis.get("icon_cluster_count", 0) or 0),

@@ -157,3 +157,34 @@ def test_knowledge_loader_hierarchy_aggregates_foods_by_country(temp_kg_hierarch
     nodes = loader.get_nodes_by_type_and_culture("FOOD", "India")
     labels = {n.label for n in nodes}
     assert labels == {"Biryani", "Dosa"}
+
+
+def test_get_transcreation_candidates_uses_sidecar_rules(tmp_path):
+    kg = {
+        "nodes": [
+            {"id": "C_IND", "label": "India", "type": "COUNTRY"},
+            {"id": "A_MANDAP", "label": "Mandap", "type": "ARCHITECTURE"},
+            {"id": "C_SAREE", "label": "Saree", "type": "CLOTHING"},
+        ],
+        "edges": [
+            {"source": "C_IND", "target": "A_MANDAP"},
+            {"source": "C_IND", "target": "C_SAREE"},
+        ],
+    }
+    mappings = {
+        "substitution_rules": [
+            {
+                "target_culture": "India",
+                "source_type": "CLOTHING",
+                "source_tokens": ["bride", "groom"],
+                "targets": ["Saree", "Mandap"],
+                "min_token_overlap": 1,
+            }
+        ]
+    }
+    kg_path = tmp_path / "kg.json"
+    kg_path.write_text(json.dumps(kg), encoding="utf-8")
+    (tmp_path / "cultural_mappings.json").write_text(json.dumps(mappings), encoding="utf-8")
+    loader = KnowledgeLoader(str(kg_path))
+    matched = loader.get_transcreation_candidates("bride and groom walking", "CLOTHING", "India")
+    assert "Saree" in matched

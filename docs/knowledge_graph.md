@@ -6,22 +6,22 @@ This document describes the knowledge graph used in **Stage 2 (Reasoning)** to g
 
 ## Dataset Overview
 
-The knowledge graph dataset consists of cultural attributes for 20 countries.
+The graph merges **countries** (`COUNTRY`), **culture scopes** (`CULTURE`, nested via `PART_OF`), and typed **concept nodes** (e.g. `FOOD`, `SPORT`; linked with `ASSOCIATED_WITH`). Node and edge totals change when `countries.json` is edited; run the generator and open `countries_graph.json` for current counts.
 
-- **Nodes**: 1339 (20 Countries + 1319 Cultural Attributes)
-- **Edges**: 1500 (75 attributes connected per country)
-- **Node Types**: `COUNTRY`, `FOOD`, `SPORT`, `CLOTHING`, `ARCHITECTURE`, `CLIMATE`, `LIVING_STYLE`, `HOME_FEATURE`, `OUTDOOR_ACTIVITY`, etc.
+### Multistage subgraph layout (`schema_version` 3)
 
-### Schema Change
-The graph now uses a **Node-based architecture** for attributes.
-- **Country Nodes**: `id: "C_IND"`, `type: "COUNTRY"`
-- **Attribute Nodes**: `id: "F_SUSHI"`, `type: "FOOD"`, `id: "K_TROPICAL"`, `type: "CLIMATE"`
-- **Edges**: Connect Country Nodes to Attribute Nodes.
+- **`graph_stage` on nodes**: `1` = `COUNTRY`, `2` = `CULTURE`, `3` = concept entities.
+- **Nested cultures**: `PART_OF` edges run child scope toward parent (`CULTURE` or `COUNTRY`).
+- **Concepts**: `ASSOCIATED_WITH` from scopes to concepts; **`primary_culture_scope_id`** on concepts picks the **most nested** scope when multiple attach.
+- **Culture helpers**: `scope_parent_node_id` on `CULTURE` nodes is the immediate `PART_OF` parent.
+- **Top-level `topology`**: `stages`, `edge_roles`, and **`subgraphs`** per country (`culture_scope_ids`, **`distinct_concept_node_count`**).
 
-### Data Source
-Country data is now stored in `scripts/knowledge_graph/countries.json` for easier editing.
+### JSONL
 
-### Countries Included
+After one JSON object per **node** and per **edge**, the file ends with one line: **`document_kind`: `topology_manifest`** wrapping the same `topology` block.
+
+### Countries represented (`countries.json`)
+
 1.  **India** (IND)
 2.  **United States** (USA)
 3.  **Japan** (JPN)
@@ -51,6 +51,24 @@ The data is generated using a Python script that contains hardcoded cultural att
 - **`scripts/knowledge_graph/generator.py`** – generation script
 - **`scripts/knowledge_graph/countries.json`** – source country/culture data (edit here)
 
+### Transcreation supplement (priority nodes)
+
+File: **`scripts/knowledge_graph/transcreation_supplement.json`**
+
+Nodes listed here are **always** linked to the national culture scope (`CU_IND_ROOT`, `CU_USA_ROOT`, etc.), even when the main country attribute list hits the per-culture edge cap (75 by default). Use this for wedding, clothing, festival, and symbol assets that Stage 2 must ground reliably.
+
+### Cultural mappings (Stage 2)
+
+File: **`data/knowledge_base/cultural_mappings.json`**
+
+- `label_to_type` – maps noisy perception labels to KB types (e.g. `bride_groom_walking` → `CLOTHING`)
+- `preferred_substitutions` – exact label → target culture → target object
+- `substitution_rules` – token + type → ranked target list (used before generic type pools)
+- `visual_attributes_by_label` – Stage 3 inpainting hints per target label
+- `culture_avoid` – extra avoid-list strings per target culture
+
+The generator merges `label_to_type`, `preferred_substitutions`, and visual overrides from `cultural_mappings.json` into `countries_graph.json`. Stage 2 also loads the standalone mappings file at runtime for rules that should apply without regenerating the graph.
+
 ### Usage
 From the project root:
 
@@ -65,22 +83,16 @@ The script writes the knowledge graph into **`data/knowledge_base/`** in three f
 1.  **JSON** (`countries_graph.json`)
     - Standard JSON format with `nodes` and `edges` arrays.
     
-    ```json
-    {
-      "nodes": [{"id": "IND", "label": "India", "type": "COUNTRY"}, ...],
-      "edges": [{"source": "IND", "relation": "food", "value": "Chapati"}, ...]
-    }
-    ```
+    Includes `schema_version`, `topology` (subgraph manifest), merged mapping fields when present, `nodes`, and `edges` using `PART_OF` and `ASSOCIATED_WITH` relations as described above.
 
 2.  **Pickle** (`countries_graph.pkl`)
     - Python pickle serialization of the same dictionary structure as the JSON file. Useful for quick loading in Python environments.
 
 3.  **JSONL** (`countries_graph.jsonl`)
-    - Line-delimited JSON. Each line is a valid JSON object representing either a node or an edge.
-    
+    - Line-delimited JSON: one node or one edge per line, then a final **`topology_manifest`** line (`document_kind` + nested `topology`).
+
     ```jsonl
-    {"id": "IND", "label": "India", "type": "COUNTRY"}
-    ...
-    {"source": "IND", "relation": "food", "value": "Chapati"}
-    ...
+    {"id": "C_IND", "label": "India", "type": "COUNTRY", "graph_stage": 1}
+    {"source": "CU_IND_ROOT", "target": "F_SAMOSA", "relation": "ASSOCIATED_WITH", "domain": "food"}
+    {"document_kind":"topology_manifest","topology":{"schema":"multistage_subgraph_v1"}}
     ```

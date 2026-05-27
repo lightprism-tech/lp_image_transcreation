@@ -152,3 +152,22 @@ prompts:
       title_min_relative_height: 1.35
       heading_min_relative_height: 1.1
       short_text_max_words: 5
+  infographic:
+    image_types:
+      - poster
+      - infographic
+      - document
+      - social_media
+    icon_area_threshold: 8000
+    icon_labels:
+      - icon
+      - symbol
+      - logo
+    semantic_focus_min_icons: 2
+    semantic_focus_min_text: 3
+  text_calibration:
+    base_confidence: 0.5
+    weight_base: 0.35
+    weight_iou: 0.35
+    weight_ocr: 0.30
+    min_confidence: 0.05

@@ -8,8 +8,9 @@ Decides **what** to transform, **what** to preserve, and **how** to rewrite OCR 
 
 | Step | Component |
 |------|-----------|
-| Type inference | Label cues + KB tokens + `semantic_type` (see `reasoning.yaml` policy) |
-| Decision | **LLM** (default `llm_first`) or **KG candidates then LLM** (`kg_first`) |
+| Dedup | Scene-object NMS before LLM (`REASONING_DEDUP_IOU`) |
+| Type inference | `signal_resolver` + `cultural_mappings.json` + label cues + KB tokens |
+| Decision | **LLM** (default `llm_first`, parallel per object) or **KG-first** |
 | Grounding | **KG** maps LLM target → catalog label + `visual_attributes` for Stage 3 |
 | Output | `edit_plan`, `edit_text`, optional `region_replace` |
 
@@ -58,9 +59,20 @@ python src/main.py --img data/input/samples/japan.jpg --target India --no-cache 
 
 | File | Role |
 |------|------|
-| `engine.py` | Core policy, `llm_first` / `kg_first`, plan generation |
-| `knowledge_loader.py` | KB candidates, embeddings, avoid lists |
-| `llm_client.py` | Groq/OpenAI JSON reasoning calls |
+| `engine.py` | Core policy, NMS dedup, parallel LLM, `llm_first` / `kg_first`, plan generation |
+| `signal_resolver.py` | Type inference, substitution fitness, person-region routing |
+| `knowledge_loader.py` | Graph + `cultural_mappings.json`, candidates, embeddings, avoid lists |
+| `llm_client.py` | Groq/OpenAI JSON reasoning calls (Retry-After aware) |
 | `policy_config.py` | YAML + `REASONING_POLICY_*` env |
 | `config/reasoning.yaml` | Policy and prompt templates |
 | `schemas.py` | Pydantic models |
+
+## Performance tuning
+
+```env
+REASONING_MAX_WORKERS=4          # parallel object LLM calls
+REASONING_CALL_INTERVAL_S=0.35   # rate-limit spacing between calls
+REASONING_DEDUP_IOU=0.45         # drop overlapping scene objects before reasoning
+```
+
+Mappings file: `data/knowledge_base/cultural_mappings.json` (see [docs/knowledge_graph.md](../../docs/knowledge_graph.md)).

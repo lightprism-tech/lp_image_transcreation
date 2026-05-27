@@ -78,7 +78,7 @@ thresholds:
 
 image:
   max_size: [1920, 1080]
-  formats: [.jpg, .jpeg, .png, .bmp, .webp]
+  formats: [.jpg, .jpeg, .jfif, .png, .bmp, .webp]
 
 ocr:
   languages: [en]
@@ -88,10 +88,23 @@ ocr:
 output:
   save_debug_images: true
 
+flag_detector:
+  enabled: true
+  presence_threshold: 0.75
+  country_threshold: 0.30
+  image_level_threshold: 0.55
+  max_flags: 3
+  grid_scan_enabled: true
+  grid_tiles: 4
+  grid_min_tile_px: 120
+  merge_iou: 0.3
+
 pipeline:
+  object_text_link_min_iou: 0.05
   enable_scene_graph: false
   enable_sam_segmentation: true
   enable_face_detection: true
+  enable_flag_detection: true
   enable_typography_summary: true
   enable_model_warmup: true
   batch_size: 1

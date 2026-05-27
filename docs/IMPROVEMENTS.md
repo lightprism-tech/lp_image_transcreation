@@ -7,9 +7,13 @@ Short- and medium-term improvements for code quality, performance, usability, an
 ## Recently addressed (documented in May 2026)
 
 - **LLM-first reasoning** with KB grounding (`policy.reasoning_strategy`, [REASONING.md](REASONING.md)).
+- **Signal resolver** and **`cultural_mappings.json`** for dynamic type/substitution rules.
+- **Flag detection** (CLIP zero-shot) and **cross-class NMS** in Stage 1.
+- **Parallel LLM reasoning** and **scene-object NMS dedup** in Stage 2.
+- **Parallel inpaint batches** in Stage 3 (`REALIZATION_MAX_WORKERS`).
 - **Type inference** via `type_label_cues`, stopword filtering, and semantic-type fallback.
 - **Stage 3 artifact gate** tunable via `realization_config.json` / `REALIZATION_*` env.
-- Full pipeline CLI, `--no-cache`, and infographic `region_replace` (see root [README.md](../README.md)).
+- Full pipeline CLI, `--no-cache`, infographic `region_replace`, and **batch dataset runner** (`scripts/run_dataset_batch.py`).
 
 ---
 

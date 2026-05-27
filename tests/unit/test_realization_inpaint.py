@@ -11,7 +11,8 @@ from src.realization.inpaint import (
 )
 
 
-def test_bbox_to_alpha_edit_mask_bytes_transparent_inside_bbox():
+def test_bbox_to_alpha_edit_mask_bytes_opaque_inside_bbox():
+    """gpt-image-2 convention: opaque (alpha=255) inside bbox, transparent outside."""
     mask_bytes = _bbox_to_alpha_edit_mask_bytes(
         bbox=[2, 2, 8, 8],
         width=10,
@@ -21,8 +22,8 @@ def test_bbox_to_alpha_edit_mask_bytes_transparent_inside_bbox():
     assert mask_bytes
     mask = Image.open(io.BytesIO(mask_bytes)).convert("RGBA")
     arr = np.array(mask)
-    assert arr[3, 3, 3] == 0
-    assert arr[0, 0, 3] == 255
+    assert arr[3, 3, 3] == 255
+    assert arr[0, 0, 3] == 0
 
 
 def test_get_inpainter_uses_gpt_image_edits_with_plan_bbox(tmp_path, monkeypatch):
@@ -80,8 +81,8 @@ def test_get_inpainter_uses_gpt_image_edits_with_plan_bbox(tmp_path, monkeypatch
     mask_tuple = captured["files"]["mask"]
     mask = Image.open(io.BytesIO(mask_tuple[1])).convert("RGBA")
     mask_arr = np.array(mask)
-    assert mask_arr[250, 250, 3] == 0
-    assert mask_arr[50, 50, 3] == 255
+    assert mask_arr[250, 250, 3] == 255
+    assert mask_arr[50, 50, 3] == 0
 
 
 def test_normalize_gpt_image_size_caps_long_edge():

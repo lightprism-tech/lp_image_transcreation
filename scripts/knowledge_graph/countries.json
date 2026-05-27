@@ -10,178 +10,101 @@
                 "Samosa",
                 "Dosa",
                 "Idli",
-                "Butter Chicken",
                 "Pani Puri",
                 "Chole Bhature",
                 "Vada Pav",
-                "Rogal Josh",
-                "Pulao",
-                "Kheer",
-                "Gulab Jamun",
-                "Jalebi",
-                "Rasam",
-                "Dal Makhani",
-                "Naan",
-                "Tandoori Chicken",
-                "Fish Curry",
-                "Lassi"
+                "Masala Chai",
+                "Thali platter"
             ],
             "sport": [
                 "Cricket",
                 "Hockey",
                 "Kabaddi",
                 "Badminton",
-                "Wrestling",
-                "Shooting",
-                "Archery",
                 "Football"
             ],
             "clothing": [
                 "Saree",
+                "Salwar Kameez",
                 "Kurta",
-                "Dhoti",
                 "Sherwani",
                 "Lehenga",
-                "Salwar Kameez",
-                "Turban",
+                "Bridal Lehenga",
+                "Dhoti",
                 "Dupatta",
-                "Lungi",
-                "Nehru Jacket"
+                "Kurta Pajama",
+                "Nehru Jacket",
+                "Bandhgala"
             ],
             "architecture": [
                 "Temple",
-                "Palace",
+                "Mandap",
+                "Wedding Mandap",
                 "Fort",
-                "Stupa",
-                "Haveli",
+                "Palace",
+                "Gurdwara",
+                "Mughal Architecture",
                 "Stepwell",
                 "Ghat",
-                "Dravidian Style",
-                "Mughal Architecture"
+                "Haveli"
             ],
             "landmark": [
                 "Taj Mahal",
                 "Qutub Minar",
                 "Red Fort",
-                "India Gate",
-                "Hawa Mahal",
                 "Golden Temple",
                 "Gateway of India",
-                "Ajanta Caves",
-                "Ellora Caves",
+                "Hawa Mahal",
+                "Meenakshi Temple",
                 "Konark Sun Temple"
+            ],
+            "festival": [
+                "Diwali",
+                "Holi",
+                "Eid",
+                "Durga Puja",
+                "Ganesh Chaturthi",
+                "Navratri",
+                "Pongal",
+                "Onam",
+                "Indian Wedding",
+                "Vivah",
+                "Raksha Bandhan"
+            ],
+            "flag": [
+                "Indian Flag"
             ],
             "currency": [
                 "Indian Rupee"
             ],
             "language": [
                 "Hindi",
-                "English",
                 "Tamil",
                 "Bengali",
-                "Telugu",
                 "Marathi",
-                "Gujarati",
-                "Kannada",
-                "Malayalam",
-                "Punjabi"
+                "Malayalam"
             ],
             "animal": [
                 "Tiger",
                 "Elephant",
                 "Peacock",
-                "Cobra",
+                "Langur",
                 "Rhino",
-                "Lion",
-                "Leopard",
-                "Langur"
-            ],
-            "festival": [
-                "Diwali",
-                "Holi",
-                "Eid",
-                "Christmas",
-                "Navratri",
-                "Durga Puja",
-                "Ganesh Chaturthi",
-                "Pongal",
-                "Onam",
-                "Raksha Bandhan"
-            ],
-            "dance": [
-                "Kathak",
-                "Bharatanatyam",
-                "Bhangra",
-                "Odissi",
-                "Kuchipudi",
-                "Manipuri",
-                "Kathakali",
-                "Garba"
-            ],
-            "history": [
-                "Mughal Empire",
-                "British Raj",
-                "Mauryan Empire",
-                "Gupta Empire",
-                "Chola Dynasty",
-                "Indus Valley Civilization"
+                "Lion"
             ],
             "geography": [
                 "Himalayas",
-                "Ganges River",
-                "Thar Desert",
-                "Western Ghats",
-                "Indian Ocean",
-                "Deccan Plateau"
-            ],
-            "music": [
-                "Sitar",
-                "Tabla",
-                "Raga",
-                "Carnatic Music",
-                "Hindustani Classical",
-                "Bollywood Music"
-            ],
-            "climate": [
-                "Tropical Monsoon",
-                "Hot Dry",
-                "Humid Subtropical"
-            ],
-            "living_style": [
-                "Multi-generational homes",
-                "Urban apartments",
-                "Courtyard living"
-            ],
-            "home_feature": [
-                "Veranda",
-                "Courtyard (Aangan)",
-                "Flat roof"
-            ],
-            "outdoor_activity": [
-                "Cricket",
-                "Yoga",
-                "Evening walk"
+                "Ganges River"
             ],
             "art": [
-                "Madhubani",
-                "Warli",
-                "Miniature Painting",
-                "Kolam",
-                "Block Printing"
+                "Rangoli",
+                "Diya",
+                "Toran"
             ],
-            "religion": [
-                "Hinduism",
-                "Islam",
-                "Christianity",
-                "Sikhism",
-                "Buddhism",
-                "Jainism"
-            ],
-            "technology": [
-                "Information Technology",
-                "Space Research",
-                "Digital Payments",
-                "Pharmaceuticals"
+            "mythology": [
+                "Pret",
+                "Naga",
+                "Yaksha"
             ]
         },
         "cultures": [
@@ -189,16 +112,98 @@
                 "id": "TN",
                 "label": "Tamil Nadu",
                 "attributes": {
-                    "food": ["Chettinad cuisine", "Filter coffee"],
-                    "dance": ["Bharatanatyam"]
+                    "food": [
+                        "Chettinad cuisine",
+                        "Filter coffee",
+                        "Idiyappam",
+                        "Tamil Nadu meals on banana leaf",
+                        "Dosai Vadai platter"
+                    ],
+                    "architecture": [
+                        "Dravidian Style",
+                        "Gopuram tower"
+                    ],
+                    "landmark": [
+                        "Meenakshi Temple",
+                        "Brihadisvara Temple",
+                        "Marina Promenade Chennai"
+                    ],
+                    "dance": [
+                        "Bharatanatyam",
+                        "Oyilattam"
+                    ],
+                    "festival": [
+                        "Pongal harvest",
+                        "Jallikattu season"
+                    ],
+                    "clothing": [
+                        "Madisaar nine yards saree",
+                        "Tamil Veshti Angavastram"
+                    ],
+                    "music": [
+                        "Carnatic Music",
+                        "Nadaswaram at temple entrances"
+                    ],
+                    "outdoor_activity": [
+                        "Beach Cricket Marina",
+                        "Temple courtyard gathering"
+                    ],
+                    "geography": [
+                        "Western Ghats spice hills",
+                        "Coromandel coastline"
+                    ],
+                    "living_style": [
+                        "Chennai apartment blocks",
+                        "Tier-two town Agraharam lanes"
+                    ],
+                    "art": [
+                        "Tanjor painting",
+                        "Kolam at threshold"
+                    ],
+                    "religion": [
+                        "Tamil Shiva temple rituals"
+                    ],
+                    "history": [
+                        "Chola bronze tradition",
+                        "Pallava monuments"
+                    ],
+                    "technology": [
+                        "Chennai IT corridor"
+                    ]
                 },
                 "cultures": [
                     {
                         "id": "TN_RURAL",
                         "label": "Tamil Nadu rural",
                         "attributes": {
-                            "festival": ["Pongal"],
-                            "living_style": ["Agricultural village life"]
+                            "festival": [
+                                "Pongal kolam courtyard",
+                                "Village temple car festival"
+                            ],
+                            "living_style": [
+                                "Courtyard homestead",
+                                "Agricultural village life"
+                            ],
+                            "food": [
+                                "Kamboo rice pongal",
+                                "Cholam sundal snacks"
+                            ],
+                            "outdoor_activity": [
+                                "Harvest field work",
+                                "Pond bathing ghats rural"
+                            ],
+                            "home_feature": [
+                                "Cow shed courtyard",
+                                                "Pumpkin vine veranda shade"
+                                            ],
+                            "animal": [
+                                "Hallikar cattle",
+                                                "Temple elephant procession"
+                                            ],
+                            "geography": [
+                                "Palmyra-lined village roads",
+                                                "River delta paddies"
+                                            ]
                         }
                     }
                 ]
@@ -207,8 +212,1516 @@
                 "id": "PB",
                 "label": "Punjab",
                 "attributes": {
-                    "food": ["Amritsari kulcha"],
-                    "dance": ["Bhangra"]
+                    "food": [
+                        "Amritsari kulcha",
+                        "Butter Chicken Punjabi",
+                        "Makki di Roti Saag",
+                        "Lassi sweet salted",
+                                "Rajma Chawal platter"
+                            ],
+                    "dance": [
+                        "Bhangra",
+                        "Giddha"
+                    ],
+                    "festival": [
+                        "Baisakhi harvest",
+                                        "Vaisakhi Nagar Kirtan",
+                                        "Diwali crackers Punjab plain"
+                                    ],
+                    "landmark": [
+                        "Golden Temple Amritsar",
+                                        "Partition Museum Amritsar",
+                                        "Wagah border ceremony vista"
+                                    ],
+                    "clothing": [
+                        "Turban Punjab style",
+                                        "Salwar dupatta embroidery",
+                                        "Phulkari Dupatta embroidery"
+                                    ],
+                    "architecture": [
+                                        "Golden Temple sanctum courtyard",
+                                        "Punjabi haveli wooden brackets"
+                                    ],
+                    "religion": [
+                                        "Darbar Sahib seva",
+                                        "Gurdwara community kitchen imagery"
+                                    ],
+                    "geography": [
+                                        "Canal-fed wheat fields Punjab",
+                                                "Winter fog northern plains Punjab"
+                                            ],
+                    "music": [
+                                        "Bol Te Boliyan folk Punjab",
+                                                "Dholi at celebration"
+                                            ],
+                    "home_feature": [
+                                        "Courtyard cot charpai",
+                                                        "Clay tandoor homestead"
+                                                    ],
+                    "outdoor_activity": [
+                                                        "Harvest tractor festival",
+                                                        "Wheat threshing courtyard"
+                                                    ],
+                    "sport": [
+                                                        "Kabaddi circle style",
+                                                            "Kabaddi Pro League venue"
+                                                        ],
+                    "animal": [
+                                                            "Horse cart rural Punjab",
+                                                                        "Cow dairy cooperative"
+                                                                    ],
+                    "art": [
+                                                                        "Phulkari textile wall hanging",
+                                                                        "Punjabi jutti motifs"
+                                                                    ],
+                    "technology": [
+                                                                        "Grain mandi conveyor belts Punjab"
+                                                                    ],
+                    "living_style": [
+                                                                        "Large joint family homestead Punjab"
+                                                                    ],
+                    "currency": [
+                                                                        "Rupee hawala wedding gifts"
+                                                                    ],
+                    "language": [
+                                                                        "Gurbani signage",
+                                                                        "Punjabi road signage bilingual"
+                                                                    ],
+                    "mythology": [
+                                                                        "Folk heroic ballads roadside murals"
+                                                                    ],
+                    "history": [
+                                                                        "Sikh empire Fort Gobindgarh"
+                                                                    ]
+                }
+            },
+            {
+                "id": "MH",
+                "label": "Maharashtra",
+                "attributes": {
+                    "food": [
+                                            "Misal Pav",
+                                                            "Vada Pav",
+                                                            "Sev Puri Mumbai",
+                                                                        "Bombay Sandwich street",
+                                                                        "Puran Poli Maharashtrian",
+                                                                        "Modak steamed",
+                                                                        "Bharli Vangi stuffed brinjal",
+                                                                        "Sabudana Khichdi fasting plate",
+                                                                        "Kolhapuri Mutton Curry",
+                                                                        "Kokum Sherbet seasonal"
+                                                                    ],
+                    "festival": [
+                                                                        "Ganesh Chaturthi street mandap Mumbai",
+                                                                        "Navratri garba Maharashtra blend",
+                                                                        "Gudi Padwa new year doorway"
+                                                                    ],
+                    "landmark": [
+                                                                        "Gateway of India",
+                                                                        "Elephanta Caves",
+                                                                        "Shaniwar Wada facade",
+                                                                        "Ajanta Ellora Maharashtra extension"
+                                                                    ],
+                    "architecture": [
+                                                                        "Bombay Indo-Saracenic railway station facade",
+                                                                        "Wada courtyard Pune",
+                                                                        "Sea link cable stayed silhouette"
+                                                                    ],
+                    "clothing": [
+                                                                        "Nauvari saree drape Maharashtra",
+                                                                        "Kolhapuri Chappal",
+                                                                        "Pheta Maharashtra turban",
+                                                                        "Kurta with Nehru cap festival"
+                                                                    ],
+                    "outdoor_activity": [
+                                                                        "Street cricket maidan Mumbai",
+                                                                        "Ganesh Visarjan beach procession",
+                                                                        "Marine Drive evening walk"
+                                                                    ],
+                    "music": [
+                                                                        "Lavani folk stage",
+                                                                        "Powada ballad narration",
+                                                                        "Bollywood rehearsal studio Mumbai"
+                                                                    ],
+                    "dance": [
+                                                                        "Tamasha folk troupe Maharashtra",
+                                                                        "Lavani stage dance"
+                                                                    ],
+                    "geography": [
+                                                                        "Western Ghats monsoon Maharashtra",
+                                                                        "Konkan coconut coast",
+                                                                        "Deccan basalt plateau"
+                                                                    ],
+                    "animal": [
+                                                                        "Stray Indies dog roadside Mumbai",
+                                                                        "Pigeons CST terminus façade"
+                                                                    ],
+                    "home_feature": [
+                                                                        "Urban apartment balcony planters Mumbai",
+                                                                        "Chawl common corridor Maharashtra"
+                                                                    ],
+                    "living_style": [
+                                                                        "Mumbai commuter local train rhythm",
+                                                                        "Pune hillside housing society"
+                                                                    ],
+                    "technology": [
+                                                                        "Metro Line Mumbai Violet Line",
+                                                                        "UPI chai tapri QR board"
+                                                                    ],
+                    "religion": [
+                                                                        "Siddivinayaka temple queue visuals",
+                                                                        "Haji Ali causeway pilgrimage crowd"
+                                                                    ],
+                    "art": [
+                                                                        "Warli wall mural village",
+                                                                        "Ganesh mural street art Lalbaug"
+                                                                    ],
+                    "sport": [
+                                                                        "Maharashtra Kesari Wrestling",
+                                                                        "Wankhede Stadium crowd"
+                                                                    ],
+                    "language": [
+                                                                        "Marathi multiplex signage",
+                                                                        "Devanagari local train boards"
+                                                                    ],
+                    "currency": [
+                                                                        "Cash bundle wedding envelope"
+                                                                    ],
+                    "history": [
+                                                                        "Maratha fort Sinhagad silhouette",
+                                                                        "Shivaji Terminus Gothic revival"
+                                                                    ],
+                    "climate": [
+                                                                        "June monsoon deluge Gateway",
+                                                                        "October post-monsoon humid coast"
+                                                                    ],
+                    "mythology": [
+                                                                        "Ganesh folklore street banners"
+                                                                    ],
+                    "philosophy": [
+                                                                        "Jyotiba hill pilgrimage folklore"
+                                                                    ],
+                    "literature": [
+                                                                        "Marathi bookstall Dadar plaza"
+                                                                    ]
+                }
+            },
+            {
+                "id": "WB",
+                "label": "West Bengal",
+                "attributes": {
+                    "food": [
+                                                                        "Mishti Doi",
+                                                                        "Rosogolla spongy Bengali",
+                                                                        "Kathi Roll Kolkata street wrap",
+                                                                        "Jhalmuri paper cone",
+                                                                        "Kosha Mangsho plate",
+                                                                        "Shukto mixed bitter platter",
+                                                                        "Begun Bhapa steamed aubergine",
+                                                                        "Panta Bhat ferment rice platter",
+                                                                        "Ilish curry monsoon platter",
+                                                                        "Chingri Malai curry prawns"
+                                                                    ],
+                    "festival": [
+                                                                        "Durga Puja pandal interior",
+                                                                        "Kali Puja clay idol workshop",
+                                                                        "Poila Boishakh new year alpona"
+                                                                    ],
+                    "landmark": [
+                                                                        "Victoria Memorial Kolkata",
+                                                                        "Howrah Bridge riverfront",
+                                                                        "Dakshineswar Kali Temple ghat"
+                                                                    ],
+                    "architecture": [
+                                                                        "British Raj townhouse terrace Kolkata",
+                                                                        "Terracotta Bengal temple plaques",
+                                                                        "Colonial courthouse Esplanade"
+                                                                    ],
+                    "music": [
+                                                                        "Rabindra Sangeet sitar cello blend",
+                                                                        "Baul wandering minstrels"
+                                                                    ],
+                    "art": [
+                                                                        "Patachitra storytelling scroll Bengal",
+                                                                        "Alpona rangoli doorway Durga puja"
+                                                                    ],
+                    "dance": [
+                                                                        "Manipuri diaspora Kolkata stage",
+                                                                        "Chhau mask dance Bengal border"
+                                                                    ],
+                    "clothing": [
+                                                                        "Tangail saree Kolkata office wear",
+                                                                        "Dhuti Panjabi fest male",
+                                                                        "Red white Bengali saree Durga outing"
+                                                                    ],
+                    "geography": [
+                                                                        "Sundarbans mangrove tidal creeks",
+                                                                        "Hooghly river ghats rowing",
+                                                                        "Darjeeling tea slope vista"
+                                                                    ],
+                    "outdoor_activity": [
+                                                                        "Ghat evening adda rowing boat",
+                                                                        "Park rally Maidan kite winter"
+                                                                    ],
+                    "home_feature": [
+                                                                        "Paras brass hook balcony rail",
+                                                                        "Courtyard shrine Tulsi planter"
+                                                                    ],
+                    "living_style": [
+                                                                        "Calcutta adda roadside tea",
+                                                                        "Soviet style housing blocks Salt Lake"
+                                                                    ],
+                    "animal": [
+                                                                        "Royal Bengal Tiger reserve mangrove kayak",
+                                                                        "Crow flock Howrah hawkers"
+                                                                    ],
+                    "religion": [
+                                                                        "Kumartuli idol maker lane",
+                                                                        "Christmas Park Street Kolkata lane"
+                                                                    ],
+                    "language": [
+                                                                        "Bengali hand-painted rickshaw art",
+                                                                        "English Bengali billboard mix"
+                                                                    ],
+                    "history": [
+                                                                        "Nahoum bakery colonial Jewish lane",
+                                                                        "Swadeshi boycott rally posters folklore"
+                                                                    ],
+                    "technology": [
+                                                                        "Yellow Ambassador taxi nostalgic Kolkata street"
+                                                                    ],
+                    "climate": [
+                                                                        "Monsoon puddle Kolkata trams nostalgic",
+                                                                        "Winter mist Victoria lawn"
+                                                                    ],
+                    "philosophy": [
+                                                                        "Rabindra literature center courtyard"
+                                                                    ],
+                    "mythology": [
+                                                                        "Thakumar Jhuli folklore illustration"
+                                                                    ],
+                    "currency": [
+                                                                        "Fish market hawker cash bundle"
+                                                                    ],
+                    "sport": [
+                                                                        "Eden Gardens cricket dusk"
+                                                                    ]
+                }
+            },
+            {
+                "id": "GJ",
+                "label": "Gujarat",
+                "attributes": {
+                    "food": [
+                                                                        "Gujarati Thali platter",
+                                                                        "Undhiyu winter mixed veg",
+                                                                        "Thepla fenugreek flatbread tin",
+                                                                        "Fafda Jalebi festive morning tray",
+                                                                        "Khandvi rolled gram flour ribbons",
+                                                                        "Dabeli spiced potato bun",
+                                                                        "Mohanthal besan fudge sweet",
+                                                                        "Khakhra crackers stack",
+                                                                        "Surti Undhiyu special",
+                                                                        "Methi Muthiya steamed snack steam"
+                                                                    ],
+                    "festival": [
+                                                                        "Navratri Garba circles night",
+                                                                        "Uttaran kite harvest sky Ahmedabad",
+                                                                        "Modhera Dance Festival heritage"
+                                                                    ],
+                    "landmark": [
+                                                                        "Sabarmati Ashram Ahmedabad",
+                                                                        "Statue of Unity viewpoint",
+                                                                        "Rani Ki Vav stepwell panorama",
+                                                                        "Somnath seaside temple plaza"
+                                                                    ],
+                    "architecture": [
+                                                                        "Pol house wooden courtyard Ahmedabad old city",
+                                                                        "Jain sandstone temple Ahmedabad",
+                                                                        "Indo-Saracenic Bhadra Ahmedabad clock tower"
+                                                                    ],
+                    "art": [
+                                                                        "Bandhani tie-dye saree drapes",
+                                                                        "Patan Patola heirloom textile",
+                                                                        "Mud mural Rogan Gujarat craft"
+                                                                    ],
+                    "clothing": [
+                                                                        "Chaniya Choli garba attire",
+                                                                        "Kediya Gujarati embroidered shirt",
+                                                                        "Turban Patel community wedding"
+                                                                    ],
+                    "geography": [
+                                                                        "Kutch salt desert silhouette",
+                                                                        "Gir lion sanctuary teak scrub vista",
+                                                                        "Narmada dam reservoir vista"
+                                                                    ],
+                    "outdoor_activity": [
+                                                                        "Sabarmati riverfront jogging evening",
+                                                                        "Kite duel rooftop Uttarayan Ahmedabad"
+                                                                    ],
+                    "home_feature": [
+                                                                        "Wooden balcony brackets pol house Ahmedabad",
+                                                                        "Courtyard Rangoli Uttarayan doorway"
+                                                                    ],
+                    "living_style": [
+                                                                        "Vegetarian thali communal dining Gujarat",
+                                                                        "Diamond polishing Surat alley workshop"
+                                                                    ],
+                    "religion": [
+                                                                        "Dwarkadhish temple procession",
+                                                                        "Swaminarayan Akshardham Gandhinagar façade"
+                                                                    ],
+                    "technology": [
+                                                                        "Ahmedabad BRTS bus lane shelter",
+                                                                        "Solar panel arrays Kutch farmland"
+                                                                    ],
+                    "language": [
+                                                                        "Gujarati shop signage embossed",
+                                                                        "Devanagari script street boards"
+                                                                    ],
+                    "history": [
+                                                                        "Lothal Harappan dock museum wall",
+                                                                        "Calico dome textile museums"
+                                                                    ],
+                    "animal": [
+                                                                        "Asiatic lion Gir safari silhouette",
+                                                                        "Camel cart Kutch border"
+                                                                    ],
+                    "climate": [
+                                                                        "Dry heat April afternoon Ahmedabad",
+                                                                        "Monsoon greenery Gir edges"
+                                                                    ],
+                    "currency": [
+                                                                        "Gold jewelry shop Ahmedabad Zaveri Bazaar"
+                                                                    ],
+                    "sport": [
+                                                                        "Sardar Patel Stadium floodlights"
+                                                                    ],
+                    "philosophy": [
+                                                                        "Gandhi ashram loom imagery"
+                                                                    ],
+                    "mythology": [
+                                                                        "Krishna Dwarka mythology murals Gujarat"
+                                                                    ],
+                    "dance": [
+                                                                        "Garba stick dance Gujarat evening"
+                                                                    ]
+                }
+            },
+            {
+                "id": "RJ",
+                "label": "Rajasthan",
+                "attributes": {
+                    "food": [
+                                                                        "Dal Baati Churma smoky platter",
+                                                                        "Laal Maas chili mutton",
+                                                                        "Rajasthan Kachori Jodhpuri",
+                                                                        "Gatte ki sabzi chickpea dumplings gravy",
+                                                                        "Mirchi Bada Jaipur street",
+                                                                        "Malpua rabdi dessert platter",
+                                                                        "Ker Sangri desert bean pickle",
+                                                                        "Pyaaz Kachori monsoon Jaipur"
+                                                                    ],
+                    "architecture": [
+                                                                        "Jaisalmer Fort sandstone balconies",
+                                                                        "Mehrangarh Fort ramparts silhouette",
+                                                                        "Udaipur City Palace lake façade",
+                                                                        "Hawa Mahal sandstone honeycomb façade"
+                                                                    ],
+                    "clothing": [
+                                                                        "Rajasthan Bandhani Odhani bright",
+                                                                        "Angarkha Rajasthan wedding male",
+                                                                        "Lehenga gota patti wedding attire",
+                                                                        "Pagri Rajasthan multi-color dunes"
+                                                                    ],
+                    "landmark": [
+                                                                        "Jaipur Observatory Jantar Mantar arcs",
+                                                                        "Pushkar Camel Fair tents",
+                                                                        "Chittorgarh Tower silhouette dusk"
+                                                                    ],
+                    "festival": [
+                                                                        "Jaipur Elephant Festival folklore",
+                                                                        "Teej swing monsoon procession",
+                                                                        "Desert Folk Festival Jaisalmer"
+                                                                    ],
+                    "geography": [
+                                                                        "Thar Desert dunes sunset camel caravan",
+                                                                        "Aravalli hills fortified ridge",
+                                                                        "Lake Pichola boat palace reflection"
+                                                                    ],
+                    "art": [
+                                                                        "Miniature Rajasthani painting hunting scene",
+                                                                        "Blue pottery Jaipur vase"
+                                                                    ],
+                    "animal": [
+                                                                        "Camel safari dunes",
+                                                                        "Peacock crest monsoon Jaipur garden"
+                                                                    ],
+                    "outdoor_activity": [
+                                                                        "Camel cart village lane Thar shadow",
+                                                                        "Hot air balloon Pushkar skyline"
+                                                                    ],
+                    "home_feature": [
+                                                                        "Jharokha sandstone window grille",
+                                                                        "Interior courtyard fresco Shekhawati haveli"
+                                                                    ],
+                    "living_style": [
+                                                                        "Desert homestead water tank plaza",
+                                                                        "Palace-turned boutique hotel Jaipur"
+                                                                    ],
+                    "religion": [
+                                                                        "Ranakpur Jain marble temple pillars",
+                                                                        "Pushkar Brahma ghats incense"
+                                                                    ],
+                    "history": [
+                                                                        "Rajput fort cannon terrace evening",
+                                                                        "Marwar Rathore folklore mural"
+                                                                    ],
+                    "technology": [
+                                                                        "Solar mega plant Bhadla desert glare"
+                                                                    ],
+                    "language": [
+                                                                        "Rajasthani truck art slogans windshield",
+                                                                        "Devanagari hand-painted motel signs Jaipur highway"
+                                                                    ],
+                    "music": [
+                                                                        "Manganiyar desert folk campfire",
+                                                                        "Ghoomar song wedding circle"
+                                                                    ],
+                    "dance": [
+                                                                        "Ghoomar skirts spin folklore",
+                                                                        "Kalbeliya spiral folk dance Rajasthan"
+                                                                    ],
+                    "sport": [
+                                                                        "Polo Jaipur grounds heritage"
+                                                                    ],
+                    "climate": [
+                                                                        "April heat shimmering highway mirage Jaipur",
+                                                                        "Night chill desert camp constellation"
+                                                                    ],
+                    "mythology": [
+                                                                        "Karni Mata folklore temple rodents niche",
+                                                                        "Kathputli puppet stage desert camp Rajasthan"
+                                                                    ],
+                    "currency": [
+                                                                        "Silver jewelry hawker pushkar fair"
+                                                                    ]
+                }
+            },
+            {
+                "id": "KL",
+                "label": "Kerala",
+                "attributes": {
+                    "food": [
+                                                                        "Kerala Sadya banana leaf platter",
+                                                                        "Appam stew copper bowl",
+                                                                        "Puttu Kadala chickpea steamed tower",
+                                                                        "Fish Moilee curry coconut broth",
+                                                                        "Beef Fry Kerala pepper fry plate",
+                                                                        "Malabar Paratha flaky layers",
+                                                                        "Payasam jaggery milk dessert bowls",
+                                                                        "Toddy shop ambience palm toddy urn",
+                                                                        "Sadhya pickles mix small cups",
+                                                                        "Kappa meen cassava fish curry platter"
+                                                                    ],
+                    "geography": [
+                                                                        "Alleppey backwater canoe palm tunnel",
+                                                                        "Munnar tea plantation mist ridge",
+                                                                        "Wayanad forest bungalow veranda drizzle"
+                                                                    ],
+                    "festival": [
+                                                                        "Onam sadya banquet hall decor",
+                                                                        "Thrissur Pooram elephants parasols",
+                                                                        "Vallam Kali snake boat racing monsoon lake"
+                                                                    ],
+                    "dance": [
+                                                                        "Mohiniyattam dance silk kasavu",
+                                                                        "Kathakali green mask evening performance",
+                                                                        "Theyyam deity trance grove lighting"
+                                                                    ],
+                    "architecture": [
+                                                                        "Nalukettu wooden courtyard homestead Kerala",
+                                                                        "Padmanabhaswamy temple gopuram gilt",
+                                                                        "Colonial bungalow tea estate Munnar"
+                                                                    ],
+                    "climate": [
+                                                                        "Monsoon red earth Kerala slope",
+                                                                        "December winter mist backwater palm"
+                                                                    ],
+                    "outdoor_activity": [
+                                                                        "Ayurveda courtyard massage umbrella",
+                                                                        "Houseboat Alleppey bedroom glass wall"
+                                                                    ],
+                    "landmark": [
+                                                                        "Chinese fishing nets Cochin dusk",
+                                                                        "Bekal fort seaside laterite wall Kerala",
+                                                                        "Periyar reserve boat silhouette"
+                                                                    ],
+                    "art": [
+                                                                        "Mural temple Kerala deity panels",
+                                                                        "Coir weaving cottage floor mat"
+                                                                    ],
+                    "clothing": [
+                                                                        "Mundu Neriyathum kasavu attire",
+                                                                        "Kasavu saree gold border Malayali wedding"
+                                                                    ],
+                    "animal": [
+                                                                        "Elephants Thrissur pooram tusker caparison",
+                                                                        "Kingfishers backwater perch morning"
+                                                                    ],
+                    "religion": [
+                                                                        "Jew Town synagogue lane Cochin",
+                                                                        "Cheraman mosque coastal Kerala"
+                                                                    ],
+                    "home_feature": [
+                                                                        "Clay roof tile Kerala bungalow",
+                                                                        "Monsoon rainwater channel courtyard"
+                                                                    ],
+                    "living_style": [
+                                                                        "Backwater school boat commute morning",
+                                                                        "Coir cooperative worker shed"
+                                                                    ],
+                    "music": [
+                                                                        "Chenda melam procession drums Thrissur",
+                                                                        "Mohiniyattam veena prelude"
+                                                                    ],
+                    "language": [
+                                                                        "Malayalam script hand-painted ferry boards",
+                                                                        "English Malayalam billboard tourism"
+                                                                    ],
+                    "sport": [
+                                                                        "Cricket Kerala monsoon outfield slush"
+                                                                    ],
+                    "technology": [
+                                                                        "Offshore dredging Vizhinjam port silhouette Kerala"
+                                                                    ],
+                    "history": [
+                                                                        "Spice warehouse Fort Kochi vaulted hall",
+                                                                        "Mattancherry Dutch palace façade"
+                                                                    ],
+                    "mythology": [
+                                                                        "Mythology murals Krishnapuram palace"
+                                                                    ],
+                    "currency": [
+                                                                        "Copper souvenir cash hawker Alleppey jetty"
+                                                                    ],
+                    "philosophy": [
+                                                                        "Ayurvedic herb drying courtyard racks"
+                                                                    ],
+                    "literature": [
+                                                                        "Book fair Marine Drive Kochin evening drizzle"
+                                                                    ]
+                }
+            },
+            {
+                "id": "KA",
+                "label": "Karnataka",
+                "attributes": {
+                    "food": [
+                                                                        "Mysore Masala Dosa",
+                                                                        "Bisi Bele Bath temple style",
+                                                                        "Ragi Mudde ball plate",
+                                                                        "Mangalore Buns sweet banana fluff",
+                                                                        "Coorg Pandi Curry pork platter",
+                                                                        "Filter Coffee Karnataka tiffin",
+                                                                        "Jolada Roti jowar flatbread platter",
+                                                                        "Neer Dosa thin rice crepes",
+                                                                        "Chow Chow Bhath Karnataka sweet savoury twin tray",
+                                                                        "Kori Gassi chicken gravy Mangalore platter"
+                                                                    ],
+                    "landmark": [
+                                                                        "Mysore Palace illuminated façade",
+                                                                        "Hampi boulder Vijayanagara ruins sunset",
+                                                                        "Vidhana Soudha Bengaluru night lighting",
+                                                                        "Gol Gumbaz Bijapur whisper gallery dome"
+                                                                    ],
+                    "architecture": [
+                                                                        "Hoysala ornate temple Halebidu façade",
+                                                                        "Badami cave temples red sandstone gorge",
+                                                                        "Mysore townhouse courtyard planter"
+                                                                    ],
+                    "music": [
+                                                                        "Carnatic chamber concert Bengaluru Sabha",
+                                                                        "Sugama Sangeet light classical blend"
+                                                                    ],
+                    "climate": [
+                                                                        "Bengaluru pleasant evening drizzle winter",
+                                                                        "Coastal humidity Mangalore monsoon"
+                                                                    ],
+                    "geography": [
+                                                                        "Western Ghats coffee estate Coorg mist",
+                                                                        "Cauvery river island Srirangapatna",
+                                                                        "Black soil Deccan plateau sunflower fields"
+                                                                    ],
+                    "festival": [
+                                                                        "Mysore Dasara procession elephants caparison",
+                                                                        "Karaga festival Bengaluru night torch",
+                                                                        "Ugadi new year leaf reading tray"
+                                                                    ],
+                    "dance": [
+                                                                        "Yakshagana theater coastal Karnataka night",
+                                                                        "Dollu Kunitha drum dance harvest"
+                                                                    ],
+                    "clothing": [
+                                                                        "Ilkal saree checks Karnataka",
+                                                                        "Kodava wedding attire brocade coat"
+                                                                    ],
+                    "outdoor_activity": [
+                                                                        "Cubbon Park morning yoga Bengaluru",
+                                                                        "Lalbagh flower show glasshouse crowd"
+                                                    ],
+                    "technology": [
+                                                                        "Bengaluru tech park glass towers evening",
+                                                                        "Biotech incubator campus Karnataka"
+                                                                    ],
+                    "religion": [
+                                                                        "Shravanabelagola Bahubali monolith climb",
+                                                                        "Udupi Krishna temple Krishna mutt brass lamps"
+                                                                    ],
+                    "art": [
+                                                                        "Mysore painting gold leaf miniature",
+                                                                        "Sandalwood carving Mysore souvenir"
+                                                                    ],
+                    "living_style": [
+                                                                        "Bangalore bungalow lane jacaranda blossom",
+                                                                        "Hubli-Dharwad cotton market lane"
+                                                                    ],
+                    "home_feature": [
+                                                                        "Swing wooden plank Karnataka courtyard",
+                                                                        "Terracotta pot Tulsi planter front"
+                                                                    ],
+                    "animal": [
+                                                                        "Lion tail macaque shrine Malnad mist",
+                                                                        "Peacock BRT sanctuary scrub"
+                                                                    ],
+                    "language": [
+                                                                        "Kannada metro signage magenta line",
+                                                                        "Tulu Kannada billboard coastal Karnataka"
+                                                                    ],
+                    "history": [
+                                                                        "Vijayanagara coin motifs museum Bengaluru",
+                                                                        "Tipu Sultan summer palace mural"
+                                                                    ],
+                    "sport": [
+                                                                        "M Chinnaswamy Stadium floodlights Bengaluru"
+                                                                    ],
+                    "currency": [
+                                                                        "Silk saree shop cash discount Mysore"
+                                                                    ],
+                    "mythology": [
+                                                                        "Mythology relief Hampi stone chariot panel"
+                                                                    ],
+                    "philosophy": [
+                                                                        "Advaita retreat Malnad forest ashram"
+                                                                    ],
+                    "literature": [
+                                                                        "Kannada literature festival stall tents"
+                                                                    ]
+                }
+            },
+            {
+                "id": "UP",
+                "label": "Uttar Pradesh",
+                "attributes": {
+                    "food": [
+                                                                        "Tunday Kabab Awadhi",
+                                                                        "Lucknowi Biryani clay pot",
+                                                                        "Chaat Aloo Tikki Varanasi lane",
+                                                                        "Petha Agra sweet cubes",
+                                                                        "Bedmi Puri Kachori breakfast plate",
+                                                                        "Nihari slow cooked stew breakfast",
+                                                                        "Malaiyo winter foam sweet Lucknow",
+                                                                        "Kulfi Falooda glass tower",
+                                                                        "Banarasi Paan betel leaf cone",
+                                                                        "Shami Kebab Awadhi platter"
+                                                                    ],
+                    "landmark": [
+                                                                        "Taj Mahal Yamuna riverfront mist",
+                                                                        "Varanasi Ghats dawn boat",
+                                                                        "Buland Darwaza Fatehpur Sikri",
+                                                                        "Allahabad Sangam confluence boats"
+                                                                    ],
+                    "architecture": [
+                                                                        "Mughal Charbagh garden geometry Agra",
+                                                                        "Awadhi courtyard haveli Lucknow",
+                                                                        "Colonial Residency Lucknow ruins British"
+                                                                    ],
+                    "festival": [
+                                                                        "Kumbh Mela tent city aerial",
+                                                                        "Dev Deepawali Ganga oil lamps night",
+                                                                        "Ram Lila grounds Varanasi stage"
+                                                                    ],
+                    "clothing": [
+                                                                        "Banarasi silk saree brocade wedding",
+                                                                        "Chikankari kurta Lucknow embroidery",
+                                                                        "Sherwani wedding male UP heritage"
+                                                                    ],
+                    "religion": [
+                                                                        "Ganga Arti podium Varanasi brass lamps",
+                                                                        "Krishna Ras Lila Braj grove stage"
+                                                                    ],
+                    "art": [
+                                                                        "Chikan embroidery artisan workshop Lucknow",
+                                                                        "Brass utensils Moradabad export lane"
+                                                                    ],
+                    "geography": [
+                                                                        "Indo Gangetic plains wheat harvest UP",
+                                                                        "Ganga floodplain monsoon braid channels"
+                                                                    ],
+                    "outdoor_activity": [
+                                                                        "Morning boat ride Dashashwamedh Ghat crowds",
+                                                                        "Yamuna biodiversity park birding Noida outskirts"
+                                                                    ],
+                    "home_feature": [
+                                                                        "Inner courtyard fountain Lucknow townhouse",
+                                                                        "Terrace pigeon coop Varanasi old city"
+                                                                    ],
+                    "living_style": [
+                                                                        "Urban sprawl Greater Noida highrise cranes",
+                                                                        "Varanasi narrow lane scooters cows"
+                                                                    ],
+                    "history": [
+                                                                        "Mughal fort walls Agra red sandstone dusk",
+                                                                        "1857 rebellion memorial plaques Lucknow"
+                                                                    ],
+                    "language": [
+                                                                        "Urdu poetic signage Rampur bookstore",
+                                                                        "Hindi devotional banner Varanasi alleys"
+                                                                    ],
+                    "animal": [
+                                                                        "Stray cows Varanasi ghat crossings",
+                                                                        "River dolphin myth boatman tale Ganga folklore"
+                                                                    ],
+                    "music": [
+                                                                        "Qawwali Sufi night shrine",
+                                                                        "Hindustani classical sarod recital Varanasi ghat"
+                                                                    ],
+                    "dance": [
+                                                                        "Kathak Lucknow Gharana fast chakkars rehearsal"
+                                                                    ],
+                    "technology": [
+                                                                        "Yamuna Expressway toll plaza glare",
+                                                                        "Mobile factory Noida crane silhouette"
+                                                                    ],
+                    "sport": [
+                                                                        "Green park stadium Kanpur test match crowd"
+                                                                    ],
+                    "climate": [
+                                                                        "June loo heatwave dust Agra roadway",
+                                                                        "Winter fog Indo gangetic motorway"
+                                                                    ],
+                    "philosophy": [
+                                                                        "Sarnath Buddhism stupa meditation lawn"
+                                                                    ],
+                    "literature": [
+                                                                        "Lucknow Literary Festival marquee heritage hotel"
+                                                                    ],
+                    "mythology": [
+                                                                        "Ayodhya Ram Mandir folklore banners"
+                                                                    ],
+                    "currency": [
+                                                                        "Paan kiosk cash bundles Varanasi"
+                                                                    ]
+                }
+            },
+            {
+                "id": "TS",
+                "label": "Telangana and Hyderabad",
+                "attributes": {
+                    "food": [
+                                                                        "Hyderabadi Biryani dum sealed",
+                                                                        "Haleem Ramzan night cauldron",
+                                                                        "Mirchi Bajji chai stall Hussain Sagar dusk",
+                                                                        "Sarva Pindi Telangana savoury pancake",
+                                                                        "Bagara Baingan eggplant curry bowl",
+                                                                        "Qubani Ka Meetha apricot pudding",
+                                                                        "Irani chai Osmania biscuit dunk",
+                                                                        "Nihari Telugu style slow stew",
+                                                                        "Gongura Pachadi tangy leaf chutney tray",
+                                                                        "Double ka Mehta bread pudding dessert tray"
+                                                                    ],
+                    "landmark": [
+                                                                        "Charminar night bazaar glare",
+                                                                        "Golconda Fort acoustics dome whisper",
+                                                                        "Hussain Sagar Buddha statue lake island",
+                                                                        "Ramoji Film City façade tour bus"
+                                                                    ],
+                    "architecture": [
+                                                                        "Qutb Shahi tombs arches lawn",
+                                                                        "Paigah tomb stucco fretwork Hyderabad",
+                                                                        "Neo Mughal Andhra Pradesh Secretariat heritage"
+                                                                    ],
+                    "festival": [
+                                                                        "Bonalu procession pots women Telangana towns",
+                                                                        "Bathukamma stacked flower festival plaza",
+                                                                        "Ramzan Haleem Hyderabad street bustle"
+                                                                    ],
+                    "clothing": [
+                                                                        "Hyderabadi Khada Dupatta wedding",
+                                                                        "Sherwani groom pearl chains Hyderabad banquet",
+                                                                        "Patola Andhra reception drapes"
+                                                                    ],
+                    "art": [
+                                                                        "Bidriware inlay vases Hyderabad souvenir",
+                                                                        "Pearl strands Charminar shop glass case"
+                                                                    ],
+                    "geography": [
+                                                                        "Tank bund lakeside Necklace Road evening sky",
+                                                                        "Deccan rock hills Hyderabad fortress backdrop"
+                                                                    ],
+                    "living_style": [
+                                                                        "Cyberabad tech campus glass façade traffic",
+                                                                        "Old city chai circle Irani cafes"
+                                                                    ],
+                    "outdoor_activity": [
+                                                                        "Tank bund jogging crowd dawn mist",
+                                                                        "Laad bazaar kite shopping dusk"
+                                                                    ],
+                    "animal": [
+                                                                        "Pigeon flight Charminar minaret coop",
+                                                                        "Stray Indies dog Hussain Sagar walkway"
+                                                                    ],
+                    "religion": [
+                                                                        "Macca Masjid granite courtyard dusk",
+                                                                        "Birla Mandir marble hill panorama"
+                                                                    ],
+                    "language": [
+                                                                        "Urdu Telugu bilingual signage kiosk",
+                                                                        "English tech park signage bilingual"
+                                                                    ],
+                    "music": [
+                                                                        "Sarangi Telugu film score studio backdrop",
+                                                                        "Wedding reception DJ light rig Hyderabad ballroom"
+                                                                    ],
+                    "dance": [
+                                                                        "Perini Sivatandavam male warrior dance folklore"
+                                                                    ],
+                    "technology": [
+                                                                        "Hitech City skybridge evening LED",
+                                                                        "Pharma labs Genome Valley cranes"
+                                                                    ],
+                    "history": [
+                                                                        "Nizam silver artefacts museum Purani Haveli",
+                                                                        "Pearl diver statue mythology Charminar lane"
+                                                                    ],
+                    "sport": [
+                                                                        "Rajiv Gandhi stadium Uppal IPL lights"
+                                                                    ],
+                    "climate": [
+                                                                        "April heatwave dry Deccan afternoon",
+                                                                        "Monsoon pothole Hussain Sagar runoff splashes"
+                                                                    ],
+                    "mythology": [
+                                                                        "Folklore night market storyteller Charminar steps"
+                                                                    ],
+                    "currency": [
+                                                                        "Pearl hawker bargaining Charminar archway"
+                                                                    ]
+                }
+            },
+            {
+                "id": "JK",
+                "label": "Jammu and Kashmir and Ladakh",
+                "attributes": {
+                    "food": [
+                                                                        "Wazwan multi course Kashmiri wedding",
+                                                                        "Rogan Josh lamb curry platter",
+                                                                        "Kahwah tea brass samovar terrace",
+                                                                        "Yakhni yoghurt lamb curry platter",
+                                                                        "Modur Pulao dried fruit rice",
+                                                                        "Momo steam basket Ladakh winter",
+                                                                        "Thukpa noodle soup Leh winter",
+                                                                        "Skyu Ladakhi dumpling stew",
+                                                                        "Gustaba Kashmiri meatball yoghurt gravy platter",
+                                                                        "Sheermal saffron bread Kashmiri tea pair"
+                                                                    ],
+                    "clothing": [
+                                                                        "Pheran wool gown winter Kashmir",
+                                                                        "Ladakhi Goncha robe winter street Leh",
+                                                                        "Tilla embroidery shawl wedding Srinagar"
+                                                                    ],
+                    "landmark": [
+                                                                        "Dal Lake shikara houseboat Srinagar",
+                                                                        "Pangong Tso teal lake dunes Ladakh",
+                                                        "Sonamarg meadows glacier runoff stream",
+                                                                        "Thiksey Monastery terraces Ladakh sunrise"
+                                                                    ],
+                    "architecture": [
+                                                                        "Wooden cantilever mosque Srinagar downtown",
+                                                                        "Ladakh gompa whitewashed stairs ridgeline",
+                                                                        "Kashmir houseboat walnut carved interior"
+                                                                    ],
+                    "geography": [
+                                                                        "Zoji La pass snowfall convoy caravan",
+                                                                        "Indus gorge Ladakh cobalt river",
+                                                                        "Saffron crocus fields Pampore autumn violet"
+                                                                    ],
+                    "festival": [
+                                                                        "Losar monastery mask dance Leh winter",
+                                                                        "Shikara procession Dal Lake spring tulips foreground",
+                                                                        "Navreh Kashmiri new year platter"
+                                                                    ],
+                    "outdoor_activity": [
+                                                                        "River rafting Sindh gorge Sonamarg summer",
+                                                                        "Ice hockey frozen pond Leh winter juniors"
+                                                                    ],
+                    "climate": [
+                                                                        "Sub-zero Ladakh dawn breath fog windshield",
+                                                                        "Chinar autumn red Srinagar boulevard carpet"
+                                                                    ],
+                    "animal": [
+                                                                        "Double hump Bactrian camel Nubra cold desert",
+                                                                        "Kashmir stag hangul folklore reserve gate"
+                                                                    ],
+                    "art": [
+                                                                        "Pashmina loom Srinagar alley workshop dust",
+                                                                        "Thangka scroll painting Leh monastery shop"
+                                                                    ],
+                    "religion": [
+                                                                        "Hemis festival masked cham dance courtyard",
+                                                                        "Shankaracharya temple overlook Srinagar"
+                                                                    ],
+                    "living_style": [
+                                                                        "Winter kangri fire pot under Pheran indoors",
+                                                                        "Leh marketplace solar bakery winter"
+                                                                    ],
+                    "home_feature": [
+                                                                        "Kangri wicker fire pot living room Kashmir winter",
+                                                                        "Ladakh flat roof barley drying rake"
+                                                                    ],
+                    "language": [
+                                                        "Urdu storefront Srinagar Lal Chowk bilingual",
+                                                                        "Bodhi script prayer flags Lungta flutter"
+                                                                    ],
+                    "history": [
+                                                                        "Silk Route caravanserai ruins Ladakh gorge",
+                                                                        "Mughal garden Shalimar chinar axial channels"
+                                                                    ],
+                    "technology": [
+                                                                        "Zojila tunnel construction camp trailers"
+                                                                    ],
+                    "sport": [
+                                                                        "Ladakh ice hockey goalie pads homemade"
+                                                                    ],
+                    "music": [
+                                                                        "Rabaab Kashmir wedding troupe folklore",
+                                                                        "Ladakh folk flute herdsman hillside"
+                                                                    ],
+                    "dance": [
+                                                        "Rouf circle dance Srinagar folklore wedding"
+                                                                    ],
+                    "mythology": [
+                                                                        "Folklore Yeti footprints signage humour Leh cafes"
+                                                                    ],
+                    "currency": [
+                                                                        "Pashmina shop card machine Srinagar alley"
+                                                                    ]
+                }
+            },
+            {
+                "id": "NE",
+                "label": "Northeast India collage",
+                "attributes": {
+                    "food": [
+                                                                        "Assamese Jolpan breakfast rice flakes",
+                                                                        "Smoked pork bamboo shoot Nagaland platter",
+                                                                        "Eromba Manipur vegetarian stew ferment",
+                                                                        "Iromba Mizoram ferment fish chutney platter",
+                                                                        "Chikhvi Tripura tribal banana stem curry platter",
+                                                                        "Chhang millet brew Sikkim winter mug",
+                                                                        "Thukpa Arunachal border style broth",
+                                                                        "Axone ferment soybean Nagaland smoky kitchen",
+                                                                        "Chakhwi Tripura turmeric rice bamboo shoot",
+                                                                        "Zutho fermented rice Nagaland ceremonial bowl"
+                                                                    ],
+                    "dance": [
+                                                                        "Bihu harvest dance bamboo stage Assam",
+                                                                        "Cheraw bamboo dance Mizoram night LED",
+                                                                        "Manipuri Ras Lila lyrical moonlit pavilion"
+                                                                    ],
+                    "festival": [
+                                                                        "Hornbill Festival Kisama heritage village dusk",
+                                                                        "Losar Monastery mask dance Gangtok snowfall",
+                                                                        "Ambubachi Mela Kamakhya monsoon austerity"
+                                                                    ],
+                    "geography": [
+                                                                        "Tea garden Assam undulating monoculture mist",
+                                                                        "Living root bridges Meghalaya monsoon rainforest",
+                                                                        "Tawang valley monastery ridgeline Arunachal snowline"
+                                                                    ],
+                    "landmark": [
+                                                                        "Kamakhya shrine Guwahati monsoon hillside",
+                                                                        "Living root bridges signage Meghalaya trailhead",
+                                                                        "Tawang monastery gate prayer wheels snowfall"
+                                                                    ],
+                    "architecture": [
+                                                                        "Assam type house bamboo stilts floodplain village",
+                                                                        "Naga morung wood carving community house facade",
+                                                                        "Sikkimese monastery courtyard prayer flags LED"
+                                                                    ],
+                    "clothing": [
+                                                        "Meghalaya Jainsem wrap skirt street Shillong drizzle",
+                                                                        "Manipuri Kumphi phanek festival silk",
+                                                                        "Naga shawl ceremonial warrior motifs Kisama arena"
+                                                                    ],
+                    "art": [
+                                                        "Manipuri pottery Longpi black stone ware",
+                                                                        "Naga beaded necklace heirloom craft stalls Hornbill"
+                                                                    ],
+                    "living_style": [
+                                                        "Tea plucker basket walkway Assam estate",
+                                                                        "Shillong music cafe colonial bungalow"
+                                                                    ],
+                    "animal": [
+                                                        "Rhino jeep safari Kaziranga dusk dust",
+                                                                        "Red panda mascot signage Sikkim highway"
+                                                                    ],
+                    "outdoor_activity": [
+                                                        "River cruise Brahmaputra cargo barges dusk",
+                                                                        "Zipline Sohra Meghalaya monsoon canyon mist"
+                                                    ],
+                    "religion": [
+                                                        "Neo Vaishnavite Satra monastery Majuli island cane"
+                                                    ],
+                    "language": [
+                                                        "Roman script billboard English Nagaland capital",
+                                                        "Bodo weaving cooperative signage Assam plains"
+                                                    ],
+                    "history": [
+                                                        "WWII allied supply trail museum Arunachal ridge"
+                                                    ],
+                    "technology": [
+                                                        "NER highway tunnel construction LED floodlight night"
+                                                    ],
+                    "music": [
+                                                        "Rock gig Shillong police bazaar marquee rain"
+                                                    ],
+                    "sport": [
+                                                        "Football derby Imphal floodlit mist"
+                                                    ],
+                    "climate": [
+                                                        "Monsoon rainforest Meghalaya footpath moss",
+                                                        "High altitude snowfall Tawang pass convoy headlights"
+                                                    ],
+                    "mythology": [
+                                                        "Forest spirit folklore murals Hornbill expo hall"
+                                                    ],
+                    "currency": [
+                                                        "Handicraft coop cash Kisama expo stalls Hornbill"
+                                                    ]
+                }
+            },
+            {
+                "id": "OD",
+                "label": "Odisha",
+                "attributes": {
+                    "food": [
+                        "Dahibara Aloodum curd dunk platter",
+                        "Chhena Poda baked cheese fudge plate",
+                        "Dalma lentils Odia temple style bowl",
+                        "Macha Besara mustard fish curry plate",
+                        "Pakhala fermented rice summer lunch platter",
+                        "Santula mixed vegetable Odia platter",
+                        "Mudhi Mansa mutton puffed rice street plate",
+                        "Rasabali chhena sweets Kendrapara style",
+                        "Arisa Pitha rice jaggery crisps platter"
+                    ],
+                    "festival": [
+                        "Rath Yatra Puri jagannath chariot sea of devotees",
+                        "Durga Puja silver filigree tableau Cuttack lanes",
+                        "Kumar Purnima boat festival moonlit Chilika edge"
+                    ],
+                    "architecture": [
+                        "Kalinga temple spire sandstone Odisha plains",
+                        "Konark wheel frieze plaza heritage spotlight",
+                        "Mughal-Baroque Cuttack Barabati façade blend"
+                    ],
+                    "landmark": [
+                        "Sun Temple Konark sandstone chariot plaza",
+                        "Lingaraj Temple Bhubaneswar courtyard tank",
+                        "Chilika lake migratory flock boat silhouette dusk"
+                    ],
+                    "dance": [
+                        "Odissi classical torso tribhangi rehearsal studio",
+                        "Gotipua boy acrobat dance courtyard Raghurajpur"
+                    ],
+                    "art": [
+                        "Patachitra palm leaf scroll Raghurajpur village stall",
+                        "Silver filigree Tarakasi Cuttack artisan bench"
+                    ],
+                    "clothing": [
+                        "Sambalpuri ikat saree drapes handloom coop",
+                        "Kotpad natural dye shawl motifs Koraput coops",
+                        "Dhoti shirt temple visit Odisha coastal town"
+                    ],
+                    "music": [
+                        "Odissi Mardala percussion ensemble stage",
+                        "Janana folk theatre night village fair Odisha"
+                    ],
+                    "geography": [
+                        "Mahanadi delta brackish creek palm silhouettes",
+                        "Eastern Ghat emerald forest elephant corridor vista"
+                    ],
+                    "animal": [
+                        "Olive ridley nesting beach Rushikulya hatchlings march",
+                        "Irrawaddy dolphin Chilika glassy morning dorsal skim"
+                    ],
+                    "climate": [
+                        "October post monsoon emerald Odisha paddies glare",
+                        "May coastal humid Bay of Bengal seabreeze afternoons"
+                    ],
+                    "living_style": [
+                        "Temple town lane cycle rickshaw morning bell",
+                        "Handloom weaving cooperative bungalow veranda chatter"
+                    ],
+                    "history": [
+                        "Kalinga war edicts Dhauli shanti stupa hillside lawn",
+                        "Maritime Kalinga trade museum courtyard brick anchors"
+                    ],
+                    "technology": [
+                        "Paradeep port gantry cranes river mouth haze dusk"
+                    ],
+                    "sport": [
+                        "Hockey training turf Sundargarh evening floodlights Odisha town"
+                    ],
+                    "currency": [
+                        "Handloom cash coop Sambalpuri saree bargaining counter Odisha town"
+                    ],
+                    "language": [
+                        "Odia script devotional banner Jagannath street wall",
+                        "Bilingual Hindi Odia interstate bus stand signage Bhubaneswar"
+                    ]
+                }
+            },
+            {
+                "id": "GA",
+                "label": "Goa",
+                "attributes": {
+                    "food": [
+                        "Goan vindaloo pork vinegar spice bowl",
+                        "Pomfret recheado banana leaf platter beach shack",
+                        "Fish curry coconut rice Goan diner plate sunset",
+                        "Goan sausages chouriço pan fry breakfast plate Panjim lane",
+                        "Bebinca layered coconut custard dessert wedges",
+                        "Feni cashew distill earthen pot tasting counter",
+                        "Xacuti gravy chicken platter festival lunch",
+                        "Sanna steamed rice cake vindaloo pairing plate"
+                    ],
+                    "architecture": [
+                        "Fontainhas pastel Latin quarter balconies Panjim",
+                        "Portuguese Baroque church façade Old Goa plaza",
+                        "Laterite walled Goan bungalow courtyard planter"
+                    ],
+                    "landmark": [
+                        "Basilica Bom Jesus relic casket Baroque interior Old Goa",
+                        "Fort Aguada rampart sea glare Sinquerim dusk",
+                        "Dudhsagar monsoon cataract jeep trail splash mist"
+                    ],
+                    "festival": [
+                        "Carnaval Goa parade float glare Panjim avenue",
+                        "Sao Joao monsoon feast well jump folk Panjim hillside",
+                        "Shigmo spring folk troupe Kudduck drumming Margao lane"
+                    ],
+                    "music": [
+                        "Mandó melancholy violin Panjim parlour dusk",
+                        "Konkani brass band wedding barge Mandovi blur"
+                    ],
+                    "climate": [
+                        "Pre monsoon mango showers Panjim balconies April",
+                        "Post monsoon bright sky beach shack coconut shade"
+                    ],
+                    "animal": [
+                        "Kingfisher tidal creek mangrove kayaking Sal backwater Goa",
+                        "Stray Indies dog sleepy Fontainhas lane midday heat"
+                    ],
+                    "sport": [
+                        "Beach volleyball Baga net silhouettes dusk",
+                        "Parasailing Calangute cord arc sky tourism season"
+                    ],
+                    "living_style": [
+                        "Bike lane Panjim latin quarter scooters pastel walls",
+                        "Backpacker shack Palolem hammocks teal bay morning"
+                    ],
+                    "history": [
+                        "Portuguese artillery courtyard Reis Magos fort cliffside",
+                        "Se Cathedral vaulted nave candle tour Old Goa dusk"
+                    ],
+                    "technology": [
+                        "Zuari bridge illuminated span evening cargo convoy Goa coast"
+                    ],
+                    "currency": [
+                        "Euro tourist cash beach shack shackled till Panjim kiosk"
+                    ],
+                    "language": [
+                        "Konkani devotional banner Margao procession spring",
+                        "Portuguese inscription heritage museum Panjim kiosk"
+                    ],
+                    "religion": [
+                        "Saint Francis shrine wax figure calm lighting Old Goa"
+                    ],
+                    "art": [
+                        "Azulejo tile vignette Indo Portuguese museum Panjim"
+                    ],
+                    "geography": [
+                        "Zuari tidal estuary barge skyline haze dusk",
+                        "Western Ghats laterite terraces spice village Goa fringe"
+                    ],
+                    "outdoor_activity": [
+                        "River cruise sunset Mandovi live band tugboat glare",
+                        "Night market Arpora flea string lights hillside"
+                    ],
+                    "home_feature": [
+                        "Portuguese balcony wrought iron planters Fontainhas",
+                        "Courtyard shrine Our Lady nook neighbourhood Panjim"
+                    ],
+                    "dance": [
+                        "Corridinho folk ballroom legacy Panjim ballroom evening"
+                    ]
+                }
+            },
+            {
+                "id": "BR",
+                "label": "Bihar and Jharkhand collage",
+                "attributes": {
+                    "food": [
+                                                                    "Litti Chokha roasted wheat smoky ember plate",
+                                                                        "Thekua brittle sweet Chhath offering tray",
+                                                                        "Sattu sharbat roadside matka churn summer dust Bihar plains",
+                                                                        "Champaran Ahuna mutton sealed clay platter slow smoke",
+                                                                        "Khaja crispy layered dessert Silao Gaya stall",
+                                                                        "Tilkut sesame winter brittle Patna alley cart",
+                                                                        "Dhuska lentil fried snack Jharkhand street morning",
+                                                                        "Rugda mushroom curry Jharkhand monsoon platter"
+                                                                    ],
+                    "festival": [
+                                                                        "Chhath ghat dusk lamps Ganga Patna shoreline",
+                                                                        "Sarhul spring blossom Sal grove Ranchi tribe dance",
+                                                                        "Poush Mela fairground Rajgir hot air lanterns winter"
+                                                                    ],
+                    "architecture": [
+                                                                        "Terra cotta shrine Mauryan Barabar cave interior torchlight",
+                                                                        "Colonial Railway station Patna iron canopy platform rush",
+                                                                        "Tribal morung Jharkhand Sal forest hamlet façade night fire"
+                                                                    ],
+                    "landmark": [
+                                                                        "Mahabodhi Temple Bodhgaya pilgrims butter lamp night",
+                                                                        "Nalanda University ruins brick walkways Rajgir mist",
+                                                                        "Victoria memorial stone lion Patna museum steps",
+                                                                        "Hundru falls Ranchi cataract plunge monsoon mist"
+                                                                    ],
+                    "history": [
+                                                                        "Mauryan pillar polish Lauriya Nandangarh field visit",
+                                                                        "Sher Shah Suri mausoleum Sasaram dome silhouette dusk"
+                                                                    ],
+                    "geography": [
+                                                                        "Indo Gangetic flood plain winter mustard bloom Patna outskirts",
+                                                                        "Chota Nagpur plateau red soil sal forest Jharkhand ridgelines"
+                                                                    ],
+                    "animal": [
+                        "Wild elephant corridor tea garden Jharkhand fringe dusk",
+                        "Ganges dolphin surfacing muddy monsoon stretch Patna"
+                    ],
+                    "clothing": [
+                        "Tussar silk Bhagalpuri saree coop showroom mellow light",
+                        "Gamcha cotton towel farmer neck Jharkhand field morning"
+                    ],
+                    "living_style": [
+                        "Courtyard hearth litti roasting ember village Bihar night",
+                        "Mining town Jharkhand high tension cable valley smog dusk"
+                    ],
+                    "religion": [
+                        "Mahavira birth shrine Vaishali garden ruins pilgrims",
+                        "Rajgir ropeway Vishwa Shanti stupa pilgrims fog winter"
+                    ],
+                    "sport": [
+                        "Archery tribal tournament Jharkhand fair ground mud dust"
+                    ],
+                    "climate": [
+                        "Cold wave fog Patna January highway truck headlights",
+                        "Pre monsoon heat dust storm Indo gangetic apron May"
+                    ],
+                    "technology": [
+                        "Thermal power plant Jharkhand cooling tower plume dusk"
+                    ],
+                    "music": [
+                        "Jhumair harvest folk Jharkhand dhol circles night",
+                        "Bidesia migrant songs Patna cassette stall folklore"
+                    ],
+                    "currency": [
+                        "Rickshaw bargaining cash Patna Gandhi Maidan dusk"
+                    ],
+                    "language": [
+                        "Magahi devotional banner roadside fair Bihar",
+                        "Santhal script billboard Jharkhand government campus"
+                    ],
+                    "art": [
+                        "Madhubani painting village outer wall wedding procession ox cart",
+                        "Manjusha zigzag motif scroll Patna souvenir stall"
+                    ]
+                }
+            },
+            {
+                "id": "HP",
+                "label": "Himachal Pradesh",
+                "attributes": {
+                    "food": [
+                        "Siddu steamed wheat buns ghee plate Manali hillside",
+                        "Dham ceremonial leaf meal kangra trumpet temple fair",
+                        "Chana Madra yoghurt chickpea Kangra diner bowl",
+                        "River trout grilled Tandoori Manali café deck",
+                        "Mittha sweet rice raisins festive Himachali wedding",
+                        "Bhey lotus stem stir fry high valley homestay platter"
+                    ],
+                    "architecture": [
+                        "Kath Kuni slate wood temple village kullu valley snowfall",
+                        "Tibetan gompa Mcleod patterned windows ridge prayer wheel glare"
+                    ],
+                    "landmark": [
+                        "Jakhoo Hanuman giant statue ridge Shimla cable car approach",
+                        "Rohtang pass snow selfies convoy bulldozers summer lane",
+                        "Spiti monastery Key whitewashed ridgeline blue sky glare"
+                    ],
+                    "festival": [
+                        "Kullu Dussehra rath maiden ground deity palanquin hillside drumming",
+                        "Losar mask dance Lahaul monastery courtyard winter snowdust"
+                    ],
+                    "geography": [
+                        "Pine deodar ridgelines monsoon meadow wildflower bloom",
+                        "Chenab gorge rockwall paraglider speck autumn blue"
+                    ],
+                    "climate": [
+                        "January snowfall mall road shimla umbrellas yellow taxis",
+                        "Dry cold blue sky lahaul spiti winter ice road dust"
+                    ],
+                    "animal": [
+                        "Brown bear folklore signage Himalayan park kiosk",
+                        "Western tragopan pheasant brush upper forest dawn mist"
+                    ],
+                    "outdoor_activity": [
+                        "Paragliding Billing launch ridge tandem arc sky",
+                        "Trek campsite Triund ridge tent alpenglow dhauladhar"
+                    ],
+                    "living_style": [
+                        "Apple orchard homestay kinnaur wooden attic smoke winter",
+                        "Ski grooming slope slope vehicle solang valley blower dawn fog"
+                    ],
+                    "sport": [
+                        "Winter games ice curling demo Shimla pavilion crowd"
+                    ],
+                    "music": [
+                        "Kinnauri folk fiddle orchard evening campfire ember"
+                    ],
+                    "religion": [
+                        "Buddhist monastery Key long horns cham dance snowfall blur"
+                    ],
+                    "technology": [
+                        "Hydropower dam tunnel signage beas valley convoy cranes"
+                    ],
+                    "currency": [
+                        "Winter wool stall Mall Road shimla bargaining cash scarves"
+                    ],
+                    "language": [
+                        "Devanagari hand painted dhaba signage highway mountain pass",
+                        "Tibetan script prayer flags Lungta ridge Mcleod"
+                    ],
+                    "art": [
+                        "Kinnauri shawl geometric weave coop showroom mellow lamp",
+                        "Thangka painting studio Mcleod quiet afternoon drizzle"
+                    ],
+                    "history": [
+                        "Rampur Bashahr palace museum hill station colonial tea saloon"
+                    ],
+                    "home_feature": [
+                        "Bukhari iron stove roaring pheran clad living room snowfall night"
+                    ]
+                }
+            },
+            {
+                "id": "DL",
+                "label": "Delhi NCR collage",
+                "attributes": {
+                    "food": [
+                        "Old Delhi Chaat Chandni Chowk crisp yoghurt platter",
+                        "Chole Kulche Nizamuddin breakfast smoke haze",
+                        "Spicy Ram laddoo street vendor drizzle tamarind chutney",
+                        "Butter Chicken creamy tomato bowl Karol Bagh diner debate",
+                        "Kebab Nizamuddin evening skewer charcoal smoke halo",
+                        "Pandara road butter naan platter white tablecloth diner",
+                        "Hakka noodle chilli garlic smoky wok Karol Bagh stall",
+                        "Chilli chicken Indo Chinese dry platter Karol Bagh night",
+                        "Chole Bhature breakfast plate greasy cheer Paharganj lane",
+                        "Parathe Wali Gali stacked paratha pickles thali glare"
+                    ],
+                    "architecture": [
+                        "Lotus marble petals Bahai House worship sunset glow",
+                        "Rajpath India Gate ceremonial lawns republic day fog practise",
+                        "Humayun tomb charbagh geometry sandstone arcs winter mist",
+                        "Delhi Metro elevated magenta skyline Gurgaon cyber hub dusk",
+                        "Jama Masjid sandstone courtyard dusk minaret crowd blur"
+                    ],
+                    "landmark": [
+                        "India Gate ceremonial hedge Rajpath dusk traffic arc",
+                        "Qutub Minar sandstone banded tower iron pillar courtyard",
+                        "Lotus petals marble Bahai visitor queue winter sun glare",
+                        "Red Fort sandstone ramp Lahori gate souvenir rush winter",
+                        "Akshardham Delhi Yamuna sandstone carved arcade evening lights"
+                    ],
+                    "living_style": [
+                        "Delhi Metro rush hour magenta line cramped cabin blur",
+                        "NCR migrant construction dormitory blue tarp winter dust",
+                        "Chandni Chowk electrical wire canopy shopfront chaos midday"
+                    ],
+                    "climate": [
+                        "Winter smog Lodhi gardens grey horizon mask runner jog",
+                        "May heatwave dusty ring road shimmer mirage traffic jam",
+                        "Monsoon waterlogged pothole GK market umbrella chaos street"
+                    ],
+                    "technology": [
+                        "ITO signal LED countdown night bus blur Delhi traffic artery",
+                        "Cyber hub Gurgaon glass towers magenta metro pier dusk"
+                    ],
+                    "sport": [
+                        "Street cricket Nizamuddin lane improvised stumps dusk",
+                        "Feroz Shah Kotla IPL floodlight crowd Rohini skyline"
+                    ],
+                    "outdoor_activity": [
+                        "Lodhi Gardens morning yoga winter smog pastel sky",
+                        "Yamuna floodplain wetlands birdwatching binoculars sunrise haze Delhi"
+                    ],
+                    "language": [
+                        "Urdu storefront Jama lane poetry books stacked dust aroma",
+                        "Hindi English highway signage bilingual Noida Expressway billboard"
+                    ],
+                    "festival": [
+                        "Ramlila Maidan towering effigy Dussehra night Delhi smoke burst",
+                        "Diwali firecracker smoke Greater Kailash residential lane glare"
+                    ],
+                    "art": [
+                        "Metro station mural magenta line activism slogans commuter blur",
+                        "India Habitat Centre foyer contemporary sculpture gala evening"
+                    ],
+                    "animal": [
+                        "Monkey troop Tughlakabad ruins winter afternoon biscuit snatch blur",
+                        "Nilgai cautious ridge road Aravalli patch Delhi winter scrub"
+                    ],
+                    "currency": [
+                        "Metro token counter Rajiv Chowk evening queue commuter faces"
+                    ],
+                    "home_feature": [
+                        "DDA apartment balcony AC compressors pigeon coop winter sunset",
+                        "Old Delhi townhouse steep stairs timber balcony wiring chaos"
+                    ],
+                    "religion": [
+                        "Gurudwara Bangla Sahib sanctum sarovar lamp reflections dawn",
+                        "Cathedral Sacred Heart facade Connaught winter fog christmas lights blur"
+                    ],
+                    "music": [
+                        "Ustad concert Kamani auditorium foyer tabla cases winter evening"
+                    ],
+                    "history": [
+                        "Purana Quila sandstone rampart lake reflection winter kite festival",
+                        "National Museum Gupta gallery bronze Buddha calm lighting"
+                    ]
                 }
             }
         ]
@@ -262,7 +1775,9 @@
                 "Flannel Shirt",
                 "Leather Jacket",
                 "Suit",
-                "Boots"
+                "Boots",
+                "Western Shirt",
+                "Bolo Tie"
             ],
             "architecture": [
                 "Skyscraper",
@@ -272,7 +1787,9 @@
                 "Victorian House",
                 "Art Deco",
                 "Prairie Style",
-                "Log Cabin"
+                "Log Cabin",
+                "Church",
+                "Wedding Chapel"
             ],
             "landmark": [
                 "Statue of Liberty",
@@ -285,6 +1802,9 @@
                 "Yosemite",
                 "Hollywood Sign",
                 "Times Square"
+            ],
+            "flag": [
+                "American Flag"
             ],
             "currency": [
                 "US Dollar"
@@ -377,7 +1897,12 @@
                 "Blues",
                 "Hollywood Cinema",
                 "Abstract Expressionism",
-                "Street Art"
+                "Street Art",
+                "Jack-o-lantern",
+                "Pumpkin Lantern"
+            ],
+            "mythology": [
+                "Jack-o-lantern Spirit"
             ],
             "religion": [
                 "Christianity",
@@ -465,6 +1990,9 @@
                 "Todai-ji",
                 "Itsukushima Shrine",
                 "Arashiyama Bamboo Grove"
+            ],
+            "flag": [
+                "Japanese Flag"
             ],
             "currency": [
                 "Yen"
@@ -621,6 +2149,9 @@
                 "Riviera",
                 "Provence"
             ],
+            "flag": [
+                "French Flag"
+            ],
             "currency": [
                 "Euro"
             ],
@@ -757,6 +2288,9 @@
                 "Amalfi Coast",
                 "Cinque Terre"
             ],
+            "flag": [
+                "Italian Flag"
+            ],
             "currency": [
                 "Euro"
             ],
@@ -886,6 +2420,9 @@
                 "Lencois Maranhenses",
                 "Pelourinho",
                 "Brasilia Cathedral"
+            ],
+            "flag": [
+                "Brazilian Flag"
             ],
             "currency": [
                 "Brazilian Real"
@@ -1039,6 +2576,9 @@
                 "Victoria Harbour",
                 "Summer Palace"
             ],
+            "flag": [
+                "Chinese Flag"
+            ],
             "currency": [
                 "Renminbi"
             ],
@@ -1171,6 +2711,9 @@
                 "Rhine Valley",
                 "Oktoberfest Grounds",
                 "Zugspitze"
+            ],
+            "flag": [
+                "German Flag"
             ],
             "currency": [
                 "Euro"
@@ -1309,6 +2852,9 @@
                 "Kakadu National Park",
                 "Daintree Rainforest"
             ],
+            "flag": [
+                "Australian Flag"
+            ],
             "currency": [
                 "Australian Dollar"
             ],
@@ -1430,6 +2976,9 @@
                 "Egyptian Museum",
                 "Red Sea",
                 "Suez Canal"
+            ],
+            "flag": [
+                "Egyptian Flag"
             ],
             "currency": [
                 "Egyptian Pound"
@@ -1564,6 +3113,9 @@
                 "Whistler",
                 "Peggy's Cove"
             ],
+            "flag": [
+                "Canadian Flag"
+            ],
             "currency": [
                 "Canadian Dollar"
             ],
@@ -1697,6 +3249,9 @@
                 "Mount Elbrus",
                 "Kamchatka"
             ],
+            "flag": [
+                "Russian Flag"
+            ],
             "currency": [
                 "Russian Ruble"
             ],
@@ -1829,6 +3384,9 @@
                 "Cradle of Humankind",
                 "Garden Route",
                 "Victoria & Alfred Waterfront"
+            ],
+            "flag": [
+                "South African Flag"
             ],
             "currency": [
                 "South African Rand"
@@ -1971,6 +3529,9 @@
                 "Cabo San Lucas",
                 "Copper Canyon"
             ],
+            "flag": [
+                "Mexican Flag"
+            ],
             "currency": [
                 "Mexican Peso"
             ],
@@ -2099,6 +3660,9 @@
                 "Mount Aconcagua",
                 "Valdes Peninsula",
                 "Tierra del Fuego"
+            ],
+            "flag": [
+                "Argentine Flag"
             ],
             "currency": [
                 "Argentine Peso"
@@ -2232,6 +3796,9 @@
                 "Ibiza",
                 "Camino de Santiago"
             ],
+            "flag": [
+                "Spanish Flag"
+            ],
             "currency": [
                 "Euro"
             ],
@@ -2364,6 +3931,9 @@
                 "Galata Tower",
                 "Mount Ararat",
                 "Bosphorus"
+            ],
+            "flag": [
+                "Turkish Flag"
             ],
             "currency": [
                 "Turkish Lira"
@@ -2504,6 +4074,9 @@
                 "Railay Beach",
                 "Sukhothai"
             ],
+            "flag": [
+                "Thai Flag"
+            ],
             "currency": [
                 "Thai Baht"
             ],
@@ -2630,6 +4203,9 @@
                 "Busan Haeundae Beach",
                 "Seoraksan National Park",
                 "Lotte World Tower"
+            ],
+            "flag": [
+                "South Korean Flag"
             ],
             "currency": [
                 "South Korean Won"
@@ -2759,6 +4335,9 @@
                 "Mount Olympus",
                 "Corinth Canal"
             ],
+            "flag": [
+                "Greek Flag"
+            ],
             "currency": [
                 "Euro"
             ],
@@ -2872,6 +4451,9 @@
                 "Olumo Rock",
                 "Lekki Conservation Centre",
                 "Aso Rock"
+            ],
+            "flag": [
+                "Nigerian Flag"
             ],
             "currency": [
                 "Nigerian Naira"
@@ -2996,6 +4578,9 @@
                 "Jeronimos Monastery",
                 "Pena Palace",
                 "Dom Luis I Bridge"
+            ],
+            "flag": [
+                "Portuguese Flag"
             ],
             "currency": [
                 "Euro"

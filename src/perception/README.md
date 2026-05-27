@@ -8,6 +8,8 @@ Perception is responsible for:
 
 - identifying image modality (`photo`, `infographic`, `document`, etc.)
 - detecting objects and geometry (labels, confidence, bounding boxes)
+- optional **national flag** detection (CLIP zero-shot, deduped)
+- merging overlapping detections with **cross-class NMS** before JSON build
 - extracting OCR text with style hints (font size, colors, weight)
 - producing infographic-specific signals for chart/table-like layouts.
 
@@ -53,8 +55,9 @@ python src/main.py \
 
 ## Key files
 
-- `main.py`: stage orchestration for detection, OCR, understanding, and JSON build.
+- `main.py`: stage orchestration, cross-class NMS, detection, OCR, understanding, and JSON build.
 - `detectors/object_detector.py`: object detection and base class labels.
+- `detectors/flag_detector.py`: CLIP zero-shot national flag detection (grid + object regions).
 - `detectors/text_detector.py`: text region detection for OCR.
 - `understanding/icon_semantic_analyzer.py`: icon-like semantic typing and clustering.
 - `segmentation/sam_segmenter.py`: SAM segmentation support from object boxes.
@@ -68,6 +71,8 @@ python src/main.py \
 | Task             | Model used          |
 | ---------------- | ------------------- |
 | Detect objects   | YOLOv8x             |
+| Open-vocabulary  | OWL-ViT / OWLv2     |
+| Flag detection   | CLIP (zero-shot)    |
 | Scene captioning | BLIP                |
 | Semantic cues    | CLIP                |
 | OCR              | PaddleOCR           |
@@ -78,7 +83,11 @@ python src/main.py \
 - First run may be slow due to model downloads.
 - Debug images are enabled by default and written to `data/output/debug/`.
 - Warmup can be toggled in `config/settings.yaml` (`enable_model_warmup`) to reduce first-image latency spikes.
-- Additional toggles in `config/settings.yaml` include `enable_face_detection` and `enable_typography_summary`.
+- Additional toggles in `config/settings.yaml`:
+  - `pipeline.enable_flag_detection` / `flag_detector.enabled`
+  - `flag_detector.max_flags`, `presence_threshold`, `country_threshold`, `grid_scan_enabled`
+  - `enable_face_detection`, `enable_typography_summary`, `enable_sam_segmentation`
+- Supported image extensions include `.jfif` (see `image.formats` in settings).
 - OCR backend is PaddleOCR (Tesseract/EasyOCR are not used in this module).
 
 ## Docker caching reminder

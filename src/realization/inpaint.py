@@ -70,8 +70,11 @@ def _bbox_to_mask_pil(bbox: List[int], width: int, height: int, pad_pct: float =
 
 def _bbox_to_alpha_edit_mask_bytes(bbox: List[int], width: int, height: int, pad_pct: float = 0.0) -> Optional[bytes]:
     """
-    Build PNG RGBA mask bytes for Azure image edits.
-    Transparent area (alpha=0) is the edit region; opaque outside is preserved.
+    Build PNG RGBA mask bytes for Azure gpt-image-2 edits.
+
+    gpt-image-2 convention (opposite of DALL-E 2):
+      - Opaque white (alpha=255) INSIDE bbox  -> model generates here
+      - Fully transparent (alpha=0) OUTSIDE bbox -> preserved from source
     """
     from PIL import Image
     import numpy as np
@@ -81,9 +84,8 @@ def _bbox_to_alpha_edit_mask_bytes(bbox: List[int], width: int, height: int, pad
         return None
     x_min, y_min, x_max, y_max = normalized_bbox
     mask = np.zeros((height, width, 4), dtype=np.uint8)
-    mask[:, :, :3] = 255
-    mask[:, :, 3] = 255
-    mask[y_min:y_max, x_min:x_max, 3] = 0
+    mask[y_min:y_max, x_min:x_max, :3] = 255
+    mask[y_min:y_max, x_min:x_max, 3] = 255
     image = Image.fromarray(mask)
     buf = io.BytesIO()
     image.save(buf, format="PNG")
@@ -184,6 +186,22 @@ def _build_inpaint_prompt(original_label: str, new_label: str, target_culture: s
         )
     ]
 
+    flag_tokens = [
+        str(t).strip().lower()
+        for t in get_prompt_list(
+            "inpaint.label_groups.flag",
+            ["flag", "banner", "ensign", "pennant"],
+        )
+    ]
+
+    if any(token and token in original_lower for token in flag_tokens):
+        template = get_prompt(
+            "inpaint.flag_template",
+            "national flag of {target_culture} waving, "
+            "same pose and angle as original flag, "
+            "fabric texture, vivid national colors, photorealistic",
+        )
+        return template.format(new_label=new_label, target_culture=target_culture)
     if original_lower in set(person_tokens):
         template = get_prompt(
             "inpaint.person_template",
@@ -621,7 +639,20 @@ def _get_gpt_image_inpainter(config: dict) -> Optional[Inpainter]:
             if not isinstance(b64, str) or not b64:
                 raise ValueError("gpt-image edit response missing b64_json")
             raw = base64.b64decode(b64)
-            return Image.open(io.BytesIO(raw)).convert("RGB")
+            result_img = Image.open(io.BytesIO(raw))
+            logger.info(
+                "Azure gpt-image decoded: mode=%s size=%s",
+                result_img.mode, result_img.size,
+            )
+            if result_img.mode in ("RGBA", "LA", "PA"):
+                result_rgba = result_img.convert("RGBA")
+                alpha = result_rgba.split()[3]
+                source_rgba = Image.open(
+                    io.BytesIO(img_buf.getvalue())
+                ).convert("RGBA")
+                source_rgba.paste(result_rgba, mask=alpha)
+                return source_rgba.convert("RGB")
+            return result_img.convert("RGB")
 
         def inpaint(
             self,

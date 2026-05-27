@@ -85,6 +85,21 @@ python src/main.py \
 
 Artifacts are written under `data/output/my_run/` by default (for example `json/your_image_stage1_perception.json`, `json/your_image_stage2_reasoning.json`, and `images/your_image_stage3_realized.png`; exact basenames follow your input filename).
 
+**Batch over a dataset folder (Docker Compose):**
+
+Runs the full pipeline once per image. Defaults are in `scripts/config/batch_defaults.yaml` (input dir `data/input/samples/DataSet`, target culture, extensions including `.jfif`).
+
+```bash
+# Preview commands without running
+python scripts/run_dataset_batch.py --dry-run --limit 3
+
+# Run all images (each gets --run-name <image_stem>)
+python scripts/run_dataset_batch.py --target India
+
+# Custom folder and stop on first failure
+python scripts/run_dataset_batch.py --input-dir data/input/samples/DataSet/Food --target Japan --stop-on-error
+```
+
 **Stage 1 only (perception):**
 
 ```bash
@@ -150,6 +165,17 @@ python -m perception data/input/samples/testing_image.jpg
 python -m perception data/input/samples/testing_image2.jpg
 ```
 
+**Evaluation dataset** (category folders under `data/input/samples/DataSet/`):
+
+- `Clothing/`, `Festival/`, `Food/`, `Lifestyle/`, `Sports/`, `other/`
+- Formats: `.jpg`, `.jpeg`, `.png`, `.bmp`, `.webp`, `.jfif`
+
+Run the full pipeline on every file:
+
+```bash
+python scripts/run_dataset_batch.py --target India
+```
+
 ## Configuration
 
 ### Basic Configuration
@@ -192,10 +218,16 @@ OCR_GPU=false            # Enable GPU for OCR
 LLM_PROVIDER=groq
 GROQ_API_KEY=your_key
 REASONING_POLICY_REASONING_STRATEGY=llm_first
+# REASONING_MAX_WORKERS=4
+# REASONING_CALL_INTERVAL_S=0.35
+# REASONING_DEDUP_IOU=0.45
 
 # Stage 3 realization overrides (optional)
 # REALIZATION_INPAINT_MASK_PAD_PCT=0.08
+# REALIZATION_MAX_WORKERS=4
 ```
+
+**Stage 1 flag detection** (optional, default on): edit `src/perception/config/settings.yaml` → `pipeline.enable_flag_detection` and `flag_detector` thresholds.
 
 Full reasoning and realization config: [REASONING.md](REASONING.md), [../src/realization/README.md](../src/realization/README.md).
 

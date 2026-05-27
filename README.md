@@ -25,11 +25,17 @@ Image transcreation adapts visual content for different cultural contexts while 
 
 ## Current updates (May 2026)
 
+- **Stage 1: flag detection** — Optional CLIP zero-shot `FlagDetector` finds national flags (grid scan + object regions, deduped). Toggle in `src/perception/config/settings.yaml` (`pipeline.enable_flag_detection`, `flag_detector.*`). See [src/perception/README.md](src/perception/README.md).
+- **Stage 1: cross-class NMS** — Overlapping detections from YOLO/ViT/flag passes are merged before JSON build to reduce duplicate objects downstream.
 - **Stage 2: LLM-first reasoning (default)** — LLM proposes culturally appropriate substitutes from scene context; the knowledge graph **grounds** the target to a catalog label before Stage 3. Switch to legacy order with `REASONING_POLICY_REASONING_STRATEGY=kg_first`. See [docs/REASONING.md](docs/REASONING.md).
+- **Stage 2: signal resolver** — `signal_resolver.py` infers object types and substitution fitness from perception signals + KB vocabulary (not per-image hardcoded maps). `cultural_mappings.json` supplies label→type, preferred targets, and token rules.
+- **Stage 2: parallel LLM calls** — Per-object reasoning runs in a thread pool with rate limiting (`REASONING_MAX_WORKERS`, `REASONING_CALL_INTERVAL_S`). Overlapping scene objects are NMS-deduped (`REASONING_DEDUP_IOU`).
 - **Stage 2: type inference** — Configurable `type_label_cues` and stopword filtering fix mis-typing (e.g. infographic building icons classified as `FOOD`). Perception labels are preserved in `original_object`; grounding hints do not overwrite labels.
 - **Stage 3: artifact gate** — Object inpaint outputs are rejected only when truly blank/unchanged (configurable via `data/config/realization_config.json` and `REALIZATION_*` env overrides).
-- Unified full-pipeline entrypoint in `src/main.py` (Stages 1–3, or realization-only via `--stage2-json`).
+- **Stage 3: parallel inpaint** — Non-overlapping replacement bboxes in the same batch can run concurrently (`REALIZATION_MAX_WORKERS`).
+- Unified full-pipeline entrypoint in `src/main.py` (Stages 1–3, or realization-only via `--stage2-json`). Debug flags: `--debug-plan`, `--debug-prompt`, `--debug-kg-selection`, optional `--metrics-output`.
 - CLI defaults: `--kg data/knowledge_base/countries_graph.json`, `--output-dir data/output`, `--run-name my_run`; use `--no-cache` after policy or code changes.
+- **Batch dataset runner** — `scripts/run_dataset_batch.py` runs Docker Compose pipeline per image under `data/input/samples/DataSet/` (config: `scripts/config/batch_defaults.yaml`).
 - Stage-3 text quality gate with automatic retry; SSIM/CLIP-local off by default for text edits (`quality_gate` in realization config).
 - `region_replace` for infographic layouts when object detection is sparse; OCR-driven row inference (no hardcoded weekday lists).
 
@@ -37,7 +43,9 @@ Image transcreation adapts visual content for different cultural contexts while 
 
 - Structured 3-stage pipeline with JSON handoff between stages.
 - **Hybrid reasoning:** LLM contextual decisions + KB-grounded targets, avoid lists, and visual attributes ([docs/REASONING.md](docs/REASONING.md)).
+- **Cultural mappings file** (`data/knowledge_base/cultural_mappings.json`) for label→type, preferred substitutions, and token rules merged into the graph at generation time.
 - Configurable **`llm_first`** vs **`kg_first`** reasoning strategies.
+- CLIP-based **flag detection** and cross-class **NMS** in Stage 1.
 - Infographic-aware type cues, placeholder OCR skipping, and target diversity across regions.
 - OCR-region-aware text rewrite with layout and style-family constraints.
 - Stage-3 mask-based inpaint (Azure gpt-image / FLUX / diffusers) with artifact and text quality gates.
@@ -146,13 +154,15 @@ image-transcreation-pipeline/
 │   │   │   └── scene_schema.json
 │   │   ├── config/              # Configuration and settings
 │   │   ├── core/                # Pipeline orchestration
-│   │   ├── detectors/           # Object and text detection
+│   │   ├── detectors/           # Object, text, and flag detection
+│   │   │   └── flag_detector.py # CLIP zero-shot national flags
 │   │   ├── understanding/      # Captioning and attributes
 │   │   ├── ocr/                 # Text extraction
 │   │   ├── builders/            # JSON output builders
 │   │   └── utils/               # Bbox, image load, logging
 │   ├── reasoning/               # Stage 2: Cultural Reasoning
 │   │   ├── engine.py
+│   │   ├── signal_resolver.py   # Dynamic type/substitution fitness
 │   │   ├── config/reasoning.yaml  # Policy + prompts (llm_first, type cues)
 │   │   ├── knowledge_loader.py
 │   │   ├── llm_client.py
@@ -167,12 +177,14 @@ image-transcreation-pipeline/
 ├── data/
 │   ├── config/                  # realization_config.json (Stage 3 overrides)
 │   ├── input/                   # Input images (e.g. input/samples/)
-│   ├── knowledge_base/          # Cultural knowledge graph (.json, .pkl, .jsonl)
+│   ├── knowledge_base/          # countries_graph.*, cultural_mappings.json
 │   └── output/
 │       ├── debug/               # Debug visualizations (bboxes)
 │       └── json/                # JSON output when saved via CLI
 ├── scripts/
-│   └── knowledge_graph/         # KG generator (countries.json, generator.py)
+│   ├── config/batch_defaults.yaml  # Defaults for run_dataset_batch.py
+│   ├── run_dataset_batch.py     # Batch full pipeline via Docker Compose
+│   └── knowledge_graph/         # KG generator (countries.json, transcreation_supplement.json)
 ├── models/                      # Model weights (auto-downloaded)
 ├── cache/                       # Hub + PaddleOCR caches (HF_HOME, HOME/.paddleocr; Docker bind-mount)
 ├── tests/                       # Unit and integration tests
@@ -319,6 +331,8 @@ text = ocr.extract_text("image.jpg")
 | **Docker: Stage 1 (perception)** | `docker-compose run --rm pipeline python -m perception /app/data/input/samples/testing_image.jpg` |
 | **Docker: shell** | `docker-compose run --rm pipeline /bin/bash` |
 | **Regenerate knowledge graph** | `python scripts/knowledge_graph/generator.py` |
+| **Batch dataset (Docker)** | `python scripts/run_dataset_batch.py --target India` (see `scripts/config/batch_defaults.yaml`) |
+| **Batch dry-run** | `python scripts/run_dataset_batch.py --dry-run --limit 3` |
 | **Tests** | `pytest` or `pytest tests/unit/` |
 
 ---
@@ -400,6 +414,10 @@ Key variables:
 | `REASONING_POLICY_REASONING_STRATEGY` | `llm_first` (LLM then KB ground) or `kg_first` | `llm_first` |
 | `REASONING_POLICY_GROUNDING_MIN_LABEL_TOKEN_OVERLAP` | Token overlap for label grounding | `1` |
 | `REASONING_POLICY_GROUNDING_MIN_EMBEDDING_TOKEN_OVERLAP` | Token overlap for embedding grounding | `2` |
+| `REASONING_MAX_WORKERS` | Parallel LLM object-reasoning threads | `4` |
+| `REASONING_CALL_INTERVAL_S` | Min seconds between LLM calls (rate limit) | `0.35` |
+| `REASONING_DEDUP_IOU` | IoU threshold for Stage-2 object NMS dedup | `0.45` |
+| `REALIZATION_MAX_WORKERS` | Parallel inpaint workers per non-overlapping batch | `4` |
 
 Realization tuning: `data/config/realization_config.json` (merged over `src/realization/config/defaults.yaml`; env prefix `REALIZATION_`).
 
@@ -508,12 +526,14 @@ On Windows PowerShell, replace `$(pwd)` with `${PWD}` (or use `%cd%` in `cmd.exe
 
 ## Current Technical Notes
 
-- **Stage 2 default:** `llm_first` — Groq/OpenAI reasons on scene + object context; KB grounds `target_object` and supplies `visual_attributes`. Use `--no-cache` after changing `reasoning.yaml` or `.env` policy keys.
-- **Stage 2 type inference:** `type_label_cues` + stopword-filtered KB token index; `icon`/`symbol` semantic types map to `SYMBOL` when type is ambiguous.
+- **Stage 1:** YOLO + open-vocabulary detector + optional `FlagDetector` (CLIP); cross-class NMS at IoU 0.50 before JSON build; supports `.jfif` inputs.
+- **Stage 2 default:** `llm_first` — Groq/OpenAI reasons on scene + object context; KB grounds `target_object` and supplies `visual_attributes`. `cultural_mappings.json` augments type and substitution rules. Use `--no-cache` after changing `reasoning.yaml` or `.env` policy keys.
+- **Stage 2 type inference:** `signal_resolver` + `type_label_cues` + stopword-filtered KB token index; `icon`/`symbol`/`flag` semantic types map to `SYMBOL` or `FLAG` when ambiguous.
 - **Stage 2 legacy:** `REASONING_POLICY_REASONING_STRATEGY=kg_first` restores candidate-list-first behavior.
 - Stage-1: infographic icon semantics, OCR style metadata, SAM segmentation when enabled.
-- Stage-2: `edit_text`, `region_replace`, placeholder OCR skip, target diversity across objects.
-- Stage-3: artifact gate for object edits; text gate with retry; Azure `gpt-image-2` / FLUX / diffusers inpaint paths documented in [src/realization/README.md](src/realization/README.md).
+- Stage-2: parallel per-object LLM calls, scene-object NMS dedup, `edit_text`, `region_replace`, placeholder OCR skip, target diversity across objects.
+- Stage-3: parallel non-overlapping inpaint batches; artifact gate for object edits; text gate with retry; Azure `gpt-image-2` / FLUX / diffusers inpaint paths documented in [src/realization/README.md](src/realization/README.md).
+- **Batch evaluation:** Sample images under `data/input/samples/DataSet/` (Clothing, Festival, Food, Lifestyle, Sports); run all via `scripts/run_dataset_batch.py`.
 
 ---
 
@@ -539,7 +559,8 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 - **[Perception API](src/perception/README.md)** - Stage 1 implementation details
 - **[Reasoning module](src/reasoning/README.md)** - Stage 2 module entry point
 - **[Realization](src/realization/README.md)** - Stage 3 visual realization and artifact gate
-- **[Knowledge Graph](docs/knowledge_graph.md)** - Knowledge base and generation
+- **[Knowledge Graph](docs/knowledge_graph.md)** - Knowledge base, cultural mappings, and generation
+- **[Improvements backlog](docs/IMPROVEMENTS.md)** - Planned enhancements
 - **[LICENSE](LICENSE)** - MIT License with trademark notice
 
 ---

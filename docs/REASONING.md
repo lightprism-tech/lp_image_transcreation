@@ -65,16 +65,25 @@ REASONING_POLICY_REASONING_STRATEGY=kg_first
 
 ## Object type inference
 
-Before LLM or KB candidate lookup, each object gets a cultural **type** (`FOOD`, `LANDMARK`, `SYMBOL`, `CLOTHING`, etc.). This drives which slice of the graph is searched.
+Before LLM or KB candidate lookup, each object gets a cultural **type** (`FOOD`, `LANDMARK`, `SYMBOL`, `CLOTHING`, `FLAG`, etc.). This drives which slice of the graph is searched.
 
-Priority (highest first):
+### Signal resolver (`signal_resolver.py`)
+
+The resolver combines perception signals (label, caption, attributes, quality flags) with the KB type vocabulary and policy weights — without per-image hardcoded maps in Python.
+
+- Builds an `ObjectEditContext` with inferred type, allowed target types, and substitution fitness scores.
+- Reads **`data/knowledge_base/cultural_mappings.json`** via `KnowledgeLoader` for `label_to_type`, `preferred_substitutions`, `substitution_rules`, and `visual_attributes_by_label`.
+- Person regions (YOLO person classes or policy `detector_person_labels`) route clothing substitutions via `person_region_target_type` (default `CLOTHING`).
+
+### Priority (highest first)
 
 | Step | Source | Example |
 |------|--------|---------|
-| 1 | `type_label_cues` in `reasoning.yaml` | `building` in label → `LANDMARK` |
-| 2 | KB node on source label | Exact graph match |
-| 3 | KB token index (stopword-filtered) | Caption tokens vs graph labels |
-| 4 | `semantic_type` fallback | `icon` / `symbol` → `SYMBOL` |
+| 1 | `cultural_mappings.json` → `label_to_type` | `cowboy_hat` → `CLOTHING` |
+| 2 | `type_label_cues` in `reasoning.yaml` | `building` in label → `LANDMARK` |
+| 3 | KB node on source label | Exact graph match |
+| 4 | KB token index (stopword-filtered) | Caption tokens vs graph labels |
+| 5 | `semantic_type` fallback | `icon` / `symbol` → `SYMBOL`; `flag` → `FLAG` |
 
 **Important:** Perception labels (e.g. `illustration_japanese_building`) are **never replaced** by grounding hints. Hints only widen KB candidate retrieval.
 
@@ -118,11 +127,14 @@ Disable embedding pass: `use_embedding_label_grounding: false` in policy.
 
 | Feature | Description |
 |---------|-------------|
+| **Scene-object NMS** | Overlapping perception boxes deduped before LLM calls (`REASONING_DEDUP_IOU`, default `0.45`) |
+| **Parallel LLM** | Per-object reasoning in a thread pool (`REASONING_MAX_WORKERS`, `REASONING_CALL_INTERVAL_S`) |
 | **Text rewrite** | OCR regions → `edit_text` with layout-aware length and placeholder skipping (lorem ipsum) |
 | **region_replace** | Infographic rows inferred from OCR geometry when object detection is sparse |
-| **Avoid lists** | KB + CLI `--avoid`; candidates filtered before LLM/grounding |
+| **Avoid lists** | KB + `cultural_mappings.culture_avoid` + CLI `--avoid`; candidates filtered before LLM/grounding |
 | **Target diversity** | `used_targets` deprioritizes repeating the same substitute on multiple regions |
 | **Strict mode** | CLI `--strict`; enforces KB-grounded targets and minimum transform density |
+| **Embedding cache** | KB label embeddings cached on disk for faster repeated grounding |
 
 ---
 
@@ -143,7 +155,9 @@ Disable embedding pass: `use_embedding_label_grounding: false` in policy.
 | `use_embedding_label_grounding` | true | Enable embedding grounding pass |
 | `scope_excluded_types` | COUNTRY, CULTURE | Never use as bbox substitution types |
 | `fallback_localized_obj_type` | SYMBOL | Fallback when type unknown |
-| `semantic_type_fallbacks` | icon→SYMBOL, … | Perception semantic_type mapping |
+| `semantic_type_fallbacks` | icon→SYMBOL, flag→FLAG, … | Perception semantic_type mapping |
+| `substitution_min_fitness` | 0.12 | Minimum fitness to accept a catalog substitute |
+| `person_region_target_type` | CLOTHING | Type pool for human/person regions |
 
 ### Environment overrides
 
@@ -154,7 +168,22 @@ REASONING_POLICY_REASONING_STRATEGY=llm_first
 REASONING_POLICY_GROUNDING_MIN_LABEL_TOKEN_OVERLAP=1
 REASONING_POLICY_GROUNDING_MIN_EMBEDDING_TOKEN_OVERLAP=2
 REASONING_POLICY_TYPE_INFERENCE_MIN_TOKEN_OVERLAP=1
+REASONING_MAX_WORKERS=4
+REASONING_CALL_INTERVAL_S=0.35
+REASONING_DEDUP_IOU=0.45
 ```
+
+### Cultural mappings file
+
+`data/knowledge_base/cultural_mappings.json` is loaded beside `countries_graph.json`:
+
+- `label_to_type` — noisy detector labels → KB types
+- `preferred_substitutions` — exact label + target culture → catalog object
+- `substitution_rules` — token + type → ranked targets
+- `visual_attributes_by_label` — inpaint hints for Stage 3
+- `culture_avoid` — extra avoid strings per culture
+
+Regenerate the graph after editing mappings used at generation time: [knowledge_graph.md](knowledge_graph.md).
 
 ### LLM provider
 
@@ -223,9 +252,10 @@ Each transformation retains `original_object` = **perception label** (e.g. `illu
 
 | File | Role |
 |------|------|
-| `engine.py` | Policy, type inference, LLM-first / KG-first loops, plan assembly |
-| `knowledge_loader.py` | Graph load, candidates, embeddings, avoid/style/sensitivity |
-| `llm_client.py` | Provider calls, JSON parsing |
+| `engine.py` | Policy, NMS dedup, parallel LLM loops, LLM-first / KG-first, plan assembly |
+| `signal_resolver.py` | Dynamic type inference, substitution fitness, person-region routing |
+| `knowledge_loader.py` | Graph load, cultural_mappings, candidates, embeddings, avoid/style/sensitivity |
+| `llm_client.py` | Provider calls, JSON parsing, Retry-After handling |
 | `policy_config.py` | Load `reasoning.yaml` + env overrides |
 | `prompt_config.py` | Prompt templates |
 | `config/reasoning.yaml` | Policy + prompts |

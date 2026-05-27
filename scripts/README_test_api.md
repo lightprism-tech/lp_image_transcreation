@@ -1,5 +1,7 @@
 # test_api.py - Summary and Workflow
 
+Validates LLM (chat) and image-generation API keys before running the full pipeline. Related docs: [QUICKSTART](../docs/QUICKSTART.md), [REASONING](../docs/REASONING.md), [realization README](../src/realization/README.md).
+
 ## Short Summary
 
 `test_api.py` is a CLI script that validates API keys and endpoints for LLM (chat) and image generation. It supports **OpenAI**, **Groq**, and **Azure** providers.

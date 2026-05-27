@@ -70,6 +70,13 @@ def get_policy_float(path: str) -> float:
     return float(get_policy(path))
 
 
+def get_policy_bool(path: str) -> bool:
+    val = get_policy(path)
+    if isinstance(val, bool):
+        return val
+    return str(val).strip().lower() in {"1", "true", "yes", "on"}
+
+
 def get_policy_set(path: str) -> Set[str]:
     return {str(item).strip().upper() for item in get_policy_list(path) if str(item).strip()}
 

@@ -7,8 +7,9 @@ from src.reasoning.schemas import CulturalNode, CulturalKBEntry, StylePriors, Su
 
 logger = logging.getLogger(__name__)
 
-CULTURAL_MAPPINGS_FILENAME = "cultural_mappings.json"
-REL_PART_OF = "PART_OF"
+_DEFAULT_MAPPINGS_FILENAME = "cultural_mappings.json"
+_DEFAULT_REL_PART_OF = "PART_OF"
+REL_PART_OF = _DEFAULT_REL_PART_OF
 
 
 def _is_cultural_kb_format(data: dict) -> bool:
@@ -37,9 +38,16 @@ class KnowledgeLoader:
         self._is_kb_format = False
         self._label_to_type: Dict[str, str] = {}
         self._preferred_substitutions: List[Dict[str, str]] = []
+        self._substitution_rules: List[Dict[str, Any]] = []
+        self._visual_attributes_by_label: Dict[str, Dict[str, str]] = {}
+        self._culture_avoid: Dict[str, List[str]] = {}
         self._cultural_types: Set[str] = set()
         self._embedding_components = None
         self._part_of: Dict[str, str] = {}
+        self._visual_inference: Dict[str, Any] = {}
+        self._scene_inference: Dict[str, Any] = {}
+        self._mappings_filename = _DEFAULT_MAPPINGS_FILENAME
+        self._rel_part_of = _DEFAULT_REL_PART_OF
 
         self._load(graph_path)
         self._load_cultural_mappings(graph_path)
@@ -80,21 +88,58 @@ class KnowledgeLoader:
             self._load_graph_data(data)
 
     def _load_cultural_mappings(self, graph_path: str) -> None:
-        """Load label_to_type and preferred_substitutions from KB. Graph file is used first if it has them; else cultural_mappings.json in same dir."""
-        if self._label_to_type or self._preferred_substitutions:
-            logger.debug("Cultural mappings already loaded from graph file.")
-            return
-        mappings_path = os.path.join(os.path.dirname(graph_path), CULTURAL_MAPPINGS_FILENAME)
+        """
+        Load transcreation mappings from cultural_mappings.json.
+        Graph-embedded label_to_type is kept; rules/visual/avoid always merge from the sidecar file.
+        """
+        mappings_path = os.path.join(os.path.dirname(graph_path), self._mappings_filename)
         if not os.path.isfile(mappings_path):
             logger.debug("No cultural mappings file at %s; using empty mappings.", mappings_path)
             return
         try:
             with open(mappings_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            self._label_to_type = {k.lower(): v for k, v in (data.get("label_to_type") or {}).items()}
-            self._preferred_substitutions = data.get("preferred_substitutions") or []
-            logger.info("Loaded cultural mappings from file: %d label_to_type, %d preferred_substitutions.",
-                        len(self._label_to_type), len(self._preferred_substitutions))
+            if not self._label_to_type:
+                self._label_to_type = {
+                    k.lower(): v for k, v in (data.get("label_to_type") or {}).items()
+                }
+            if not self._preferred_substitutions:
+                self._preferred_substitutions = data.get("preferred_substitutions") or []
+            self._substitution_rules = data.get("substitution_rules") or []
+            raw_visual = data.get("visual_attributes_by_label") or {}
+            self._visual_attributes_by_label = {
+                str(k).strip(): dict(v)
+                for k, v in raw_visual.items()
+                if isinstance(v, dict) and str(k).strip()
+            }
+            raw_avoid = data.get("culture_avoid") or {}
+            self._culture_avoid = {
+                str(k).strip(): list(v)
+                for k, v in raw_avoid.items()
+                if isinstance(v, list) and str(k).strip()
+            }
+            knowledge_meta = data.get("knowledge") or {}
+            if isinstance(knowledge_meta, dict):
+                filename = str(knowledge_meta.get("mappings_filename") or "").strip()
+                if filename:
+                    self._mappings_filename = filename
+                relation = str(knowledge_meta.get("relation_part_of") or "").strip()
+                if relation:
+                    self._rel_part_of = relation
+            raw_visual_inf = data.get("visual_inference") or {}
+            if isinstance(raw_visual_inf, dict):
+                self._visual_inference = raw_visual_inf
+            raw_scene_inf = data.get("scene_inference") or {}
+            if isinstance(raw_scene_inf, dict):
+                self._scene_inference = raw_scene_inf
+            logger.info(
+                "Loaded cultural mappings from file: %d label_to_type, %d preferred_substitutions, "
+                "%d substitution_rules, %d visual overrides.",
+                len(self._label_to_type),
+                len(self._preferred_substitutions),
+                len(self._substitution_rules),
+                len(self._visual_attributes_by_label),
+            )
         except (json.JSONDecodeError, OSError) as e:
             logger.warning("Could not load cultural mappings from %s: %s", mappings_path, e)
 
@@ -127,6 +172,61 @@ class KnowledgeLoader:
             labels.append(str(label).strip())
         return labels
 
+    def get_transcreation_candidates(
+        self,
+        signal_text: str,
+        obj_type: str,
+        target_culture: str,
+    ) -> List[str]:
+        """
+        Match token-based substitution rules from cultural_mappings.json.
+        Returns grounded target labels for the target culture.
+        """
+        if not self._substitution_rules or not signal_text:
+            return []
+        tokens = {
+            t
+            for t in re.sub(r"[^a-z0-9]+", " ", signal_text.lower()).split()
+            if len(t) > 1
+        }
+        if not tokens:
+            return []
+        culture_lower = (target_culture or "").lower()
+        obj_type_upper = str(obj_type or "").upper()
+        matched: List[str] = []
+        seen = set()
+        for rule in self._substitution_rules:
+            if not isinstance(rule, dict):
+                continue
+            if (rule.get("target_culture") or "").lower() != culture_lower:
+                continue
+            rule_type = str(rule.get("source_type") or "").upper()
+            if rule_type and rule_type != obj_type_upper:
+                continue
+            rule_tokens = {
+                str(t).strip().lower()
+                for t in (rule.get("source_tokens") or [])
+                if str(t).strip()
+            }
+            if not rule_tokens:
+                continue
+            try:
+                min_overlap = int(rule.get("min_token_overlap", 1))
+            except (TypeError, ValueError):
+                min_overlap = 1
+            if len(tokens.intersection(rule_tokens)) < min_overlap:
+                continue
+            for target in rule.get("targets") or []:
+                label = str(target).strip()
+                key = label.lower()
+                if not label or key in seen:
+                    continue
+                node = self.find_node(label)
+                if node:
+                    seen.add(key)
+                    matched.append(node.label)
+        return matched
+
     def get_preferred_substitution(self, object_label: str, target_culture: str) -> Optional[str]:
         """Return preferred target_object for (object_label, target_culture) from KB, or None."""
         obj_lower = (object_label or "").lower()
@@ -149,7 +249,7 @@ class KnowledgeLoader:
         country_nodes = {nid: n["label"] for nid, n in self.nodes.items() if n.get("type") == "COUNTRY"}
         self._part_of = {}
         for edge in edges:
-            if (edge.get("relation") or "") == REL_PART_OF:
+            if (edge.get("relation") or "") == self._rel_part_of:
                 child, parent = edge.get("source"), edge.get("target")
                 if child and parent:
                     self._part_of[child] = parent
@@ -178,7 +278,7 @@ class KnowledgeLoader:
             return None
 
         for edge in edges:
-            if (edge.get("relation") or "") == REL_PART_OF:
+            if (edge.get("relation") or "") == self._rel_part_of:
                 continue
             source = edge.get("source")
             target = edge.get("target")
@@ -281,7 +381,14 @@ class KnowledgeLoader:
     def get_avoid_list(self, culture_name: str) -> List[str]:
         """Negative constraints (avoid list) for the target culture."""
         entry = self.get_kb_entry(culture_name)
-        return list(entry.avoid) if entry else []
+        avoid = list(entry.avoid) if entry else []
+        for culture_key, items in self._culture_avoid.items():
+            if culture_key.lower() == (culture_name or "").lower():
+                for item in items:
+                    if item and item not in avoid:
+                        avoid.append(item)
+                break
+        return avoid
 
     def get_style_priors(self, culture_name: str) -> Optional[StylePriors]:
         """Stylistic priors (palette, motifs) for the target culture."""
@@ -308,6 +415,17 @@ class KnowledgeLoader:
         return None
 
     def get_visual_attributes(self, label: str, obj_type: str, culture_name: str = "") -> Dict[str, str]:
+        mapping_attrs = self._visual_attributes_by_label.get(str(label or "").strip())
+        if isinstance(mapping_attrs, dict) and all(
+            str(mapping_attrs.get(key) or "").strip()
+            for key in ("shape", "color", "texture", "context")
+        ):
+            return {
+                "shape": str(mapping_attrs.get("shape") or "").strip(),
+                "color": str(mapping_attrs.get("color") or "").strip(),
+                "texture": str(mapping_attrs.get("texture") or "").strip(),
+                "context": str(mapping_attrs.get("context") or "").strip(),
+            }
         item = self.get_item_by_label(label, culture_name=culture_name) or {}
         existing = item.get("visual_attributes")
         if isinstance(existing, dict):
@@ -322,32 +440,42 @@ class KnowledgeLoader:
         return self._infer_visual_attributes(label, obj_type, culture_name)
 
     def _infer_visual_attributes(self, label: str, obj_type: str, culture_name: str = "") -> Dict[str, str]:
+        cfg = self._visual_inference or {}
+        defaults = cfg.get("defaults") if isinstance(cfg.get("defaults"), dict) else {}
         text = re.sub(r"[^a-z0-9 ]+", " ", (label or "").lower()).strip()
         tokens = [t for t in text.split() if t]
-        base_color = "multicolor"
-        if any(t in text for t in ("rice", "bread", "naan", "bun", "chapati", "idli")):
-            base_color = "warm beige"
-        elif any(t in text for t in ("soup", "curry", "stew", "sauce", "dal")):
-            base_color = "golden yellow"
-        elif any(t in text for t in ("tea", "coffee")):
-            base_color = "deep brown"
-        shape = "recognizable local form"
-        if any(t in text for t in ("ball", "dumpling", "jamun")):
-            shape = "rounded"
-        elif any(t in text for t in ("roll", "wrap", "pav", "sandwich")):
-            shape = "elongated handheld"
-        elif any(t in text for t in ("plate", "bowl", "cup")):
-            shape = "container-centered"
-        texture = "natural material texture"
-        if (obj_type or "").upper() == "FOOD":
-            texture = "fresh cooked texture"
-        elif (obj_type or "").upper() in {"CLOTHING", "ART"}:
-            texture = "woven textile texture"
-        context = "placed naturally in the scene"
-        if culture_name:
-            context = f"placed naturally in a {culture_name} cultural setting"
-        if tokens:
-            context = f"{context}, featuring {tokens[0]}"
+        base_color = str(defaults.get("base_color") or "multicolor")
+        for group in cfg.get("color_by_token_groups") or []:
+            if not isinstance(group, dict):
+                continue
+            group_tokens = [str(t).lower() for t in (group.get("tokens") or []) if str(t).strip()]
+            if group_tokens and any(t in text for t in group_tokens):
+                base_color = str(group.get("color") or base_color)
+                break
+        shape = str(defaults.get("shape") or "recognizable local form")
+        for group in cfg.get("shape_by_token_groups") or []:
+            if not isinstance(group, dict):
+                continue
+            group_tokens = [str(t).lower() for t in (group.get("tokens") or []) if str(t).strip()]
+            if group_tokens and any(t in text for t in group_tokens):
+                shape = str(group.get("shape") or shape)
+                break
+        texture = str(defaults.get("texture") or "natural material texture")
+        texture_by_type = cfg.get("texture_by_type") if isinstance(cfg.get("texture_by_type"), dict) else {}
+        obj_upper = (obj_type or "").upper()
+        if obj_upper in texture_by_type:
+            texture = str(texture_by_type[obj_upper])
+        elif obj_upper == "FOOD":
+            texture = str(defaults.get("texture_food") or texture)
+        elif obj_upper in {"CLOTHING", "ART"}:
+            texture = str(defaults.get("texture_clothing_art") or texture)
+        context = str(defaults.get("context") or "placed naturally in the scene")
+        culture_template = str(cfg.get("context_with_culture_template") or "").strip()
+        if culture_name and culture_template:
+            context = culture_template.format(culture_name=culture_name)
+        feature_template = str(cfg.get("context_feature_template") or "").strip()
+        if tokens and feature_template:
+            context = feature_template.format(context=context, token=tokens[0])
         return {
             "shape": shape,
             "color": base_color,
@@ -356,10 +484,20 @@ class KnowledgeLoader:
         }
 
     def get_scene_candidates(self, culture_name: str) -> List[Dict[str, Any]]:
+        cfg = self._scene_inference or {}
+        candidate_types = {
+            str(t).strip().upper()
+            for t in (cfg.get("candidate_node_types") or ["SCENE", "PLACE", "EVENT", "ARCHITECTURE"])
+            if str(t).strip()
+        }
+        default_lighting = str(cfg.get("default_lighting") or "natural")
+        default_style = str(cfg.get("default_style") or "vibrant")
+        element_template = str(cfg.get("element_detail_template") or "{name} details")
+        local_context_template = str(cfg.get("local_context_template") or "{culture_name} local context")
         scenes: List[Dict[str, Any]] = []
         for node in self.nodes.values():
             node_type = str(node.get("type") or "").upper()
-            if node_type not in {"SCENE", "PLACE", "EVENT", "ARCHITECTURE"}:
+            if node_type not in candidate_types:
                 continue
             node_id = str(node.get("id") or "")
             country = self._node_to_country.get(node_id, "")
@@ -368,27 +506,63 @@ class KnowledgeLoader:
             name = str(node.get("label") or "").strip()
             if not name:
                 continue
+            local_context = local_context_template.format(culture_name=culture_name).strip()
             scenes.append(
                 {
                     "name": name,
                     "tags": [node_type.lower(), culture_name.lower() if culture_name else "culture"],
-                    "elements": [f"{name} details", f"{culture_name} local context".strip()],
-                    "lighting": "natural",
-                    "style": "vibrant",
+                    "elements": [element_template.format(name=name), local_context],
+                    "lighting": default_lighting,
+                    "style": default_style,
                 }
             )
         if scenes:
             return scenes
-        fallback_name = f"{culture_name} street market".strip() if culture_name else "local street market"
+        fallback_cfg = cfg.get("fallback_scene") if isinstance(cfg.get("fallback_scene"), dict) else {}
+        if culture_name:
+            name_template = str(fallback_cfg.get("name_template") or "{culture_name} street market")
+            fallback_name = name_template.format(culture_name=culture_name).strip()
+        else:
+            fallback_name = str(fallback_cfg.get("name_without_culture") or "local street market")
         return [
             {
                 "name": fallback_name,
-                "tags": ["food", "crowded", "local"],
-                "elements": ["vendors", "signboards", "people"],
-                "lighting": "natural",
-                "style": "vibrant",
+                "tags": list(fallback_cfg.get("tags") or ["food", "crowded", "local"]),
+                "elements": list(fallback_cfg.get("elements") or ["vendors", "signboards", "people"]),
+                "lighting": default_lighting,
+                "style": default_style,
             }
         ]
+
+    def warmup_embeddings(self, all_labels: List[str]) -> None:
+        """Pre-load the embedding model and encode all KB labels once."""
+        if not all_labels:
+            return
+        try:
+            from sentence_transformers import SentenceTransformer
+            import numpy as np
+        except Exception:
+            return
+        try:
+            if self._embedding_components is None:
+                model_name = str(
+                    (self._scene_inference or {}).get("embedding_model") or "all-MiniLM-L6-v2"
+                ).strip()
+                self._embedding_components = {
+                    "model": SentenceTransformer(model_name),
+                    "label_embeddings": {},
+                }
+            comp = self._embedding_components
+            label_embs = comp.get("label_embeddings", {})
+            new_labels = [lb for lb in all_labels if lb not in label_embs]
+            if new_labels:
+                vecs = comp["model"].encode(new_labels)
+                for lb, vec in zip(new_labels, vecs):
+                    label_embs[lb] = vec
+                comp["label_embeddings"] = label_embs
+            logger.info("Embedding warmup complete: %d labels cached", len(label_embs))
+        except Exception as exc:
+            logger.warning("Embedding warmup failed: %s", exc)
 
     def rank_candidates_by_embedding(self, query: str, candidates: List[str]) -> List[str]:
         if not query or not candidates:
@@ -396,14 +570,29 @@ class KnowledgeLoader:
         try:
             from sentence_transformers import SentenceTransformer
             from sklearn.metrics.pairwise import cosine_similarity
+            import numpy as np
         except Exception:
             return candidates
         try:
             if self._embedding_components is None:
-                self._embedding_components = SentenceTransformer("all-MiniLM-L6-v2")
-            model = self._embedding_components
+                model_name = str(
+                    (self._scene_inference or {}).get("embedding_model") or "all-MiniLM-L6-v2"
+                ).strip()
+                self._embedding_components = {
+                    "model": SentenceTransformer(model_name),
+                    "label_embeddings": {},
+                }
+            comp = self._embedding_components
+            model = comp["model"]
+            label_embs = comp.get("label_embeddings", {})
+            uncached = [c for c in candidates if c not in label_embs]
+            if uncached:
+                vecs = model.encode(uncached)
+                for lb, vec in zip(uncached, vecs):
+                    label_embs[lb] = vec
+                comp["label_embeddings"] = label_embs
             q_emb = model.encode([query])
-            c_emb = model.encode(candidates)
+            c_emb = np.array([label_embs[c] for c in candidates])
             sims = cosine_similarity(q_emb, c_emb)[0]
             pairs: List[Tuple[float, str]] = list(zip(sims.tolist(), candidates))
             pairs.sort(key=lambda x: x[0], reverse=True)

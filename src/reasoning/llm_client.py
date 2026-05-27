@@ -50,6 +50,26 @@ def _parse_llm_json(content: Optional[str]) -> Dict[str, Any]:
     return _FALLBACK_RESPONSE
 
 
+def _parse_retry_after(response: Optional[requests.Response]) -> float:
+    """Extract wait time from Retry-After header or response body."""
+    if response is None:
+        return 0.0
+    header = response.headers.get("Retry-After") or response.headers.get("retry-after")
+    if header:
+        try:
+            return float(header)
+        except (ValueError, TypeError):
+            pass
+    try:
+        body = response.text or ""
+        match = re.search(r"try again in\s+([\d.]+)s", body, flags=re.IGNORECASE)
+        if match:
+            return float(match.group(1))
+    except Exception:
+        pass
+    return 0.0
+
+
 def _normalize_provider(value: str) -> str:
     """Normalize provider string (e.g. 'groq?', 'Groq ' -> 'groq')."""
     if not value:
@@ -395,7 +415,7 @@ class LLMClient:
             "rationale": self._service_unavailable_reason,
         }
 
-    def _call_groq(self, prompt: str, retries: int = 3) -> Dict[str, Any]:
+    def _call_groq(self, prompt: str, retries: int = 5) -> Dict[str, Any]:
         """Call Groq API (OpenAI-compatible). Uses GROQ_API_KEY or LLM_API_KEY."""
         headers = {
             "Content-Type": "application/json",
@@ -426,8 +446,20 @@ class LLMClient:
                 content = (result.get("choices") or [{}])[0].get("message", {}).get("content")
                 return _parse_llm_json(content)
             except requests.exceptions.RequestException as e:
-                logger.warning("Groq API call failed (attempt %s/%s): %s", attempt + 1, retries, e)
-                if attempt < retries - 1:
+                status = getattr(getattr(e, "response", None), "status_code", None)
+                is_rate_limit = status == 429
+                if is_rate_limit:
+                    retry_after = _parse_retry_after(getattr(e, "response", None))
+                    wait = max(retry_after, 2.0 * (attempt + 1))
+                    logger.warning(
+                        "Groq 429 rate-limited (attempt %s/%s), waiting %.1fs",
+                        attempt + 1,
+                        retries,
+                        wait,
+                    )
+                    time.sleep(wait)
+                elif attempt < retries - 1:
+                    logger.warning("Groq API call failed (attempt %s/%s): %s", attempt + 1, retries, e)
                     time.sleep(2 ** attempt)
                 else:
                     logger.error("Max retries reached for Groq API.")
@@ -435,3 +467,5 @@ class LLMClient:
             except Exception as e:
                 logger.error("Unexpected error in LLM client: %s", e)
                 return _FALLBACK_RESPONSE
+        logger.error("Max retries reached for Groq API (rate limited).")
+        return {"error": "rate_limited", "action": "preserve", "rationale": "LLM Service Unavailable"}

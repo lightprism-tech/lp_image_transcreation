@@ -65,7 +65,8 @@ mypy src/
 
 - All new features **must** be accompanied by unit tests.
 - We use `pytest` for testing.
-- Place tests in `tests/unit/` or `tests/integration/` matching the source structure (e.g. `tests/unit/test_detectors.py` for `src/perception/detectors/`).
+- Place tests in `tests/unit/` or `tests/integration/` matching the source structure (e.g. `tests/unit/test_flag_detector.py` for `src/perception/detectors/`, `tests/unit/test_signal_resolver.py` for Stage 2).
+- For dataset-style regression, use `scripts/run_dataset_batch.py --dry-run` to inspect Compose commands before a full batch.
 
 ## Reporting Issues
 
