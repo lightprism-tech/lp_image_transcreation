@@ -1,0 +1,71 @@
+# Knowledge graph build and embedding defaults (source of truth for generator.py).
+# Runtime reads the same values from countries_graph.json ``knowledge`` / ``embeddings``
+# after regeneration; reasoning policy in src/reasoning/config/reasoning.yaml overrides ranking at runtime.
+
+knowledge:
+  schema_version: "3"
+  mappings_filename: cultural_mappings.json
+  relation_part_of: PART_OF
+  relation_associated_with: ASSOCIATED_WITH
+  scope_excluded_node_types:
+    - COUNTRY
+    - CULTURE
+  max_attr_edges_per_culture: 75
+
+embeddings:
+  schema: node_embedding_v2_multiview
+  sidecar_schema: kg_embedding_sidecar_v1
+  sidecar_basename: countries_graph_embeddings
+  model: all-MiniLM-L6-v2
+  views:
+    - semantic
+    - visual
+    - functional
+  view_weights:
+    semantic: 0.45
+    visual: 0.35
+    functional: 0.20
+  combined_text_separator: " | "
+  embedding_build_enabled: true
+  embeddings_required: true
+  text_fallback:
+    visual_template: "visual appearance of {label}"
+    functional_template: "functional role of {label}"
+
+topology:
+  schema: multistage_subgraph_v1
+  stages:
+    - stage: 1
+      role: macro
+      description: Territorial anchor
+    - stage: 2
+      role: meso
+      description: Culture subgraph scopes (national and nested regional)
+    - stage: 3
+      role: micro
+      description: Domain concepts linked to scopes
+
+property_scoring:
+  neutral_score: 0.5
+  empty_overlap_score: 0.5
+  context_scene_match_boost: 0.85
+  context_token_match_boost: 0.8
+  cultural_relevance_with_props: 1.0
+  cultural_relevance_without_props: 0.6
+
+meal_role_filter:
+  standalone_roles:
+    - standalonemeal
+    - standalonesnackmeal
+  component_roles:
+    - mealcomponent
+    - fullplatemeal
+  block_handheld_flatbread_component: true
+
+hybrid_ranking_weights:
+  category_match: 0.20
+  context_match: 0.25
+  format_match: 0.20
+  visual_similarity: 0.15
+  cultural_relevance: 0.10
+  embedding_similarity: 0.10

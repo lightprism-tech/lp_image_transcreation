@@ -1,5 +1,5 @@
 {
-  "schema_version": "1",
+  "schema_version": "2",
   "description": "Transcreation mappings: perception labels, token rules, and preferred targets. Loaded with countries_graph.json by the reasoning engine.",
   "label_to_type": {
     "bride_groom_walking": "CLOTHING",
@@ -24,8 +24,17 @@
     "bench": "ARCHITECTURE",
     "aisle": "ARCHITECTURE",
     "kimono": "CLOTHING",
+    "woman_kimono": "CLOTHING",
+    "araffe_woman_kimono": "CLOTHING",
+    "woman_in_kimono": "CLOTHING",
     "sushi": "FOOD",
     "torii": "LANDMARK",
+    "paper_lantern": "SYMBOL",
+    "paper lantern": "SYMBOL",
+    "lantern": "SYMBOL",
+    "sakura": "SYMBOL",
+    "cherry_blossom": "GEOGRAPHY",
+    "decorative_festival_arch": "ARCHITECTURE",
     "origami": "SYMBOL",
     "statue": "LANDMARK",
     "costume": "CLOTHING",
@@ -88,6 +97,16 @@
       "target_object": "Mandap"
     },
     {
+      "object_label": "woman_kimono",
+      "target_culture": "India",
+      "target_object": "Saree"
+    },
+    {
+      "object_label": "araffe_woman_kimono",
+      "target_culture": "India",
+      "target_object": "Saree"
+    },
+    {
       "object_label": "araffe_inflatable_ghost",
       "target_culture": "India",
       "target_object": "Pret"
@@ -103,6 +122,203 @@
       "target_object": "Peacock"
     }
   ],
+  "approved_mappings": [
+    {
+      "id": "map_burger_to_vada_pav_india_street_food",
+      "source_element": "Burger",
+      "target_element": "Vada Pav",
+      "source_country": "USA",
+      "target_country": "India",
+      "mapping_level": "object",
+      "mapping_type": "functional_visual_equivalent",
+      "valid_contexts": ["street_food", "street_food_ad", "casual_food_ad", "casual_meal", "fast_food"],
+      "invalid_contexts": ["fine_dining", "religious_event", "formal_family_dinner"],
+      "confidence": 0.91,
+      "risk_level": "low",
+      "review_status": "approved",
+      "auto_apply": true,
+      "reason": "Both are handheld, casual, single-person street-food style items with bread and filling.",
+      "prompt_instruction": "Replace the burger with a vada pav while preserving the handheld fast-food composition.",
+      "negative_instruction": "Do not convert the item into a full thali or home meal unless the scene-level context changes."
+    },
+    {
+      "id": "map_kimono_to_saree_india_festival",
+      "source_element": "Kimono",
+      "target_element": "Saree",
+      "target_country": "India",
+      "mapping_level": "object",
+      "mapping_type": "traditional_clothing_equivalent",
+      "valid_contexts": [
+        "festival",
+        "family",
+        "wedding",
+        "formal",
+        "ad",
+        "marketing",
+        "poster",
+        "clothing"
+      ],
+      "confidence": 0.88,
+      "risk_level": "low",
+      "review_status": "approved",
+      "auto_apply": true,
+      "reason": "Traditional clothing equivalent for Indian festive context."
+    },
+    {
+      "id": "map_woman_kimono_to_saree_india",
+      "source_element": "woman_kimono",
+      "target_element": "Saree",
+      "target_country": "India",
+      "mapping_level": "object",
+      "mapping_type": "traditional_clothing_equivalent",
+      "valid_contexts": ["festival", "family", "wedding", "formal", "ad", "marketing", "poster"],
+      "confidence": 0.92,
+      "risk_level": "low",
+      "review_status": "approved",
+      "auto_apply": true,
+      "reason": "Perception label for a woman wearing kimono; replace with Indian saree for India transcreation.",
+      "prompt_instruction": "Replace the kimono with a draped Indian saree and blouse; keep pose, lighting, and composition."
+    },
+    {
+      "id": "map_araffe_woman_kimono_to_saree_india",
+      "source_element": "araffe_woman_kimono",
+      "target_element": "Saree",
+      "target_country": "India",
+      "mapping_level": "object",
+      "mapping_type": "traditional_clothing_equivalent",
+      "valid_contexts": ["festival", "family", "wedding", "formal", "ad", "marketing", "poster"],
+      "confidence": 0.93,
+      "risk_level": "low",
+      "review_status": "approved",
+      "auto_apply": true,
+      "reason": "Caption-noise kimono person label; treat as kimono clothing and map to saree (not inflatable ghost).",
+      "prompt_instruction": "Replace the kimono with a draped Indian saree and blouse; keep pose, lighting, and composition."
+    },
+    {
+      "id": "map_paper_lantern_to_diya_india_festival",
+      "source_element": "Paper Lantern",
+      "target_element": "Diya",
+      "target_country": "India",
+      "mapping_level": "object",
+      "mapping_type": "festival_lighting_equivalent",
+      "valid_contexts": ["festival", "lighting", "decoration", "street_food"],
+      "confidence": 0.86,
+      "risk_level": "low",
+      "review_status": "approved",
+      "auto_apply": true,
+      "reason": "Festival lighting equivalent in Indian context."
+    },
+    {
+      "id": "map_torii_to_festival_arch_india_marketing",
+      "source_element": "Torii Gate",
+      "target_element": "Decorative Festival Arch",
+      "target_country": "India",
+      "mapping_level": "object",
+      "mapping_type": "safe_visual_context_equivalent",
+      "valid_contexts": ["festival_ad", "family", "marketing", "non_religious_scene", "festival"],
+      "invalid_contexts": ["religious_worship", "temple_interior"],
+      "confidence": 0.82,
+      "risk_level": "medium",
+      "review_status": "approved",
+      "auto_apply": true,
+      "reason": "Prefer decorated festival arch over direct temple gate in marketing scenes.",
+      "negative_instruction": "Do not add deity images or sacred symbols unless explicitly required."
+    },
+    {
+      "id": "map_sakura_to_marigold_india_festival",
+      "source_element": "Cherry Blossom",
+      "target_element": "Marigold Garland",
+      "target_country": "India",
+      "mapping_level": "object",
+      "mapping_type": "festive_floral_equivalent",
+      "valid_contexts": ["festival", "family", "decoration", "marketing"],
+      "confidence": 0.84,
+      "risk_level": "low",
+      "review_status": "approved",
+      "auto_apply": true,
+      "reason": "Festive floral decoration equivalent for Indian family marketing scenes."
+    },
+    {
+      "id": "map_torii_to_temple_gate_india_review",
+      "source_element": "Torii Gate",
+      "target_element": "Temple",
+      "target_country": "India",
+      "mapping_level": "object",
+      "mapping_type": "religious_architecture_equivalent",
+      "risk_level": "high",
+      "review_status": "requires_human_review",
+      "auto_apply": false,
+      "safe_alternative": "Decorative Festival Arch",
+      "reason": "Religious architecture mapping requires human review for marketing use."
+    }
+  ],
+  "source_property_inference": {
+    "burger": {
+      "category": "Food",
+      "format": "Handheld",
+      "meal_role": "StandaloneMeal",
+      "contexts": ["casual_meal", "fast_food", "street_food", "youth_ad"]
+    },
+    "hot dog": {
+      "category": "Food",
+      "format": "Handheld",
+      "meal_role": "StandaloneMeal",
+      "contexts": ["casual_meal", "fast_food", "street_food"]
+    },
+    "pizza": {
+      "category": "Food",
+      "format": "Handheld",
+      "meal_role": "StandaloneMeal",
+      "contexts": ["casual_meal", "fast_food"]
+    },
+    "kimono": {
+      "category": "Clothing",
+      "format": "Robe",
+      "contexts": ["festival", "formal", "cultural_event"]
+    },
+    "woman_kimono": {
+      "category": "Clothing",
+      "format": "Robe",
+      "contexts": ["festival", "formal", "cultural_event", "ad", "marketing"]
+    },
+    "araffe_woman_kimono": {
+      "category": "Clothing",
+      "format": "Robe",
+      "contexts": ["festival", "formal", "cultural_event", "ad", "marketing"]
+    },
+    "torii": {
+      "category": "Architecture",
+      "format": "Gateway",
+      "contexts": ["religious", "shrine"],
+      "sensitivity_level": "high"
+    },
+    "paper lantern": {
+      "category": "Decoration",
+      "format": "SmallObject",
+      "contexts": ["festival", "lighting", "decoration"]
+    },
+    "lantern": {
+      "category": "Decoration",
+      "format": "SmallObject",
+      "contexts": ["festival", "lighting"]
+    },
+    "sushi": {
+      "category": "Food",
+      "format": "Plate",
+      "meal_role": "StandaloneMeal",
+      "contexts": ["restaurant", "casual_meal"]
+    },
+    "sakura": {
+      "category": "Decoration",
+      "format": "Branch",
+      "contexts": ["festival", "spring", "decoration"]
+    },
+    "cherry blossom": {
+      "category": "Decoration",
+      "format": "Branch",
+      "contexts": ["festival", "spring", "decoration"]
+    }
+  },
   "substitution_rules": [
     {
       "target_culture": "India",
@@ -163,7 +379,15 @@
     {
       "target_culture": "India",
       "source_type": "CLOTHING",
-      "source_tokens": ["kimono", "yukata", "hakama", "japanese"],
+      "source_tokens": [
+        "kimono",
+        "yukata",
+        "hakama",
+        "japanese",
+        "woman_kimono",
+        "araffe_woman_kimono",
+        "woman_in_kimono"
+      ],
       "targets": ["Saree", "Sherwani", "Salwar Kameez", "Kurta"],
       "min_token_overlap": 1
     },
@@ -355,6 +579,18 @@
       "texture": "woven silk with obi sash",
       "context": "Japanese formal or festival attire"
     },
+    "woman_kimono": {
+      "shape": "draped six-yard garment",
+      "color": "rich festive palette",
+      "texture": "silk or cotton weave",
+      "context": "everyday or ceremonial Indian dress"
+    },
+    "araffe_woman_kimono": {
+      "shape": "draped six-yard garment",
+      "color": "rich festive palette",
+      "texture": "silk or cotton weave",
+      "context": "everyday or ceremonial Indian dress"
+    },
     "Torii Gate": {
       "shape": "two posts with curved top lintel",
       "color": "vermillion red with black accents",
@@ -404,9 +640,82 @@
       "context": "urban Indian street transport"
     }
   },
+  "compound_label_resolution": {
+    "enabled": true,
+    "clothing_dominance_min_tokens": 1,
+    "clothing_signal_tokens": [
+      "kimono",
+      "kimonos",
+      "yukata",
+      "hakama",
+      "obi",
+      "haori",
+      "geta",
+      "tabi",
+      "robe",
+      "dress",
+      "gown",
+      "attire",
+      "garment",
+      "clothing",
+      "japanese",
+      "japan"
+    ],
+    "person_signal_tokens": [
+      "woman",
+      "man",
+      "girl",
+      "boy",
+      "bride",
+      "groom",
+      "person",
+      "people",
+      "lady",
+      "female",
+      "male",
+      "wearing"
+    ],
+    "symbol_noise_tokens": [
+      "araffe",
+      "ghost",
+      "inflatable",
+      "pumpkin",
+      "halloween",
+      "spirit",
+      "pret"
+    ]
+  },
+  "cross_culture_clothing": {
+    "description": "Japan traditional dress to India equivalents (transcreation + embedding alignment).",
+    "source_culture": "Japan",
+    "target_culture": "India",
+    "source_tokens": [
+      "kimono",
+      "kimonos",
+      "yukata",
+      "hakama",
+      "obi",
+      "haori",
+      "japanese",
+      "japan"
+    ],
+    "target_elements": ["Saree", "Sherwani", "Lehenga", "Salwar Kameez", "Kurta", "Dupatta"],
+    "default_target": "Saree",
+    "male_target": "Sherwani",
+    "festive_target": "Lehenga",
+    "casual_target": "Salwar Kameez",
+    "pairs": [
+      {"source": "Kimono", "target": "Saree", "mapping_type": "traditional_clothing_equivalent"},
+      {"source": "Yukata", "target": "Saree", "mapping_type": "traditional_clothing_equivalent"},
+      {"source": "Hakama", "target": "Sherwani", "mapping_type": "traditional_clothing_equivalent"},
+      {"source": "Obi", "target": "Dupatta", "mapping_type": "accessory_clothing_equivalent"}
+    ]
+  },
   "knowledge": {
     "mappings_filename": "cultural_mappings.json",
-    "relation_part_of": "PART_OF"
+    "relation_part_of": "PART_OF",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "embedding_build_enabled": true
   },
   "visual_inference": {
     "defaults": {
@@ -447,7 +756,12 @@
       "tags": ["food", "crowded", "local"],
       "elements": ["vendors", "signboards", "people"]
     },
-    "embedding_model": "all-MiniLM-L6-v2"
+    "embedding_model": "all-MiniLM-L6-v2",
+    "embedding_view_weights": {
+      "semantic": 0.45,
+      "visual": 0.35,
+      "functional": 0.20
+    }
   },
   "culture_avoid": {
     "India": [

@@ -39,19 +39,22 @@ Most important for later stages:
 ## Run Stage-1 only
 
 ```bash
-python -m perception data/input/samples/Japan.jpg --output data/output/json/Japan_stage1_perception.json
+python -m perception data/input/samples/statue_of_liberty.jpg \
+  --output data/output/image-transcreation-outputs/my_run/json/statue_of_liberty_stage1_perception.json
 ```
 
 ## Run via full pipeline
 
 ```bash
 python src/main.py \
-  --img data/input/samples/Japan.jpg \
+  --img data/input/samples/statue_of_liberty.jpg \
   --target India \
   --kg data/knowledge_base/countries_graph.json \
-  --output-dir data/output \
-  --run-name run_check
+  --output-dir data/output/image-transcreation-outputs \
+  --run-name my_run
 ```
+
+Documented before/after samples: [README.md](../../README.md#examples).
 
 ## Key files
 

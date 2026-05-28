@@ -6,7 +6,7 @@ Short- and medium-term improvements for code quality, performance, usability, an
 
 ## Recently addressed (documented in May 2026)
 
-- **LLM-first reasoning** with KB grounding (`policy.reasoning_strategy`, [REASONING.md](REASONING.md)).
+- **KG-first reasoning** with hybrid candidate ranking (`policy.reasoning_strategy`, [REASONING.md](REASONING.md)).
 - **Signal resolver** and **`cultural_mappings.json`** for dynamic type/substitution rules.
 - **Flag detection** (CLIP zero-shot) and **cross-class NMS** in Stage 1.
 - **Parallel LLM reasoning** and **scene-object NMS dedup** in Stage 2.
@@ -78,7 +78,7 @@ Short- and medium-term improvements for code quality, performance, usability, an
 - One-command setup (e.g., `make setup` or `scripts/setup.sh`) for local dev.
 - QUICKSTART and README updated with exact commands and expected outputs.
 - Troubleshooting section: common errors, Docker vs. local differences, GPU issues.
-- Example scripts (e.g., `examples/run_single_image.py`) that use the public API only.
+- Example scripts (e.g., `examples/run_single_image.py`) that use the public API only. (Documented image pairs: [`assets/examples/`](../assets/examples/) and [README.md#examples](../README.md#examples).)
 
 ### API Clarity
 

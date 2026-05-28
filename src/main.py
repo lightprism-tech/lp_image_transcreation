@@ -455,7 +455,7 @@ def run_full_pipeline(
     use_model_cache: bool = True,
     debug_plan: bool = False,
     debug_prompt: bool = False,
-    debug_kg_selection: bool = False,
+    debug_kg_selection: bool = True,
     metrics_output: Path = None,
 ) -> Dict[str, Any]:
     from src.perception.main import main as run_perception
@@ -768,8 +768,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--debug-kg-selection",
-        action="store_true",
-        help="Log selected knowledge-graph items (id/name) for replacements.",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Log KB candidate pools and selections (default: on). Use --no-debug-kg-selection to disable.",
     )
     parser.add_argument(
         "--metrics-output",

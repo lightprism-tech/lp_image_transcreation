@@ -1,0 +1,270 @@
+{
+  "description": "Transcreation properties for concept nodes (format, role, contexts, sensitivity). Merged onto graph nodes at generation time.",
+  "embedding_model": "all-MiniLM-L6-v2",
+  "by_label": {
+    "Burger": {
+      "category": "Food",
+      "sub_category": "FastFood",
+      "format": "Handheld",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["casual_meal", "fast_food", "youth_ad", "street_food"],
+      "visual_features": ["bun", "filling", "layered", "round", "handheld"],
+      "sensitivity_level": "low",
+      "embedding_text": "handheld fast-food standalone meal, bun and filling, casual and youth advertising"
+    },
+    "Hot Dog": {
+      "category": "Food",
+      "sub_category": "FastFood",
+      "format": "Handheld",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["casual_meal", "fast_food", "street_food"],
+      "visual_features": ["bun", "sausage", "handheld"],
+      "sensitivity_level": "low"
+    },
+    "Pizza": {
+      "category": "Food",
+      "sub_category": "FastFood",
+      "format": "Handheld",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["casual_meal", "fast_food"],
+      "visual_features": ["slice", "round", "cheese"],
+      "sensitivity_level": "low"
+    },
+    "Vada Pav": {
+      "category": "Food",
+      "sub_category": "StreetFood",
+      "format": "Handheld",
+      "meal_role": "StandaloneSnackMeal",
+      "serving_style": "Individual",
+      "contexts": ["street_food", "casual_meal", "youth_ad"],
+      "visual_features": ["pav", "filling", "round", "handheld"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian handheld street food, pav with spiced filling, Maharashtra, casual youth contexts"
+    },
+    "Kathi Roll": {
+      "category": "Food",
+      "sub_category": "StreetFood",
+      "format": "Handheld",
+      "meal_role": "StandaloneSnackMeal",
+      "serving_style": "Individual",
+      "contexts": ["street_food", "casual_meal", "youth_ad"],
+      "visual_features": ["wrap", "paratha", "filling", "handheld"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian handheld street wrap, paratha roll with filling, casual portable meal"
+    },
+    "Aloo Tikki Burger": {
+      "category": "Food",
+      "sub_category": "FastFood",
+      "format": "Handheld",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["street_food", "casual_meal", "fast_food", "youth_ad"],
+      "visual_features": ["bun", "patty", "layered", "handheld"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian localized burger-style handheld snack, bun with spiced potato patty, brand localization"
+    },
+    "Pav Bhaji": {
+      "category": "Food",
+      "sub_category": "StreetFood",
+      "format": "Plate",
+      "meal_role": "StandaloneSnackMeal",
+      "serving_style": "SharedOrPlateBased",
+      "contexts": ["street_food", "casual_meal"],
+      "visual_features": ["pav", "mashed vegetables", "plate"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian street plate snack, buttered pav with spiced bhaji, shared street stall context"
+    },
+    "Samosa": {
+      "category": "Food",
+      "sub_category": "StreetFood",
+      "format": "Handheld",
+      "meal_role": "StandaloneSnackMeal",
+      "serving_style": "Individual",
+      "contexts": ["street_food", "casual_meal", "snack"],
+      "visual_features": ["triangular", "fried", "handheld"],
+      "sensitivity_level": "low"
+    },
+    "Chapati": {
+      "category": "Food",
+      "sub_category": "Flatbread",
+      "format": "Flatbread",
+      "meal_role": "MealComponent",
+      "serving_style": "SharedOrPlateBased",
+      "contexts": ["home_meal", "daily_food", "family_meal"],
+      "visual_features": ["round", "flat", "bread"],
+      "sensitivity_level": "low"
+    },
+    "Thali Plate": {
+      "category": "Food",
+      "sub_category": "PlateMeal",
+      "format": "Plate",
+      "meal_role": "FullPlateMeal",
+      "serving_style": "SharedOrPlateBased",
+      "contexts": ["home_meal", "restaurant", "family_meal"],
+      "visual_features": ["multiple bowls", "round plate"],
+      "sensitivity_level": "low"
+    },
+    "Biryani": {
+      "category": "Food",
+      "sub_category": "RiceDish",
+      "format": "Bowl",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["casual_meal", "celebration", "restaurant"],
+      "visual_features": ["rice", "spiced", "bowl"],
+      "sensitivity_level": "low"
+    },
+    "Dosa": {
+      "category": "Food",
+      "sub_category": "StreetFood",
+      "format": "Flatbread",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["street_food", "casual_meal", "breakfast"],
+      "visual_features": ["crepe", "round", "crispy"],
+      "sensitivity_level": "low"
+    },
+    "Idli": {
+      "category": "Food",
+      "sub_category": "StreetFood",
+      "format": "SmallPortion",
+      "meal_role": "StandaloneSnackMeal",
+      "serving_style": "Individual",
+      "contexts": ["breakfast", "casual_meal", "street_food"],
+      "visual_features": ["round", "steamed", "white"],
+      "sensitivity_level": "low"
+    },
+    "Kimono": {
+      "category": "Clothing",
+      "sub_category": "Traditional",
+      "format": "Robe",
+      "contexts": ["festival", "formal", "cultural_event"],
+      "visual_features": ["robe", "wide sleeves", "obi"],
+      "sensitivity_level": "low"
+    },
+    "Saree": {
+      "category": "Clothing",
+      "sub_category": "Traditional",
+      "format": "DrapedGarment",
+      "contexts": ["festival", "formal", "family", "wedding"],
+      "visual_features": ["draped", "fabric", "elegant"],
+      "sensitivity_level": "low"
+    },
+    "Sherwani": {
+      "category": "Clothing",
+      "sub_category": "Traditional",
+      "format": "Coat",
+      "contexts": ["wedding", "festival", "formal"],
+      "visual_features": ["embroidered", "long coat"],
+      "sensitivity_level": "low"
+    },
+    "Kurta": {
+      "category": "Clothing",
+      "sub_category": "Traditional",
+      "format": "Tunic",
+      "contexts": ["festival", "casual", "family"],
+      "visual_features": ["tunic", "collarless"],
+      "sensitivity_level": "low"
+    },
+    "Torii Gate": {
+      "category": "Architecture",
+      "sub_category": "ReligiousArchitecture",
+      "format": "Gateway",
+      "contexts": ["religious", "shrine", "cultural_landmark"],
+      "visual_features": ["red gate", "two pillars", "lintel"],
+      "sensitivity_level": "high"
+    },
+    "Temple": {
+      "category": "Architecture",
+      "sub_category": "ReligiousArchitecture",
+      "format": "Building",
+      "contexts": ["religious", "worship", "landmark"],
+      "visual_features": ["dome", "spire", "entrance"],
+      "sensitivity_level": "high"
+    },
+    "Mandap": {
+      "category": "Architecture",
+      "sub_category": "CeremonialStructure",
+      "format": "Pavilion",
+      "contexts": ["wedding", "festival", "ceremony"],
+      "visual_features": ["canopy", "pillars", "decorated"],
+      "sensitivity_level": "medium"
+    },
+    "Paper Lantern": {
+      "category": "Decoration",
+      "sub_category": "FestivalLighting",
+      "format": "SmallObject",
+      "contexts": ["festival", "lighting", "decoration", "street_food"],
+      "visual_features": ["paper", "glow", "hanging lantern"],
+      "sensitivity_level": "low",
+      "embedding_text": "Japanese festival paper lantern, warm hanging light, decorative street celebration"
+    },
+    "Diya": {
+      "category": "Decoration",
+      "sub_category": "FestivalLighting",
+      "format": "SmallObject",
+      "contexts": ["festival", "lighting", "decoration"],
+      "visual_features": ["lamp", "flame", "clay"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian festival oil lamp, small clay diya with warm flame, decorative lighting"
+    },
+    "Rangoli": {
+      "category": "Decoration",
+      "sub_category": "FloorArt",
+      "format": "Pattern",
+      "contexts": ["festival", "decoration", "home"],
+      "visual_features": ["colorful", "pattern", "floor"],
+      "sensitivity_level": "low"
+    },
+    "Marigold Garland": {
+      "category": "Decoration",
+      "sub_category": "Floral",
+      "format": "Garland",
+      "contexts": ["festival", "wedding", "decoration"],
+      "visual_features": ["orange flowers", "garland"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian festive marigold flower garlands, orange floral decoration for celebrations"
+    },
+    "Cherry Blossom": {
+      "category": "Decoration",
+      "sub_category": "Floral",
+      "format": "Branch",
+      "contexts": ["festival", "spring", "decoration"],
+      "visual_features": ["pink petals", "branch", "flowers"],
+      "sensitivity_level": "low",
+      "embedding_text": "Japanese sakura cherry blossom branches, pink spring floral decoration"
+    },
+    "Decorative Festival Arch": {
+      "category": "Architecture",
+      "sub_category": "FestivalStructure",
+      "format": "Gateway",
+      "contexts": ["festival", "marketing", "non_religious_scene", "family"],
+      "visual_features": ["arch", "decorated", "fabric", "flowers"],
+      "sensitivity_level": "medium",
+      "embedding_text": "Decorated festival arch or courtyard entrance, non-religious celebratory backdrop for marketing"
+    },
+    "Sushi Plate": {
+      "category": "Food",
+      "sub_category": "Plated",
+      "format": "Plate",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["restaurant", "casual_meal"],
+      "visual_features": ["rice", "fish", "plate"],
+      "sensitivity_level": "low"
+    },
+    "Ramen Bowl": {
+      "category": "Food",
+      "sub_category": "BowlMeal",
+      "format": "Bowl",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["casual_meal", "street_food"],
+      "visual_features": ["noodles", "broth", "bowl"],
+      "sensitivity_level": "low"
+    }
+  }
+}

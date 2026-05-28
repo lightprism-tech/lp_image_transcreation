@@ -83,7 +83,29 @@ python src/main.py \
   --run-name my_run
 ```
 
-Artifacts are written under `data/output/my_run/` by default (for example `json/your_image_stage1_perception.json`, `json/your_image_stage2_reasoning.json`, and `images/your_image_stage3_realized.png`; exact basenames follow your input filename).
+Artifacts are written under `data/output/<run-name>/` by default (for example `json/your_image_stage1_perception.json`, `json/your_image_stage2_reasoning.json`, and `images/your_image_stage3_realized.png`; exact basenames follow your input filename).
+
+### Documented examples (India target)
+
+The root [README.md](../README.md#examples) shows before/after results. Reproduce them with:
+
+```bash
+# Landmark: Statue of Liberty -> KB-grounded India substitute + Stage 3 inpaint
+python src/main.py \
+  --img data/input/samples/statue_of_liberty.jpg \
+  --target India \
+  --output-dir data/output/image-transcreation-outputs \
+  --run-name my_run
+
+# Lifestyle: school locker scene (dataset image)
+python src/main.py \
+  --img data/input/samples/DataSet/Lifestyle/School.png \
+  --target India \
+  --output-dir data/output/image-transcreation-outputs \
+  --run-name School
+```
+
+Committed thumbnails for the README: [`assets/examples/`](assets/examples/).
 
 **Batch over a dataset folder (Docker Compose):**
 
@@ -112,14 +134,14 @@ python -m perception path/to/image.jpg --output data/output/json/result.json
 
 ### Step 4: Run Cultural Reasoning (Stage 2)
 
-Stage 2 uses an LLM plus the knowledge graph. Default strategy is **`llm_first`**: the LLM proposes substitutes, then the graph grounds them to catalog labels. See [REASONING.md](REASONING.md).
+Stage 2 uses an LLM plus the knowledge graph. Default strategy is **`kg_first`** with **hybrid candidate ranking**: the graph builds and ranks substitutes, then the LLM picks from that list. See [REASONING.md](REASONING.md).
 
 Set in `.env` before running:
 
 ```env
 LLM_PROVIDER=groq
 GROQ_API_KEY=your_key
-REASONING_POLICY_REASONING_STRATEGY=llm_first
+REASONING_POLICY_REASONING_STRATEGY=kg_first
 ```
 
 ```bash
@@ -163,7 +185,10 @@ Try the pipeline with the included sample images:
 ```bash
 python -m perception data/input/samples/testing_image.jpg
 python -m perception data/input/samples/testing_image2.jpg
+python -m perception data/input/samples/statue_of_liberty.jpg
 ```
+
+Full pipeline examples (source → India) with screenshots: [README.md#examples](../README.md#examples).
 
 **Evaluation dataset** (category folders under `data/input/samples/DataSet/`):
 
@@ -217,7 +242,7 @@ OCR_GPU=false            # Enable GPU for OCR
 # Stage 2 reasoning (see docs/REASONING.md)
 LLM_PROVIDER=groq
 GROQ_API_KEY=your_key
-REASONING_POLICY_REASONING_STRATEGY=llm_first
+REASONING_POLICY_REASONING_STRATEGY=kg_first
 # REASONING_MAX_WORKERS=4
 # REASONING_CALL_INTERVAL_S=0.35
 # REASONING_DEDUP_IOU=0.45

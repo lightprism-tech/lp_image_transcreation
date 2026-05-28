@@ -23,6 +23,64 @@
 
 Image transcreation adapts visual content for different cultural contexts while preserving semantic intent and layout. The pipeline is organized as explicit stages: Perception, Reasoning, and Realization.
 
+## Examples
+
+Sample runs below adapt source imagery to **India** (`--target India`). Stage 2 proposes culturally grounded substitutes from the knowledge graph; Stage 3 applies mask-based inpainting.
+
+<p align="center">
+  <strong>Landmark (monument)</strong> — Statue of Liberty → Tirupati Balaji idol
+</p>
+<p align="center">
+  <img src="assets/examples/readme/statue_of_liberty_source_readme.jpg" alt="Source: Statue of Liberty" width="420" />
+  &nbsp;&nbsp;
+  <img src="assets/examples/readme/statue_of_liberty_stage3_realized_readme.jpg" alt="Transcreated for India (Stage 3)" width="420" />
+</p>
+<p align="center"><sub>Left: source · Right: Stage 3 output (committed under <code>assets/</code>; pipeline writes to gitignored <code>data/output/</code>)</sub></p>
+
+**Input:** `data/input/samples/statue_of_liberty.jpg`  
+**Output:** `data/output/image-transcreation-outputs/my_run/images/statue_of_liberty_stage3_realized.png`  
+**Key substitution (Stage 2):** Statue of Liberty → Tirupati Balaji idol
+
+```bash
+python src/main.py \
+  --img data/input/samples/statue_of_liberty.jpg \
+  --target India \
+  --output-dir data/output/image-transcreation-outputs \
+  --run-name my_run
+```
+
+<p align="center">
+  <strong>Lifestyle (school scene)</strong> — clothing and scene grounded to India catalog
+</p>
+<p align="center">
+  <img src="assets/examples/readme/School_source_readme.jpg" alt="Source: school locker scene" width="420" />
+  &nbsp;&nbsp;
+  <img src="assets/examples/readme/School_stage3_realized_readme.jpg" alt="Transcreated for India (Stage 3)" width="420" />
+</p>
+<p align="center"><sub>Left: source · Right: Stage 3 output</sub></p>
+
+**Input:** `data/input/samples/DataSet/Lifestyle/School.png`  
+**Output:** `data/output/image-transcreation-outputs/School/images/School_stage3_realized.png`  
+**Key substitutions (Stage 2):** student clothing → Kurta; scene elements grounded to India catalog items (see `School_stage2_reasoning.json` under the same run folder)
+
+```bash
+python src/main.py \
+  --img data/input/samples/DataSet/Lifestyle/School.png \
+  --target India \
+  --output-dir data/output/image-transcreation-outputs \
+  --run-name School
+```
+
+Docker (paths inside the container):
+
+```bash
+docker-compose run --rm pipeline python src/main.py \
+  --img /app/data/input/samples/statue_of_liberty.jpg \
+  --target India \
+  --output-dir /app/data/output/image-transcreation-outputs \
+  --run-name my_run
+```
+
 ## Current updates (May 2026)
 
 - **Stage 1: flag detection** — Optional CLIP zero-shot `FlagDetector` finds national flags (grid scan + object regions, deduped). Toggle in `src/perception/config/settings.yaml` (`pipeline.enable_flag_detection`, `flag_detector.*`). See [src/perception/README.md](src/perception/README.md).
@@ -44,7 +102,7 @@ Image transcreation adapts visual content for different cultural contexts while 
 - Structured 3-stage pipeline with JSON handoff between stages.
 - **Hybrid reasoning:** LLM contextual decisions + KB-grounded targets, avoid lists, and visual attributes ([docs/REASONING.md](docs/REASONING.md)).
 - **Cultural mappings file** (`data/knowledge_base/cultural_mappings.json`) for label→type, preferred substitutions, and token rules merged into the graph at generation time.
-- Configurable **`llm_first`** vs **`kg_first`** reasoning strategies.
+- Configurable **`kg_first`** (default, hybrid ranking) vs **`llm_first`** reasoning strategies.
 - CLIP-based **flag detection** and cross-class **NMS** in Stage 1.
 - Infographic-aware type cues, placeholder OCR skipping, and target diversity across regions.
 - OCR-region-aware text rewrite with layout and style-family constraints.
@@ -163,7 +221,7 @@ image-transcreation-pipeline/
 │   ├── reasoning/               # Stage 2: Cultural Reasoning
 │   │   ├── engine.py
 │   │   ├── signal_resolver.py   # Dynamic type/substitution fitness
-│   │   ├── config/reasoning.yaml  # Policy + prompts (llm_first, type cues)
+│   │   ├── config/reasoning.yaml  # Policy + prompts (kg_first, hybrid ranking)
 │   │   ├── knowledge_loader.py
 │   │   ├── llm_client.py
 │   │   ├── main.py
@@ -187,6 +245,7 @@ image-transcreation-pipeline/
 │   └── knowledge_graph/         # KG generator (countries.json, transcreation_supplement.json)
 ├── models/                      # Model weights (auto-downloaded)
 ├── cache/                       # Hub + PaddleOCR caches (HF_HOME, HOME/.paddleocr; Docker bind-mount)
+├── assets/examples/readme/      # Committed JPEGs for GitHub README (tracked in git)
 ├── tests/                       # Unit and integration tests
 └── docs/                        # Documentation (AI.md, QUICKSTART.md, etc.)
 ```
@@ -324,7 +383,8 @@ text = ocr.extract_text("image.jpg")
 | **Perception with output** | `python -m perception image.jpg --output data/output/json/result.json` |
 | **Reasoning (Stage 2)** | `python src/reasoning/main.py --input data/output/json/Japan_stage1_perception.json --target India --kg data/knowledge_base/countries_graph.json --output data/output/json/Japan_stage2_reasoning.json` |
 | **Realization (Stage 3)** | `python -m src.realization.main --img data/input/samples/Japan.jpg --plan data/output/json/Japan_stage2_reasoning.json --output data/output/final_india.png` |
-| **Full pipeline** | `python src/main.py --img data/input/samples/Japan.jpg --target India` (optional: `--kg`, `--output-dir`, `--run-name`; defaults: `data/knowledge_base/countries_graph.json`, `data/output`, `my_run`) |
+| **Full pipeline** | `python src/main.py --img data/input/samples/statue_of_liberty.jpg --target India` (optional: `--kg`, `--output-dir`, `--run-name`; defaults: `data/knowledge_base/countries_graph.json`, `data/output`, `my_run`) |
+| **Full pipeline (dataset image)** | `python src/main.py --img data/input/samples/DataSet/Lifestyle/School.png --target India --run-name School` |
 | **Realization-only from Stage 2** | `python src/main.py --stage2-json data/output/my_run/json/Japan_stage2_reasoning.json` (optional `--output-dir` / `--run-name`; same defaults) |
 | **Docker: full pipeline** | `docker-compose run --rm pipeline python src/main.py --img /app/data/input/samples/Japan.jpg --target India` |
 | **Docker: realization-only** | `docker-compose run --rm pipeline python src/main.py --stage2-json /app/data/output/my_run/json/Japan_stage2_reasoning.json` |
@@ -377,7 +437,7 @@ cp .env.example .env   # Linux/Mac  |  copy .env.example .env   # Windows
 LLM_PROVIDER=groq
 GROQ_API_KEY=your_key
 LLM_MODEL=llama-3.3-70b-versatile
-REASONING_POLICY_REASONING_STRATEGY=llm_first
+REASONING_POLICY_REASONING_STRATEGY=kg_first
 ```
 
 **Reasoning policy** (full list): [docs/REASONING.md](docs/REASONING.md#configuration). Source: `src/reasoning/config/reasoning.yaml`, overrides via `REASONING_POLICY_*`.
@@ -411,7 +471,7 @@ Key variables:
 | `LLM_PROVIDER` | Reasoning provider (`groq` or `openai`) | groq/openai |
 | `GROQ_API_KEY` | Groq API key | (set in .env) |
 | `LLM_API_KEY` | Generic key fallback (Groq/OpenAI) | (set in .env) |
-| `REASONING_POLICY_REASONING_STRATEGY` | `llm_first` (LLM then KB ground) or `kg_first` | `llm_first` |
+| `REASONING_POLICY_REASONING_STRATEGY` | `kg_first` (KB rank then LLM pick) or `llm_first` | `kg_first` |
 | `REASONING_POLICY_GROUNDING_MIN_LABEL_TOKEN_OVERLAP` | Token overlap for label grounding | `1` |
 | `REASONING_POLICY_GROUNDING_MIN_EMBEDDING_TOKEN_OVERLAP` | Token overlap for embedding grounding | `2` |
 | `REASONING_MAX_WORKERS` | Parallel LLM object-reasoning threads | `4` |
@@ -527,7 +587,7 @@ On Windows PowerShell, replace `$(pwd)` with `${PWD}` (or use `%cd%` in `cmd.exe
 ## Current Technical Notes
 
 - **Stage 1:** YOLO + open-vocabulary detector + optional `FlagDetector` (CLIP); cross-class NMS at IoU 0.50 before JSON build; supports `.jfif` inputs.
-- **Stage 2 default:** `llm_first` — Groq/OpenAI reasons on scene + object context; KB grounds `target_object` and supplies `visual_attributes`. `cultural_mappings.json` augments type and substitution rules. Use `--no-cache` after changing `reasoning.yaml` or `.env` policy keys.
+- **Stage 2 default:** `kg_first` + hybrid candidate ranking — KB builds/ranks substitutes; Groq/OpenAI picks from the list; `visual_attributes` come from the graph. `cultural_mappings.json` augments type and substitution rules. Use `--no-cache` after changing `reasoning.yaml` or `.env` policy keys.
 - **Stage 2 type inference:** `signal_resolver` + `type_label_cues` + stopword-filtered KB token index; `icon`/`symbol`/`flag` semantic types map to `SYMBOL` or `FLAG` when ambiguous.
 - **Stage 2 legacy:** `REASONING_POLICY_REASONING_STRATEGY=kg_first` restores candidate-list-first behavior.
 - Stage-1: infographic icon semantics, OCR style metadata, SAM segmentation when enabled.
@@ -553,6 +613,7 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 
 ## Documentation
 
+- **[Examples (before/after)](assets/examples/)** - Committed README screenshots (see also [Examples](#examples) above)
 - **[Quick Start Guide](docs/QUICKSTART.md)** - Get running in 3 minutes
 - **[Reasoning (Stage 2)](docs/REASONING.md)** - LLM-first vs KG-first, type inference, configuration, troubleshooting
 - **[AI Research](docs/AI.md)** - Technical foundation and architecture

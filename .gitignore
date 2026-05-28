@@ -144,9 +144,18 @@ transformers_cache/
 # ============================================
 # Project Specific - Data & Outputs
 # ============================================
-# Output directories
+# Output directories (pipeline artifacts — not used in README image URLs)
 data/output/
 data/temp/
+
+# README / docs screenshots (tracked so github.com can render README.md)
+# Paths: assets/examples/readme/*.jpg
+!assets/
+!assets/**
+
+# Generated knowledge-base copies (source: scripts/knowledge_graph/)
+data/knowledge_base/embedding_profiles.json
+data/knowledge_base/countries_graph.pkl
 outputs/
 results/
 

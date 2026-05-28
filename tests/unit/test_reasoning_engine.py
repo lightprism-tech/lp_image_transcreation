@@ -65,6 +65,11 @@ def engine_with_mocks(mock_loader, mock_llm, tmp_path):
             }
         ]
         mock_loader.rank_candidates_by_embedding.side_effect = lambda _q, cands: list(cands)
+        mock_loader.find_approved_mapping.return_value = None
+        mock_loader.infer_source_properties.return_value = {}
+        mock_loader.filter_candidates_by_properties.side_effect = lambda cands, *_a, **_k: list(cands)
+        mock_loader.rank_candidates_hybrid.side_effect = lambda _q, cands, *_a, **_k: list(cands)
+        mock_loader.get_candidates_by_scope_traversal.return_value = []
         mock_llm.generate_candidates.return_value = []
         engine._type_token_index = {
             "FOOD": {"burger", "samosa", "biryani", "sushi"},
@@ -388,8 +393,13 @@ def test_normalize_reasoning_result_prefers_unused_candidate():
     assert result["target_object"] == "Biryani"
 
 
-def test_reasoning_strategy_defaults_to_llm_first():
-    assert _reasoning_strategy() == "llm_first"
+def test_reasoning_strategy_defaults_to_kg_first():
+    assert _reasoning_strategy() == "kg_first"
+
+
+@patch("src.reasoning.engine.get_policy", return_value="invalid_strategy")
+def test_reasoning_strategy_invalid_value_falls_back_to_kg_first(mock_get_policy):
+    assert _reasoning_strategy() == "kg_first"
 
 
 def test_ground_llm_target_to_kb_maps_fuzzy_llm_name():
@@ -728,3 +738,64 @@ class TestFlagDirectSubstitution:
         assert len(flag_transforms) == 1
         assert flag_transforms[0].target_object == "India Flag"
         assert "United States Flag" in flag_transforms[0].rationale
+
+
+@pytest.fixture
+def project_root():
+    from pathlib import Path
+    return Path(__file__).resolve().parents[2]
+
+
+def test_find_approved_mapping_burger_street_food(project_root):
+    from src.reasoning.knowledge_loader import KnowledgeLoader
+
+    kg_path = project_root / "data" / "knowledge_base" / "countries_graph.json"
+    if not kg_path.is_file():
+        pytest.skip("countries_graph.json not generated")
+    loader = KnowledgeLoader(str(kg_path))
+    approved = loader.find_approved_mapping(
+        "burger",
+        "India",
+        scene_context="street food ad",
+        obj_type="FOOD",
+    )
+    assert approved is not None
+    assert approved.get("target_element") == "Vada Pav"
+    assert approved.get("auto_apply") is True
+
+
+def test_filter_candidates_removes_meal_component_for_handheld_burger(project_root):
+    from src.reasoning.knowledge_loader import KnowledgeLoader
+
+    kg_path = project_root / "data" / "knowledge_base" / "countries_graph.json"
+    if not kg_path.is_file():
+        pytest.skip("countries_graph.json not generated")
+    loader = KnowledgeLoader(str(kg_path))
+    source_props = loader.infer_source_properties("burger", "FOOD", scene_context="street food")
+    filtered = loader.filter_candidates_by_properties(
+        ["Vada Pav", "Chapati", "Samosa"],
+        source_props,
+        "India",
+        scene_context="street food",
+    )
+    assert "Chapati" not in filtered
+    assert "Vada Pav" in filtered
+
+
+def test_rank_candidates_hybrid_prefers_property_fit(project_root):
+    from src.reasoning.knowledge_loader import KnowledgeLoader
+
+    kg_path = project_root / "data" / "knowledge_base" / "countries_graph.json"
+    if not kg_path.is_file():
+        pytest.skip("countries_graph.json not generated")
+    loader = KnowledgeLoader(str(kg_path))
+    source_props = loader.infer_source_properties("burger", "FOOD", scene_context="street food")
+    ranked = loader.rank_candidates_hybrid(
+        "burger handheld street food",
+        ["Chapati", "Vada Pav", "Thali Plate"],
+        source_props,
+        "India",
+        scene_context="street food",
+    )
+    assert ranked
+    assert ranked[0] == "Vada Pav"

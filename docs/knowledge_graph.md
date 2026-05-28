@@ -4,6 +4,8 @@ This document describes the knowledge graph used in **Stage 2 (Reasoning)** to g
 
 **How the graph is used in reasoning:** [REASONING.md](REASONING.md) (LLM-first grounding, type inference, configuration).
 
+**Worked pipeline examples** (India target, KB-grounded substitutes): [README.md#examples](../README.md#examples) — e.g. Statue of Liberty → Tirupati Balaji idol in `statue_of_liberty_stage2_reasoning.json`.
+
 ## Dataset Overview
 
 The graph merges **countries** (`COUNTRY`), **culture scopes** (`CULTURE`, nested via `PART_OF`), and typed **concept nodes** (e.g. `FOOD`, `SPORT`; linked with `ASSOCIATED_WITH`). Node and edge totals change when `countries.json` is edited; run the generator and open `countries_graph.json` for current counts.
@@ -76,19 +78,21 @@ From the project root:
 python scripts/knowledge_graph/generator.py
 ```
 
+Build-time defaults (embedding model, view names, relation types, property-scoring thresholds) live in
+[`scripts/knowledge_graph/kg_config.yaml`](../scripts/knowledge_graph/kg_config.yaml). The generator
+embeds a `knowledge` snapshot into `countries_graph.json`; runtime ranking overrides are in
+`src/reasoning/config/reasoning.yaml` under `hybrid_candidate_ranking`.
+
 ## Output formats
 
-The script writes the knowledge graph into **`data/knowledge_base/`** in three formats:
+The script writes the knowledge graph into **`data/knowledge_base/`** in two formats:
 
 1.  **JSON** (`countries_graph.json`)
     - Standard JSON format with `nodes` and `edges` arrays.
     
     Includes `schema_version`, `topology` (subgraph manifest), merged mapping fields when present, `nodes`, and `edges` using `PART_OF` and `ASSOCIATED_WITH` relations as described above.
 
-2.  **Pickle** (`countries_graph.pkl`)
-    - Python pickle serialization of the same dictionary structure as the JSON file. Useful for quick loading in Python environments.
-
-3.  **JSONL** (`countries_graph.jsonl`)
+2.  **JSONL** (`countries_graph.jsonl`)
     - Line-delimited JSON: one node or one edge per line, then a final **`topology_manifest`** line (`document_kind` + nested `topology`).
 
     ```jsonl

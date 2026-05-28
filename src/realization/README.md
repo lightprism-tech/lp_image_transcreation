@@ -67,6 +67,25 @@ python -m src.realization.main \
 
 Output: an image at `data/output/final_japan.png` (culturally adapted per plan; in mock mode, the same image with a small "Adapted for Japan" label).
 
+### Full-pipeline example (India)
+
+After Stages 1–2, Stage 3 writes `*_stage3_realized.png` under the run folder. Documented runs:
+
+| Input | Stage 3 output |
+|-------|----------------|
+| `data/input/samples/statue_of_liberty.jpg` | `data/output/image-transcreation-outputs/my_run/images/statue_of_liberty_stage3_realized.png` |
+| `data/input/samples/DataSet/Lifestyle/School.png` | `data/output/image-transcreation-outputs/School/images/School_stage3_realized.png` |
+
+```bash
+python src/main.py \
+  --img data/input/samples/statue_of_liberty.jpg \
+  --target India \
+  --output-dir data/output/image-transcreation-outputs \
+  --run-name my_run
+```
+
+See [README.md](../../README.md#examples) for before/after images.
+
 ## Usage
 
 ```bash

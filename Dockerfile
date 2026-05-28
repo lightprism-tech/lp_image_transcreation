@@ -50,7 +50,11 @@ COPY requirements.txt .
 
 # Install Python packages with no pip cache
 RUN pip install --no-cache-dir --upgrade pip setuptools wheel && \
-    pip install --no-cache-dir -r requirements.txt
+    pip install --no-cache-dir -r requirements.txt && \
+    pip install --no-cache-dir \
+      "sentence-transformers>=2.2.0,<3.0.0" \
+      "scikit-learn>=1.0.0,<2.0.0" && \
+    python -c "import sentence_transformers; import sklearn; print('embedding deps ok')"
 
 # ==============================================================================
 # Stage 3: Application
@@ -82,6 +86,7 @@ ENV MODELS_DIR=/app/models \
     YOLO_CONFIG_DIR=/app/cache/ultralytics \
     MPLCONFIGDIR=/app/cache/matplotlib \
     HOME=/app/cache/home \
+    PYTHONPATH=/app/src:/app \
     BLIP_MODEL=${BLIP_MODEL} \
     VIT_DETECTOR_MODEL=${VIT_DETECTOR_MODEL}
 
@@ -93,6 +98,9 @@ COPY src/ ./src/
 
 # Copy data layout (input, knowledge_base; data/output in .dockerignore)
 COPY data/ ./data/
+
+# KG build assets + profiles (runtime loads sidecar from data/knowledge_base/)
+COPY scripts/knowledge_graph/ ./scripts/knowledge_graph/
 
 # Install the package in editable mode (no pip cache)
 RUN pip install --no-cache-dir -e .

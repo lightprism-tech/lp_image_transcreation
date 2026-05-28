@@ -362,6 +362,17 @@ def resolve_object_edit_context(
         default_person_type = str(get_policy("person_region_target_type")).strip().upper()
         obj_type = default_person_type if default_person_type else "CLOTHING"
 
+    from src.reasoning.compound_label import infer_obj_type_override
+
+    type_override = infer_obj_type_override(
+        primary_tokens.union(label_tokens),
+        is_person_region=person_region,
+        current_type=obj_type,
+        kg_loader=kg_loader,
+    )
+    if type_override:
+        obj_type = type_override
+
     source_culture = str(get_policy("default_source_culture"))
     source_node = kg_loader.find_node(source_label)
     if source_node:

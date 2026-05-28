@@ -224,8 +224,8 @@ project_root/
 
 | Mode | Order | Default |
 |------|--------|---------|
-| `llm_first` | LLM proposes substitute → KG grounds to catalog | Yes |
-| `kg_first` | KG builds candidate list → LLM picks from list | Legacy |
+| `kg_first` | KB builds/ranks candidate list (hybrid ranking) → LLM picks from list | Yes |
+| `llm_first` | LLM proposes substitute → KB grounds to catalog | Optional |
 
 ```mermaid
 sequenceDiagram
@@ -402,11 +402,13 @@ Current implementation:
 ```
 data/knowledge_base/           # Generated outputs (do not edit by hand)
 ├── countries_graph.json      # Graph in JSON (nodes + edges)
-├── countries_graph.pkl       # Same graph as pickle
-└── countries_graph.jsonl     # Line-delimited nodes/edges
+├── countries_graph_embeddings.npz
+├── countries_graph_embeddings.meta.json
+└── countries_graph.jsonl     # Line-delimited nodes/edges (export)
 
 scripts/knowledge_graph/       # Source and generator
 ├── countries.json            # Country/culture data (edit here)
+├── embedding_profiles.json   # Curated embedding text (copied to data/knowledge_base on regen)
 └── generator.py              # Regenerate: python scripts/knowledge_graph/generator.py
 ```
 
@@ -573,6 +575,17 @@ interface StyleAdjustment {
 
 ---
 
+## Documented transcreation examples
+
+The repository ships committed before/after pairs under [`assets/examples/`](../assets/examples/) and documents reproduction commands in the root [README.md](../README.md#examples):
+
+| Source | Target culture | Stage 2 highlight | Stage 3 output path |
+|--------|----------------|-------------------|---------------------|
+| `data/input/samples/statue_of_liberty.jpg` | India | Statue of Liberty → Tirupati Balaji idol | `data/output/image-transcreation-outputs/my_run/images/statue_of_liberty_stage3_realized.png` |
+| `data/input/samples/DataSet/Lifestyle/School.png` | India | Clothing / scene elements → India catalog (e.g. Kurta) | `data/output/image-transcreation-outputs/School/images/School_stage3_realized.png` |
+
+These runs exercise the full three-stage flow: structured perception, hybrid LLM + KG reasoning, and mask-based realization with artifact gating.
+
 ## Implementation and deployment note
 
 The reference implementation runs perception and realization with downloadable vision models (Hugging Face Transformers, PaddleOCR, PyTorch Hub, and local checkpoints under `MODELS_DIR`). For Docker, the repository configures `HF_HOME`, `TORCH_HOME`, and `HOME` so caches live on a bind-mounted volume (see [QUICKSTART.md](QUICKSTART.md) and the root [README.md](../README.md)).
@@ -648,5 +661,6 @@ The reference implementation runs perception and realization with downloadable v
 - [Perception Pipeline Documentation](../src/perception/README.md)
 - [Realization (Stage 3)](../src/realization/README.md)
 - [Knowledge Graph](knowledge_graph.md)
+- [Hybrid KG Implementation](HYBRID_KG_IMPLEMENTATION.md)
 
 **Contact:** research@lightprism.tech

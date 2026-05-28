@@ -4,6 +4,15 @@ Stage 2 turns Stage-1 perception JSON plus a target culture into an **edit plan*
 
 It uses a **hybrid LLM + knowledge graph (KG)** design: the LLM supplies contextual judgment; the KG supplies a catalog of culturally valid substitutes, avoid lists, style priors, and visual attributes for Stage 3.
 
+### Repo examples (target: India)
+
+| Input | Stage 2 JSON (after a full run) | Notable `edit_plan` substitution |
+|-------|----------------------------------|----------------------------------|
+| `data/input/samples/statue_of_liberty.jpg` | `data/output/image-transcreation-outputs/my_run/json/statue_of_liberty_stage2_reasoning.json` | `arafed_statue_liberty` → **Tirupati Balaji idol** |
+| `data/input/samples/DataSet/Lifestyle/School.png` | `data/output/image-transcreation-outputs/School/json/School_stage2_reasoning.json` | Student region → **Kurta** (among other transforms) |
+
+Commands and before/after images: [README.md#examples](../README.md#examples) · thumbnails in [`assets/examples/`](../assets/examples/).
+
 ---
 
 ## End-to-end flow
@@ -31,7 +40,22 @@ sequenceDiagram
 
 Controlled by `policy.reasoning_strategy` in `src/reasoning/config/reasoning.yaml` (override with `REASONING_POLICY_REASONING_STRATEGY` in `.env`).
 
-### `llm_first` (default)
+### `kg_first` (default)
+
+1. **KG** builds the candidate list for `target_culture` + object type (avoid-list filtering, approved mappings, **hybrid property + embedding ranking**).
+2. **LLM** must pick from that list (prompt includes "you MUST choose one of these if you transform").
+3. Normalization snaps free-text LLM output back to a KB candidate.
+
+**When to use:** Default production behavior — maximum catalog safety and explainable ranking via `hybrid_candidate_ranking` in `reasoning.yaml`.
+
+**Logs:**
+
+```text
+Embedding label grounding: enabled, top_k=8, strategy=kg_first
+KB candidate ranking debug: label=... pre_top5=[...] post_top5=[...]   # default on; --no-debug-kg-selection to disable
+```
+
+### `llm_first` (optional)
 
 1. **LLM** reads scene context and the perception label/caption and proposes `action`, `target_object`, `rationale`, and `confidence` **without** being limited to a pre-built candidate list.
 2. **KG** maps the LLM target to a catalog label (exact match, fuzzy match, or embedding nearest neighbor within `type + target_culture`).
@@ -39,26 +63,10 @@ Controlled by `policy.reasoning_strategy` in `src/reasoning/config/reasoning.yam
 
 **When to use:** Infographics, noisy detector labels, or when you want scene-driven choices (e.g. building → landmark, not a random food item from a bad type guess).
 
-**Logs:**
-
-```text
-Reasoning strategy: llm_first for label=illustration_japanese_building
-LLM-first KB grounding: label=..., llm_target=Taj Mahal, grounded=Taj Mahal
-LLM reasoning result (llm_first): label=..., action=transform, target=Taj Mahal
-```
-
-### `kg_first` (legacy)
-
-1. **KG** builds the candidate list for `target_culture` + object type (plus avoid-list filtering and embedding re-rank).
-2. **LLM** must pick from that list (prompt includes "you MUST choose one of these if you transform").
-3. Normalization snaps free-text LLM output back to a KB candidate.
-
-**When to use:** Maximum catalog safety; smallest risk of LLM inventing off-catalog names (at the cost of weaker scene reasoning when type inference is wrong).
-
 Set in `.env`:
 
 ```env
-REASONING_POLICY_REASONING_STRATEGY=kg_first
+REASONING_POLICY_REASONING_STRATEGY=llm_first
 ```
 
 ---
@@ -146,7 +154,10 @@ Disable embedding pass: `use_embedding_label_grounding: false` in policy.
 
 | Key | Default | Purpose |
 |-----|---------|---------|
-| `reasoning_strategy` | `llm_first` | `llm_first` or `kg_first` |
+| `reasoning_strategy` | `kg_first` | `kg_first` or `llm_first` |
+| `hybrid_candidate_ranking.enabled` | `true` | Property + embedding hybrid rank for KB candidates |
+| `hybrid_candidate_ranking.log_detail` | `true` | INFO logs for pool, filter, and ranked top-N scores |
+| `hybrid_candidate_ranking.log_top_n` | `5` | How many ranked candidates to print per object |
 | `type_inference_stopwords` | list | Tokens ignored in type/grounding match |
 | `type_label_cues` | map | Keyword → `FOOD` / `LANDMARK` / `SYMBOL` / … |
 | `grounding_min_label_token_overlap` | 1 | Token pass for grounding hints |
@@ -164,7 +175,8 @@ Disable embedding pass: `use_embedding_label_grounding: false` in policy.
 Prefix: `REASONING_POLICY_` + key in UPPER_SNAKE (see `.env.example`).
 
 ```env
-REASONING_POLICY_REASONING_STRATEGY=llm_first
+REASONING_POLICY_REASONING_STRATEGY=kg_first
+REASONING_POLICY_HYBRID_CANDIDATE_RANKING_ENABLED=true
 REASONING_POLICY_GROUNDING_MIN_LABEL_TOKEN_OVERLAP=1
 REASONING_POLICY_GROUNDING_MIN_EMBEDDING_TOKEN_OVERLAP=2
 REASONING_POLICY_TYPE_INFERENCE_MIN_TOKEN_OVERLAP=1

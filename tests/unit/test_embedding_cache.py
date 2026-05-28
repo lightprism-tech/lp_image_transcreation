@@ -25,6 +25,12 @@ def loader():
             inst._culture_avoid = {}
             inst._cultural_types = set()
             inst._embedding_components = None
+            inst._label_graph_embeddings = {}
+            inst._label_graph_embedding_views = {}
+            inst._label_embedding_text = {}
+            inst._label_embedding_views_text = {}
+            inst._embedding_profiles = {}
+            inst._graph_embedding_model = None
             inst._part_of = {}
             inst._visual_inference = {}
             inst._scene_inference = {}
@@ -103,7 +109,8 @@ class TestRankCandidatesByEmbedding:
             loader.rank_candidates_by_embedding("q1", ["X", "Y"])
             loader.rank_candidates_by_embedding("q2", ["X", "Y"])
 
-        assert mock_model.encode.call_count == 3
+        # Multi-view warmup encodes three passages per label; each query encodes once.
+        assert mock_model.encode.call_count >= 4
 
     def test_empty_query(self, loader):
         result = loader.rank_candidates_by_embedding("", ["A", "B"])

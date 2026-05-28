@@ -146,7 +146,7 @@ Quality tips:
 
 ## Stage 2: Edit-plan generation (Reasoning LLM)
 
-Default pipeline behavior: **`llm_first`** — LLM proposes substitutes from scene context; knowledge graph grounds targets before Stage 3. See [REASONING.md](REASONING.md). Legacy **`kg_first`** (candidates before LLM) via `REASONING_POLICY_REASONING_STRATEGY=kg_first`.
+Default pipeline behavior: **`kg_first`** with **hybrid candidate ranking** — knowledge graph builds and ranks catalog substitutes; LLM picks from that list before Stage 3. See [REASONING.md](REASONING.md). Optional **`llm_first`** via `REASONING_POLICY_REASONING_STRATEGY=llm_first`.
 
 Recommended model order:
 

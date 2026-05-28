@@ -1,7 +1,43 @@
 policy:
+  # Default: kg_first + hybrid_candidate_ranking (catalog-safe, property-weighted ranking).
   # llm_first: LLM decides substitute from scene context, then KB grounds the target.
   # kg_first: KB builds candidate list first, then LLM picks from that list.
-  reasoning_strategy: llm_first
+  reasoning_strategy: kg_first
+  hybrid_candidate_ranking:
+    enabled: true
+    property_hard_filter_enabled: true
+    log_detail: true
+    log_top_n: 5
+    log_query_max_chars: 120
+    weights:
+      category_match: 0.20
+      context_match: 0.25
+      format_match: 0.20
+      visual_similarity: 0.15
+      cultural_relevance: 0.10
+      embedding_similarity: 0.10
+    embedding_view_weights:
+      semantic: 0.45
+      visual: 0.35
+      functional: 0.20
+    property_scoring:
+      neutral_score: 0.5
+      empty_overlap_score: 0.5
+      context_scene_match_boost: 0.85
+      context_token_match_boost: 0.8
+      cultural_relevance_with_props: 1.0
+      cultural_relevance_without_props: 0.6
+    meal_role_filter:
+      standalone_roles:
+        - standalonemeal
+        - standalonesnackmeal
+      component_roles:
+        - mealcomponent
+        - fullplatemeal
+      block_handheld_flatbread_component: true
+  approved_mapping:
+    enabled: true
+    require_review_for_high_risk: true
   scope_excluded_types:
     - COUNTRY
     - CULTURE

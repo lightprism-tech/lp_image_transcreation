@@ -10,7 +10,7 @@ from src.reasoning.schemas import (
     ReasoningInput, TranscreationPlan, Transformation, Preservation, CulturalNode,
     StylePriors,
 )
-from src.reasoning.knowledge_loader import KnowledgeLoader
+from src.reasoning.knowledge_loader import KnowledgeLoader, _summarize_properties_for_log
 from src.reasoning.signal_resolver import (
     filter_candidates_for_context,
     reconcile_preservations_and_transformations,
@@ -21,6 +21,7 @@ from src.reasoning.signal_resolver import (
 from src.reasoning.llm_client import LLMClient
 from src.reasoning.prompt_config import get_prompt, get_prompt_list
 from src.reasoning.policy_config import (
+    get_hybrid_logging_config,
     get_policy_bool,
     get_policy_float,
     get_policy_int,
@@ -935,7 +936,7 @@ def _reasoning_strategy() -> str:
     value = str(get_policy("reasoning_strategy")).strip().lower()
     if value in {"llm_first", "kg_first"}:
         return value
-    return "llm_first"
+    return "kg_first"
 
 
 def _ground_llm_target_to_kb(
@@ -1810,7 +1811,7 @@ class CulturalReasoningEngine:
         self,
         knowledge_graph_path: str,
         debug_plan: bool = False,
-        debug_kg_selection: bool = False,
+        debug_kg_selection: bool = True,
         strict_mode: bool = False,
     ):
         self.kg_loader = KnowledgeLoader(knowledge_graph_path)
@@ -1839,14 +1840,19 @@ class CulturalReasoningEngine:
         used_targets: Set[str],
     ) -> Tuple[List[str], List[str]]:
         signal_text = _object_signal_text(obj, obj_label)
+        candidate_sources: List[str] = []
         rule_candidates = self.kg_loader.get_transcreation_candidates(
             signal_text, obj_type, target_culture
         )
         if not isinstance(rule_candidates, list):
             rule_candidates = []
+        elif rule_candidates:
+            candidate_sources.append("rule_candidates")
         candidate_labels = self.kg_loader.get_candidates_from_kb(
             target_culture, source_obj_label, obj_type
         )
+        if candidate_labels:
+            candidate_sources.append("kb_direct")
         if rule_candidates:
             candidate_labels = rule_candidates + [
                 c for c in candidate_labels if c not in rule_candidates
@@ -1858,20 +1864,177 @@ class CulturalReasoningEngine:
             for label in hint_candidates:
                 if label not in candidate_labels:
                     candidate_labels.append(label)
+            if hint_candidates:
+                candidate_sources.append("grounded_hint")
         if not candidate_labels:
-            nodes = self.kg_loader.get_nodes_by_type_and_culture(obj_type, target_culture)
+            nodes = self.kg_loader.get_candidates_by_scope_traversal(obj_type, target_culture)
+            if nodes:
+                candidate_sources.append("scope_traversal")
+            if not nodes:
+                nodes = self.kg_loader.get_nodes_by_type_and_culture(obj_type, target_culture)
+                if nodes:
+                    candidate_sources.append("culture_type_fallback")
             candidate_labels = [c.label for c in nodes]
         preferred = self.kg_loader.get_preferred_substitution(obj_label, target_culture)
         if preferred and preferred in candidate_labels:
             candidate_labels = [preferred] + [c for c in candidate_labels if c != preferred]
+            candidate_sources.append("preferred_substitution")
+        source_properties = self.kg_loader.infer_source_properties(
+            obj_label, obj_type, scene_context=scene_context
+        )
+        hybrid_log = get_hybrid_logging_config()
+        if hybrid_log.get("log_detail"):
+            logger.info(
+                "Hybrid KG pool: label=%s type=%s target=%s sources=%s count=%d source_props=%s",
+                obj_label,
+                obj_type,
+                target_culture,
+                ",".join(candidate_sources) if candidate_sources else "none",
+                len(candidate_labels),
+                _summarize_properties_for_log(source_properties),
+            )
+        pre_property_count = len(candidate_labels)
+        candidate_labels = self.kg_loader.filter_candidates_by_properties(
+            candidate_labels,
+            source_properties,
+            target_culture,
+            scene_context=scene_context,
+        )
+        if source_properties:
+            candidate_sources.append("property_filtered")
+        if hybrid_log.get("log_detail") and pre_property_count != len(candidate_labels):
+            logger.info(
+                "Hybrid KG property filter: label=%s type=%s target=%s before=%d after=%d removed=%d",
+                obj_label,
+                obj_type,
+                target_culture,
+                pre_property_count,
+                len(candidate_labels),
+                pre_property_count - len(candidate_labels),
+            )
         candidate_labels, notes = _filter_candidates_by_avoid(candidate_labels, avoid_list)
+        pre_rank_top = list(candidate_labels[:5]) if candidate_labels else []
         if candidate_labels:
             rank_query = f"{_object_signal_text(obj, obj_label)} {obj_type} {scene_context}".strip()
-            ranked = self.kg_loader.rank_candidates_by_embedding(rank_query, candidate_labels)
+            ranked = self.kg_loader.rank_candidates_hybrid(
+                rank_query,
+                candidate_labels,
+                source_properties,
+                target_culture,
+                scene_context=scene_context,
+                log_context={
+                    "label": obj_label,
+                    "type": obj_type,
+                    "target_culture": target_culture,
+                },
+            )
             if isinstance(ranked, list) and all(isinstance(x, str) for x in ranked):
                 candidate_labels = ranked
+                candidate_sources.append("hybrid_ranked")
+        post_rank_top = list(candidate_labels[:5]) if candidate_labels else []
         candidate_labels = _prioritize_unused_candidates(candidate_labels, used_targets)
+        if self.debug_kg_selection:
+            logger.info(
+                "KB candidate debug: label=%s type=%s target=%s sources=%s count=%d top=%s",
+                obj_label,
+                obj_type,
+                target_culture,
+                ",".join(candidate_sources) if candidate_sources else "none",
+                len(candidate_labels),
+                candidate_labels[0] if candidate_labels else "none",
+            )
+            logger.info(
+                "KB candidate ranking debug: label=%s pre_top5=%s post_top5=%s",
+                obj_label,
+                pre_rank_top,
+                post_rank_top,
+            )
         return candidate_labels, notes
+
+    def _resolve_approved_mapping_transform(
+        self,
+        *,
+        obj_label: str,
+        source_obj_label: str,
+        obj_type: str,
+        target_culture: str,
+        scene_context: str,
+        is_person_region: bool = False,
+    ) -> Optional[Dict[str, Any]]:
+        """Return a transform reasoning result when an approved mapping applies."""
+        approved = self.kg_loader.find_approved_mapping(
+            source_obj_label or obj_label,
+            target_culture,
+            scene_context=scene_context,
+            obj_type=obj_type,
+            is_person_region=is_person_region,
+        )
+        if not approved:
+            approved = self.kg_loader.find_approved_mapping(
+                obj_label,
+                target_culture,
+                scene_context=scene_context,
+                obj_type=obj_type,
+                is_person_region=is_person_region,
+            )
+        if not approved:
+            return None
+
+        target = approved.get("target_element") or approved.get("target_object")
+        auto_apply = approved.get("auto_apply", True)
+        risk_level = str(approved.get("risk_level") or "low").lower()
+        review_status = str(approved.get("review_status") or "").lower()
+
+        if not auto_apply:
+            safe_alt = approved.get("safe_alternative")
+            if safe_alt and (
+                risk_level == "high" or review_status == "requires_human_review"
+            ):
+                target = safe_alt
+            else:
+                return None
+
+        target_text = str(target or "").strip()
+        if not target_text:
+            return None
+
+        grounded = self.kg_loader.find_node(target_text)
+        target_object = grounded.label if grounded else target_text
+        try:
+            confidence = float(approved.get("confidence", 0.9))
+        except (TypeError, ValueError):
+            confidence = 0.9
+
+        reason = str(approved.get("reason") or "").strip()
+        if not reason:
+            reason = (
+                f"Approved mapping {approved.get('id', 'mapping')}: "
+                f"{source_obj_label or obj_label} -> {target_object}"
+            )
+        prompt_instruction = str(approved.get("prompt_instruction") or "").strip()
+        if prompt_instruction:
+            reason = f"{reason} {prompt_instruction}".strip()
+
+        visual_attributes = self.kg_loader.get_visual_attributes(
+            target_object, obj_type, culture_name=target_culture
+        )
+        if self.debug_kg_selection:
+            logger.info(
+                "Approved mapping applied: source=%s target=%s mapping_id=%s risk=%s",
+                source_obj_label or obj_label,
+                target_object,
+                approved.get("id"),
+                risk_level,
+            )
+        return {
+            "action": "transform",
+            "target_object": target_object,
+            "rationale": reason,
+            "confidence": confidence,
+            "mapping_source": "approved_mapping",
+            "mapping_id": approved.get("id"),
+            "visual_attributes": visual_attributes,
+        }
 
     def _run_kg_first_object_reasoning(
         self,
@@ -1892,6 +2055,17 @@ class CulturalReasoningEngine:
         sensitivity_notes: List[str],
         is_person_region: bool = False,
     ) -> Tuple[Optional[Dict[str, Any]], List[str], List[str]]:
+        approved_result = self._resolve_approved_mapping_transform(
+            obj_label=obj_label,
+            source_obj_label=source_obj_label,
+            obj_type=obj_type,
+            target_culture=target_culture,
+            scene_context=scene_context,
+            is_person_region=is_person_region,
+        )
+        if approved_result:
+            return approved_result, [approved_result["target_object"]], []
+
         candidate_labels, notes = self._collect_kb_candidate_pool(
             target_culture=target_culture,
             source_obj_label=source_obj_label,
@@ -1994,6 +2168,17 @@ class CulturalReasoningEngine:
         sensitivity_notes: List[str],
         is_person_region: bool = False,
     ) -> Tuple[Optional[Dict[str, Any]], List[str], List[str]]:
+        approved_result = self._resolve_approved_mapping_transform(
+            obj_label=obj_label,
+            source_obj_label=source_obj_label,
+            obj_type=obj_type,
+            target_culture=target_culture,
+            scene_context=scene_context,
+            is_person_region=is_person_region,
+        )
+        if approved_result:
+            return approved_result, [approved_result["target_object"]], []
+
         candidate_labels, notes = self._collect_kb_candidate_pool(
             target_culture=target_culture,
             source_obj_label=source_obj_label,
@@ -2123,8 +2308,16 @@ class CulturalReasoningEngine:
         style_priors = self.kg_loader.get_style_priors(target_culture)
         sensitivity_notes = self.kg_loader.get_sensitivity_notes(target_culture) or []
         strategy = _reasoning_strategy()
+        embedding_grounding_enabled = _embedding_grounding_enabled()
+        embedding_top_k = get_policy_int("grounding_embedding_top_k")
+        logger.info(
+            "Embedding label grounding: %s, top_k=%d, strategy=%s",
+            "enabled" if embedding_grounding_enabled else "disabled",
+            embedding_top_k,
+            strategy,
+        )
 
-        if _embedding_grounding_enabled():
+        if embedding_grounding_enabled:
             warmup_start = time.monotonic()
             all_labels = self.kg_loader.get_all_labels()
             self.kg_loader.warmup_embeddings(all_labels)
