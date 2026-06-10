@@ -98,6 +98,37 @@ def test_validate_edit_plan_parses_full_plan():
     assert plan.adjust_style.palette == "pastel"
 
 
+def test_adapt_plan_to_edit_format_passes_sam_polygon_to_constraints():
+    polygon = [[40, 30], [150, 30], [150, 80], [40, 80]]
+    data = {
+        "objects": [
+            {
+                "id": 0,
+                "original_class_name": "flag",
+                "class_name": "India Flag",
+                "bbox": [40, 30, 150, 80],
+                "segmentation": {"enabled": True, "polygon": polygon},
+            }
+        ],
+        "edit_plan": {
+            "preservations": [],
+            "transformations": [
+                {
+                    "object_id": 0,
+                    "original_object": "flag",
+                    "target_object": "India Flag",
+                    "polygon": polygon,
+                }
+            ],
+        },
+    }
+    out = adapt_plan_to_edit_format(data)
+    assert len(out["replace"]) == 1
+    constraints = out["replace"][0]["constraints"]
+    assert constraints["polygon"] == polygon
+    assert constraints["segmentation"]["polygon"] == polygon
+
+
 def test_adapt_plan_to_edit_format_uses_region_replace_without_objects():
     data = {
         "objects": [],

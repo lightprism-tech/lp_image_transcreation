@@ -1,0 +1,391 @@
+{
+  "metadata": {
+    "image_path": "/app/data/input/samples/burger.jpg",
+    "image_name": "burger.jpg",
+    "timestamp": "2026-05-05T08:01:45.319604",
+    "pipeline_version": "1.0"
+  },
+  "image_type": {
+    "type": "product",
+    "confidence": 0.6489800214767456,
+    "all_scores": {
+      "ad": 0.10838782042264938,
+      "poster": 0.00410442054271698,
+      "infographic": 0.004691393580287695,
+      "ui": 0.03750079125165939,
+      "product": 0.6489800214767456,
+      "social_media": 0.12991487979888916,
+      "document": 0.011289563961327076,
+      "other": 0.05513116344809532
+    },
+    "quality_flags": [
+      "low_confidence_image_type"
+    ]
+  },
+  "scene": {
+    "description": "ly, hamburger with cheese, lettuce, tomato, onion, and tomato",
+    "setting": "hamburger, hamburger transparent background png clipart",
+    "mood": "hamburger, hamburger transparent background png clipart",
+    "activity": "hamburger, cheeseburger, hamburger, cheeseburger, cheeseburger, cheeseburger, cheeseburger, cheeseburger, bun, bun",
+    "confidence": 1.0,
+    "visual_context": {
+      "source": "blip",
+      "generated_fields": {
+        "description": "ly, hamburger with cheese, lettuce, tomato, onion, and tomato",
+        "setting": "hamburger, hamburger transparent background png clipart",
+        "mood": "hamburger, hamburger transparent background png clipart",
+        "activity": "hamburger, cheeseburger, hamburger, cheeseburger, cheeseburger, cheeseburger, cheeseburger, cheeseburger, bun, bun",
+        "style": "hamburger, hamburger, cheeseburger, cheeseburger, cheeseburger, onion, lettuce, lettuce, tomato, tomato, let",
+        "salient_elements": "hamburger, hamburger transparent background png clipart",
+        "layout": "ly hamburger, hamburger, cheeseburger, cheeseburger, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun"
+      },
+      "image_type_hint": "product",
+      "ocr_text_sample": "",
+      "prompt_context": "ly, hamburger with cheese, lettuce, tomato, onion, and tomato hamburger, hamburger transparent background png clipart hamburger, hamburger transparent background png clipart hamburger, cheeseburger, hamburger, cheeseburger, cheeseburger, cheeseburger, cheeseburger, cheeseburger, bun, bun hamburger, hamburger, cheeseburger, cheeseburger, cheeseburger, onion, lettuce, lettuce, tomato, tomato, let hamburger, hamburger transparent background png clipart ly hamburger, hamburger, cheeseburger, cheeseburger, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun, bun"
+    }
+  },
+  "visual_regions": [
+    {
+      "id": 0,
+      "type": "hamburger",
+      "description": "a close up of a hamburger with lettuce and tomato on it",
+      "semantic_role": "caption-described visual element",
+      "bbox": [
+        44.99952697753906,
+        72.83871459960938,
+        123.79051971435547,
+        445.05706787109375
+      ],
+      "confidence": 0.4057,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "cake",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 1,
+      "type": "hamburger",
+      "description": "a close up of a hamburger with cheese and onions on a bun",
+      "semantic_role": "caption-described visual element",
+      "bbox": [
+        26.999807357788086,
+        75.21392059326172,
+        381.0951232910156,
+        436.8360595703125
+      ],
+      "confidence": 0.2778,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "cake",
+        "caption_first": true
+      }
+    }
+  ],
+  "text_regions": [],
+  "layout": {
+    "structure": "visual regions",
+    "image_type": "product",
+    "text_role_counts": {},
+    "visual_region_type_counts": {
+      "hamburger": 2
+    },
+    "image_shape": [
+      626,
+      626,
+      3
+    ]
+  },
+  "objects": [
+    {
+      "id": 0,
+      "bbox": [
+        44.99952697753906,
+        72.83871459960938,
+        123.79051971435547,
+        445.05706787109375
+      ],
+      "class_name": "hamburger",
+      "label": "hamburger",
+      "original_class_name": "cake",
+      "detector_label": "cake",
+      "detector_backend": "unknown",
+      "confidence": 0.5713480710983276,
+      "fused_confidence": 0.4057,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": null,
+      "semantic_score": null,
+      "icon_cluster_id": -1,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.697445809841156,
+        "area_px": 1435,
+        "area_ratio": 0.0036618726331798836,
+        "polygon": [
+          [
+            56.0,
+            319.0
+          ],
+          [
+            54.0,
+            322.0
+          ],
+          [
+            57.0,
+            322.0
+          ],
+          [
+            58.0,
+            324.0
+          ],
+          [
+            55.0,
+            325.0
+          ],
+          [
+            54.0,
+            334.0
+          ],
+          [
+            49.0,
+            345.0
+          ],
+          [
+            50.0,
+            359.0
+          ],
+          [
+            55.0,
+            362.0
+          ],
+          [
+            62.0,
+            359.0
+          ],
+          [
+            62.0,
+            347.0
+          ],
+          [
+            68.0,
+            340.0
+          ],
+          [
+            67.0,
+            338.0
+          ],
+          [
+            70.0,
+            336.0
+          ],
+          [
+            68.0,
+            333.0
+          ],
+          [
+            72.0,
+            327.0
+          ],
+          [
+            72.0,
+            324.0
+          ],
+          [
+            69.0,
+            324.0
+          ],
+          [
+            67.0,
+            321.0
+          ],
+          [
+            59.0,
+            323.0
+          ]
+        ]
+      },
+      "caption": "a close up of a hamburger with lettuce and tomato on it",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "a close up of a hamburger with lettuce and tomato on it",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to describe a hamburger",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      }
+    },
+    {
+      "id": 1,
+      "bbox": [
+        26.999807357788086,
+        75.21392059326172,
+        381.0951232910156,
+        436.8360595703125
+      ],
+      "class_name": "hamburger",
+      "label": "hamburger",
+      "original_class_name": "cake",
+      "detector_label": "cake",
+      "detector_backend": "unknown",
+      "confidence": 0.3156505823135376,
+      "fused_confidence": 0.2778,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": null,
+      "semantic_score": null,
+      "icon_cluster_id": -1,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.8295564651489258,
+        "area_px": 26493,
+        "area_ratio": 0.06760556910859558,
+        "polygon": [
+          [
+            279.0,
+            289.0
+          ],
+          [
+            150.0,
+            303.0
+          ],
+          [
+            116.0,
+            325.0
+          ],
+          [
+            57.0,
+            310.0
+          ],
+          [
+            49.0,
+            357.0
+          ],
+          [
+            84.0,
+            410.0
+          ],
+          [
+            106.0,
+            414.0
+          ],
+          [
+            106.0,
+            396.0
+          ],
+          [
+            174.0,
+            423.0
+          ],
+          [
+            245.0,
+            415.0
+          ],
+          [
+            195.0,
+            352.0
+          ],
+          [
+            125.0,
+            321.0
+          ],
+          [
+            233.0,
+            316.0
+          ]
+        ]
+      },
+      "caption": "a close up of a hamburger with cheese and onions on a bun",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "a close up of a hamburger with cheese and onions on a bun",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to describe a hamburger",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      }
+    }
+  ],
+  "faces": [],
+  "text": {
+    "regions": [],
+    "extracted": [],
+    "full_text": "",
+    "typography": {
+      "font_families": [],
+      "font_weights": {
+        "normal": 0,
+        "bold": 0
+      },
+      "avg_font_size": 0.0,
+      "styled_regions": 0
+    },
+    "object_links": []
+  },
+  "quality_summary": {
+    "object_count": 2,
+    "face_count": 0,
+    "text_region_count": 0,
+    "ocr_text_count": 0,
+    "linked_text_count": 0,
+    "object_avg_confidence": 0.4435,
+    "text_region_avg_confidence": 0.0,
+    "ocr_avg_confidence": 0.0,
+    "sam_enabled": true,
+    "sam_available": true,
+    "sam_reason": "ready",
+    "sam_segmented_object_count": 2,
+    "visual_region_count": 2,
+    "uncertain_visual_region_count": 0
+  },
+  "infographic_analysis": {
+    "enabled": false,
+    "icon_cluster_count": 0
+  }
+}

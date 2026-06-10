@@ -1,80 +1,19 @@
 # Stage 3: Visual Realization
 
-The Visual Realization module applies Stage-2 edit plans to images with mask-based edit/inpaint behavior, text-region rendering, and quality gates.
+Applies Stage-2 edit plans with mask-based inpainting, text rendering, and quality gates.
 
-## Current implementation
+**Full pipeline:** [README.md](../../README.md) · **Stage 2 input:** [docs/REASONING.md](../../docs/REASONING.md)
 
-- Object replacement:
-  - batches **non-overlapping** bboxes and runs inpaint **in parallel** within each batch (`REALIZATION_MAX_WORKERS`, default `4`)
-  - prefers proper diffusers inpaint pipeline (`image + mask + prompt`)
-  - falls back to FLUX image-edit endpoint (`image + mask + prompt`)
-  - falls back to mock overlay if no inpaint backend is available.
-  - Azure gpt-image path honors `Retry-After` and size retries (`inpaint.py`)
-- Text replacement:
-  - uses OCR region bbox + style metadata (`font_family`, `font_weight`, `font_size`, color/background) where available.
-- Actionability checks:
-  - fails fast when plan has no actionable edits unless `--allow-empty-plan` is passed
-  - warns when replacements exist but no bbox is available for inpainting.
-- Quality gates:
-  - **Object artifact gate** — rejects inpaint crops that are blank or unchanged vs source (tunable in `data/config/realization_config.json` → `artifact_gate`; env `REALIZATION_ARTIFACT_GATE__*`)
-  - local mean/std distribution checks
-  - optional SSIM neighborhood gate
-  - optional CLIP local-consistency gate
-  - **Text gate** — bbox occupancy, contrast, color delta; one automatic retry (SSIM/CLIP-local off by default for text).
-- Fallback visuals:
-  - per-instance tinted bbox overlays with labels when replacement actions include bboxes
-  - simple adaptation-label overlay when only non-actionable edits are present.
+## What it does
 
-## Input and Output
+- **Object replacement** — parallel inpaint for non-overlapping bboxes (`REALIZATION_MAX_WORKERS`); backends: diffusers, FLUX, Azure gpt-image; mock overlay fallback
+- **Text replacement** — OCR bbox + style metadata (font, color, weight)
+- **Quality gates** — artifact gate (blank/unchanged crops); text gate (occupancy, contrast, retry)
+- **Edit regions** — prefers `edit_region.bbox` and optional polygon masks from Stage 2; pre-inpaint bbox validation
+- **Flag prompts** — dedicated fabric-only template (`realization.yaml` → `prompt_builder.flag_prompt_template`)
+- **Optional LLM prompt refinement** — `use_llm_prompt_refinement` in config improves inpaint prompt text (image still from diffusion model)
 
-**Input**
-
-- **Image**: Path to the source image (e.g. Stage 1 input or any image to adapt).
-- **Plan**: Path to the Edit-Plan JSON. It can be the reasoning output (Stage 2) with `target_culture`, `transformations`, and `preservations`; the module converts this to the internal Edit-Plan shape.
-
-**Output**: rendered image path. If no real inpaint backend is configured, output is mock-style.
-
-**Small example**
-
-Input plan (`data/output/plan_japan.json`):
-
-```json
-{
-  "target_culture": "Japan",
-  "transformations": [
-    {
-      "original_object": "Hamburger",
-      "original_type": "FOOD",
-      "target_object": "Onigiri",
-      "rationale": "Culturally appropriate casual food for the setting.",
-      "confidence": 0.95
-    }
-  ],
-  "preservations": [
-    { "original_object": "person", "rationale": "Universal." }
-  ]
-}
-```
-
-Command:
-
-```bash
-python -m src.realization.main \
-  --img data/input/samples/testing_image.jpg \
-  --plan data/output/plan_japan.json \
-  --output data/output/final_japan.png
-```
-
-Output: an image at `data/output/final_japan.png` (culturally adapted per plan; in mock mode, the same image with a small "Adapted for Japan" label).
-
-### Full-pipeline example (India)
-
-After Stages 1–2, Stage 3 writes `*_stage3_realized.png` under the run folder. Documented runs:
-
-| Input | Stage 3 output |
-|-------|----------------|
-| `data/input/samples/statue_of_liberty.jpg` | `data/output/image-transcreation-outputs/my_run/images/statue_of_liberty_stage3_realized.png` |
-| `data/input/samples/DataSet/Lifestyle/School.png` | `data/output/image-transcreation-outputs/School/images/School_stage3_realized.png` |
+## Quick start
 
 ```bash
 python src/main.py \
@@ -84,192 +23,83 @@ python src/main.py \
   --run-name my_run
 ```
 
-See [README.md](../../README.md#examples) for before/after images.
-
-## Usage
+Stage 3 only:
 
 ```bash
 python -m src.realization.main \
-  --img <path_to_input_image> \
-  --plan <path_to_edit_plan.json> \
-  --output <path_to_output_image>
+  --img data/input/samples/statue_of_liberty.jpg \
+  --plan data/output/my_run/json/statue_of_liberty_stage2_reasoning.json \
+  --output data/output/final_india.png
 ```
 
-Optional flags:
-
-- `--config <path_to_config.json>` to control inpainting and quality gates.
-- `--allow-empty-plan` to allow no-op/mock output when plan has no actionable edits.
-
-### Example
+Docker (paths inside container):
 
 ```bash
-python -m src.realization.main \
-  --img data/input/samples/testing_image.jpg \
-  --plan data/output/plan_japan.json \
-  --output data/output/final_japan.png
+docker-compose run --rm pipeline python -m src.realization.main \
+  --img /app/data/input/samples/statue_of_liberty.jpg \
+  --plan /app/data/output/my_run/json/statue_of_liberty_stage2_reasoning.json \
+  --output /app/data/output/final_india.png
 ```
 
-### Docker (interactive shell)
+## Plan input
 
-Run these from the **project root** (where `Dockerfile` and `docker-compose.yml` are). Compose loads your local `.env` via `env_file` and mounts `data`, `models`, `cache`, and `src` into the container. Hub and PaddleOCR artifacts are stored under the mounted `./cache` via `HF_HOME`, `TORCH_HOME`, and `HOME` (see root `README.md`).
+Use Stage-2 JSON with `edit_plan` (`target_culture`, `transformations`, `preservations`) and `objects` carrying bboxes. The module adapts this to internal `EditPlan` automatically.
 
-**Docker Compose** — open a shell in the pipeline service:
-
-```bash
-docker compose build
-docker compose run --rm pipeline /bin/bash
-```
-
-If your CLI still uses the hyphenated plugin, use `docker-compose build` and `docker-compose run --rm pipeline /bin/bash` instead.
-
-Inside the container, use **`/app/...`** paths (not host-relative `./data/...`). Example:
-
-```bash
-python -m src.realization.main \
-  --img /app/data/input/samples/testing_image.jpg \
-  --plan /app/data/output/plan_japan.json \
-  --output /app/data/output/final_japan.png
-```
-
-**Plain `docker run`** — after building the image, start bash with the same layout and env file as Compose:
-
-```bash
-docker build -t image-transcreation-pipeline:latest .
-
-docker run --rm -it \
-  --env-file .env \
-  -e MODELS_DIR=/app/models \
-  -e DATA_DIR=/app/data \
-  -e CACHE_DIR=/app/cache \
-  -e OUTPUT_DIR=/app/data/output \
-  -e HF_HOME=/app/cache/huggingface \
-  -e TORCH_HOME=/app/cache/torch \
-  -e HOME=/app/cache/home \
-  -v "$(pwd)/data:/app/data" \
-  -v "$(pwd)/models:/app/models" \
-  -v "$(pwd)/cache:/app/cache" \
-  -v "$(pwd)/src:/app/src" \
-  -v "$(pwd)/pyproject.toml:/app/pyproject.toml" \
-  image-transcreation-pipeline:latest \
-  /bin/bash
-```
-
-On Windows **PowerShell**, you can replace `"$(pwd)/..."` with `"${PWD}/..."` for each volume source path, or use absolute paths.
-
-## JSON Schema
-
-You can inspect the expected structure of the Edit-Plan by running:
-
-```python
-import json
-import logging
-from src.realization.schema import get_edit_plan_schema
-
-logger = logging.getLogger(__name__)
-logger.info("%s", json.dumps(get_edit_plan_schema(), indent=2))
-```
-
-## Plan input expectations
-
-Use Stage-2 JSON with:
-
-- `edit_plan` (`target_culture`, `transformations`, `preservations`)
-- `objects` carrying `original_class_name`, `class_name`, and `bbox` for inpainting.
-
-Realization converts this automatically to internal `EditPlan`.
-
-For best results, ensure Stage-2 output contains object-level `bbox` and `original_class_name` for each intended replacement.
-
-```bash
-python -m src.reasoning.main --input data/output/json/stage1.json --target India --kg data/knowledge_base/countries_graph.json --output data/output/json/stage2_adapted_india.json
-
-python -m src.realization.main \
-  --img data/input/samples/testing_image2.jpg \
-  --plan data/output/json/stage2_adapted_india.json \
-  --output data/output/realized_india.png
-```
+For best results, ensure transformations include bbox metadata from edit-region refinement.
 
 ## Configuration
 
-Merged load order: `src/realization/config/defaults.yaml` → `data/config/realization_config.json` → `REALIZATION_*` env (env wins).
+Load order: `src/realization/config/defaults.yaml` → `data/config/realization_config.json` → `REALIZATION_*` env.
 
-| Area | Keys | Notes |
-|------|------|--------|
-| Artifact gate | `artifact_gate.min_mean_abs_change`, `min_changed_pixel_ratio`, `min_p95_channel_change` | Avoid rejecting valid dark illustration edits |
-| Inpaint | `inpaint_mask_pad_pct`, `max_inpaint_prompt_passes` | Mask padding and prompt retries |
-| Text gate | `quality_gate.text_*` | Occupancy, contrast, color delta |
-| Parallelism | env `REALIZATION_MAX_WORKERS` | Concurrent inpaint for non-overlapping boxes in a batch |
+| Area | Keys |
+|------|------|
+| Artifact gate | `artifact_gate.min_mean_abs_change`, `min_changed_pixel_ratio`, `min_p95_channel_change` |
+| Inpaint | `use_inpainting`, `inpaint_model`, `inpaint_mask_pad_pct`, `use_llm_prompt_refinement` |
+| Text gate | `quality_gate.text_*` (SSIM/CLIP-local off by default) |
+| Parallelism | `REALIZATION_MAX_WORKERS` |
 
-Example `.env`:
+Example:
 
 ```env
 REALIZATION_INPAINT_MASK_PAD_PCT=0.08
 REALIZATION_ARTIFACT_GATE__MIN_MEAN_ABS_CHANGE=6
 ```
 
-## Why output may still be mock-like
+## Enable real inpainting
 
-- `use_inpainting` disabled
-- no working diffusers/FLUX/Azure gpt-image backend
-- plan has no actionable bbox replacements
-- **artifact gate** rejected generated region (check logs for `Artifact gate reject`)
-- text quality gate failed after retry
+The bundled `data/config/realization_config.json` ships with `use_inpainting: true` and `inpaint_model: gpt-image-2` (Azure). To switch backends:
 
-## Inpainting (real object replacement)
+1. `pip install diffusers` (for local inpaint) or configure FLUX/Azure endpoints
+2. Set in `data/config/realization_config.json`:
 
-To **generate an updated image** with clothing/object replacement instead of the mock overlay:
-
-1. Install the image model dependency: `pip install diffusers`
-2. Pass a config that enables inpainting, e.g. `--config data/config/realization_config.json` with:
-   ```json
-   {
-     "use_inpainting": true,
-     "inpaint_model": "FLUX.2-pro",
-     "inpaint_steps": 25,
-     "use_llm_prompt_refinement": false,
-     "inpaint_mask_pad_pct": 0.35
-   }
-   ```
-   `use_llm_prompt_refinement` is optional: it uses your LLM (from .env: LLM_PROVIDER, LLM_API_KEY, LLM_MODEL) to improve the inpainting prompt text; the image is still generated by the diffusion model, not by the LLM.
-3. Use a plan file that contains `edit_plan` and `objects` with `original_class_name` and `bbox` (Stage 2 output from the current pipeline).
-
-If `use_inpainting` is false or diffusers is not installed, realization falls back to the mock overlay.
-
-### FLUX endpoint notes
-
-FLUX path expects an image-edit style endpoint and sends `image + mask + prompt`.
-Use env vars:
-
-- `AZURE_FLUX_EDIT_URL` (preferred) or `AZURE_FLUX_IMAGE_URL`
-- `AZURE_OPENAI_API_KEY`
-
-## Better visual impact during testing
-
-- Prefer source images with multiple culture-replaceable objects (food, clothing, sports gear, signage), not only abstract infographics.
-- Re-run Stage 2 and verify `edit_plan.transformations` and `edit_text` are non-empty before Stage 3.
-
-### Recommended run sequence
-
-```bash
-python -m src.reasoning.main \
-  --input data/output/json/stage1.json \
-  --target India \
-  --kg data/knowledge_base/countries_graph.json \
-  --output data/output/json/stage2_adapted_india.json
-
-python -m src.realization.main \
-  --img data/input/samples/Japan.jpg \
-  --plan data/output/json/stage2_adapted_india.json \
-  --config data/config/realization_config.json \
-  --output data/output/final_india.png
+```json
+{
+  "use_inpainting": true,
+  "inpaint_model": "FLUX.2-pro",
+  "inpaint_steps": 25,
+  "use_llm_prompt_refinement": false
+}
 ```
 
-Before running realization, verify `stage2_adapted_india.json` has non-empty `edit_plan.transformations`.
+FLUX env: `AZURE_FLUX_EDIT_URL` or `AZURE_FLUX_IMAGE_URL`, plus `AZURE_OPENAI_API_KEY`.
+
+If inpainting is disabled or backends are unavailable, output falls back to mock overlays.
+
+## Why output may be mock-like
+
+- `use_inpainting` disabled or backend unavailable
+- Plan has no actionable bbox replacements
+- Artifact gate rejected the crop (check logs for `Artifact gate reject`)
+- Text quality gate failed after retry
 
 ## Key files
 
-- `engine.py`: edit execution, parallel inpaint batches, text rendering, and quality gates.
-- `inpaint.py`: diffusers, FLUX, and Azure gpt-image backends.
-- `models.py`: edit action schema (`EditTextAction` includes optional style metadata).
-- `schema.py`: Stage-2 to Stage-3 plan adaptation.
-- `main.py`: CLI orchestration.
+| File | Role |
+|------|------|
+| `engine.py` | Edit execution, parallel batches, text rendering, gates |
+| `inpaint.py` | diffusers, FLUX, Azure backends |
+| `prompt_builder.py` | Inpaint and flag prompt templates |
+| `prompt_refiner.py` | Optional LLM prompt refinement |
+| `edit_bbox_validation.py` | Pre-inpaint bbox checks |
+| `schema.py` | Stage-2 to Stage-3 plan adaptation |
+| `main.py` | CLI |

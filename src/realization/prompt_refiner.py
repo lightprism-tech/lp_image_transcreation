@@ -6,7 +6,7 @@ prompt that is sent to the image model (e.g. Stable Diffusion).
 import logging
 import re
 
-from src.realization.prompt_config import get_prompt
+from src.realization.prompt_config import get_prompt_dict, require_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +18,9 @@ def _is_culturally_grounded_prompt(prompt: str, new_label: str, target_culture: 
     text = (prompt or "").strip().lower()
     if not text:
         return False
-    if len(text.split()) < 8:
+    validation = get_prompt_dict("prompt_refiner.validation", {})
+    min_words = int(validation.get("min_word_count", 8))
+    if len(text.split()) < min_words:
         return False
     # Prompt should mention the replacement concept.
     if (new_label or "").strip() and (new_label or "").strip().lower() not in text:
@@ -26,11 +28,18 @@ def _is_culturally_grounded_prompt(prompt: str, new_label: str, target_culture: 
     # Prompt should carry explicit cultural adaptation signal.
     culture_key = (target_culture or "").strip().lower()
     if culture_key and culture_key not in text:
-        cultural_tokens = ("cultural", "local", "regional", "traditional")
-        if not any(token in text for token in cultural_tokens):
+        cultural_tokens = tuple(
+            str(token).strip().lower()
+            for token in (validation.get("cultural_signal_tokens") or [])
+            if str(token).strip()
+        )
+        if cultural_tokens and not any(token in text for token in cultural_tokens):
             return False
-    # Avoid placeholder-like or low-information responses.
-    banned = ("unknown", "n/a", "generic object", "same as original")
+    banned = tuple(
+        str(token).strip().lower()
+        for token in (validation.get("banned_tokens") or [])
+        if str(token).strip()
+    )
     return not any(token in text for token in banned)
 
 
@@ -56,32 +65,16 @@ def refine_inpaint_prompt(
         logger.debug("No LLM API key; using fallback prompt")
         return fallback_prompt
 
-    template = get_prompt(
-        "prompt_refiner.request_template",
-        (
-            "You are writing a single inpainting prompt for cultural image transcreation.\n"
-            "Target culture: {target_culture}\n"
-            "Object to replace: {original_label}\n"
-            "Replacement object: {new_label}\n\n"
-            "Goal: produce a culturally authentic replacement for the target culture while preserving scene continuity.\n"
-            "Hard constraints:\n"
-            "1) Mention the target culture explicitly by name.\n"
-            "2) Mention the replacement object explicitly.\n"
-            "3) Preserve original composition cues: same camera angle, perspective, lighting direction, shadows, and realism level.\n"
-            "4) Keep surroundings untouched; only change the masked region.\n"
-            "5) Avoid stereotypes, caricatures, or disrespectful depictions.\n"
-            "6) Output exactly one sentence, no line breaks.\n\n"
-            'Return ONLY valid JSON with this exact schema: {"inpaint_prompt":"..."}'
-        ),
-    )
+    template = require_prompt("prompt_refiner.request_template")
+    placeholders = get_prompt_dict("prompt_refiner.placeholder_inputs", {})
     user_prompt = template.format(
         target_culture=target_culture,
         original_label=original_label,
         new_label=new_label,
-        scene_name="existing scene context",
-        shape="context-inferred shape",
-        color="context-inferred color palette",
-        texture="context-inferred texture",
+        scene_name=str(placeholders.get("scene_name") or "").strip(),
+        shape=str(placeholders.get("shape") or "").strip(),
+        color=str(placeholders.get("color") or "").strip(),
+        texture=str(placeholders.get("texture") or "").strip(),
     )
     try:
         out = client.generate_reasoning(user_prompt)

@@ -1,0 +1,485 @@
+{
+  "metadata": {
+    "image_path": "/app/data/input/samples/DataSet/Clothing/japan.png",
+    "image_name": "japan.png",
+    "timestamp": "2026-05-26T11:29:03.351593",
+    "pipeline_version": "1.0"
+  },
+  "image_type": {
+    "type": "ad",
+    "confidence": 0.5089538097381592,
+    "all_scores": {
+      "ad": 0.5089538097381592,
+      "poster": 0.04481722414493561,
+      "infographic": 0.00033428732422180474,
+      "ui": 0.013518917374312878,
+      "product": 0.001615756656974554,
+      "social_media": 0.1364167481660843,
+      "document": 0.02063404582440853,
+      "other": 0.2737092673778534
+    },
+    "quality_flags": [
+      "low_confidence_image_type"
+    ]
+  },
+  "scene": {
+    "description": "ly, two women in kimono",
+    "setting": "not suitable for the women to wear kimono",
+    "mood": "ly",
+    "activity": "a woman in a kimono and a woman in a kimono",
+    "confidence": 1.0,
+    "visual_context": {
+      "source": "blip",
+      "generated_fields": {
+        "description": "ly, two women in kimono",
+        "setting": "not suitable for the women to wear kimono",
+        "mood": "ly",
+        "activity": "a woman in a kimono and a woman in a kimono",
+        "style": "ly, two women in kimono",
+        "salient_elements": "are the traditional kimono",
+        "layout": "ly, with a sense of beauty"
+      },
+      "image_type_hint": "ad",
+      "ocr_text_sample": "",
+      "prompt_context": "ly, two women in kimono not suitable for the women to wear kimono ly a woman in a kimono and a woman in a kimono ly, two women in kimono are the traditional kimono ly, with a sense of beauty"
+    }
+  },
+  "visual_regions": [
+    {
+      "id": 0,
+      "type": "woman_kimono",
+      "description": "a close up of a woman in a kimono with a fan",
+      "semantic_role": "caption-described visual element",
+      "bbox": [
+        142.29917907714844,
+        75.98815155029297,
+        613.2160034179688,
+        796.1725463867188
+      ],
+      "confidence": 0.5709,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "person",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 1,
+      "type": "araffe_woman_kimono",
+      "description": "araffe woman in a kimono with a fan and a flowered hat",
+      "semantic_role": "caption-described visual element",
+      "bbox": [
+        565.3064575195312,
+        76.82926177978516,
+        1068.9105224609375,
+        798.381103515625
+      ],
+      "confidence": 0.4663,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "person",
+        "caption_first": true
+      }
+    }
+  ],
+  "text_regions": [],
+  "layout": {
+    "structure": "visual regions",
+    "image_type": "ad",
+    "text_role_counts": {},
+    "visual_region_type_counts": {
+      "woman_kimono": 1,
+      "araffe_woman_kimono": 1
+    },
+    "image_shape": [
+      811,
+      1210,
+      3
+    ]
+  },
+  "objects": [
+    {
+      "id": 0,
+      "bbox": [
+        142.29917907714844,
+        75.98815155029297,
+        613.2160034179688,
+        796.1725463867188
+      ],
+      "class_name": "Saree",
+      "label": "Saree",
+      "original_class_name": "woman_kimono",
+      "detector_label": "person",
+      "detector_backend": "unknown",
+      "confidence": 0.9018531441688538,
+      "fused_confidence": 0.5709,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": null,
+      "semantic_score": null,
+      "icon_cluster_id": -1,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.9930583238601685,
+        "area_px": 192285,
+        "area_ratio": 0.19594725418063608,
+        "polygon": [
+          [
+            511.0,
+            87.0
+          ],
+          [
+            402.0,
+            108.0
+          ],
+          [
+            400.0,
+            297.0
+          ],
+          [
+            337.0,
+            300.0
+          ],
+          [
+            200.0,
+            453.0
+          ],
+          [
+            141.0,
+            801.0
+          ],
+          [
+            552.0,
+            792.0
+          ],
+          [
+            542.0,
+            673.0
+          ],
+          [
+            360.0,
+            718.0
+          ],
+          [
+            278.0,
+            653.0
+          ],
+          [
+            300.0,
+            569.0
+          ],
+          [
+            578.0,
+            563.0
+          ],
+          [
+            609.0,
+            418.0
+          ],
+          [
+            496.0,
+            320.0
+          ],
+          [
+            556.0,
+            185.0
+          ]
+        ]
+      },
+      "caption": "a close up of a woman in a kimono with a fan",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "a close up of a woman in a kimono with a fan",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to the people of the country",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "adult",
+        "gender": "female"
+      },
+      "visual_attributes": {
+        "shape": "draped six-yard garment",
+        "color": "rich festive palette",
+        "texture": "silk or cotton weave",
+        "context": "everyday or ceremonial Indian dress"
+      }
+    },
+    {
+      "id": 1,
+      "bbox": [
+        565.3064575195312,
+        76.82926177978516,
+        1068.9105224609375,
+        798.381103515625
+      ],
+      "class_name": "Sherwani",
+      "label": "Sherwani",
+      "original_class_name": "araffe_woman_kimono",
+      "detector_label": "person",
+      "detector_backend": "unknown",
+      "confidence": 0.6925963759422302,
+      "fused_confidence": 0.4663,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": null,
+      "semantic_score": null,
+      "icon_cluster_id": -1,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.9064812660217285,
+        "area_px": 131644,
+        "area_ratio": 0.13415128756458203,
+        "polygon": [
+          [
+            706.0,
+            330.0
+          ],
+          [
+            600.0,
+            466.0
+          ],
+          [
+            605.0,
+            621.0
+          ],
+          [
+            635.0,
+            567.0
+          ],
+          [
+            890.0,
+            567.0
+          ],
+          [
+            899.0,
+            660.0
+          ],
+          [
+            868.0,
+            735.0
+          ],
+          [
+            642.0,
+            730.0
+          ],
+          [
+            645.0,
+            799.0
+          ],
+          [
+            1075.0,
+            801.0
+          ],
+          [
+            943.0,
+            398.0
+          ],
+          [
+            843.0,
+            319.0
+          ],
+          [
+            731.0,
+            412.0
+          ]
+        ]
+      },
+      "caption": "araffe woman in a kimono with a fan and a flowered hat",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "araffe woman in a kimono with a fan and a flowered hat",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to the people of the country",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [
+          "red"
+        ],
+        "emotion": "neutral",
+        "clothing": [
+          "hat"
+        ],
+        "pose": "unknown",
+        "age": "adult",
+        "gender": "female"
+      },
+      "visual_attributes": {
+        "shape": "long tailored coat over fitted trousers",
+        "color": "ivory gold or deep festive tones",
+        "texture": "brocade or silk embroidery",
+        "context": "formal Indian wedding or celebration attire"
+      }
+    }
+  ],
+  "faces": [
+    {
+      "bbox": [
+        916.0,
+        416.0,
+        967.0,
+        467.0
+      ],
+      "confidence": 1.0
+    },
+    {
+      "bbox": [
+        639.0,
+        138.0,
+        827.0,
+        326.0
+      ],
+      "confidence": 1.0
+    },
+    {
+      "bbox": [
+        371.0,
+        128.0,
+        586.0,
+        343.0
+      ],
+      "confidence": 1.0
+    }
+  ],
+  "text": {
+    "regions": [],
+    "extracted": [],
+    "full_text": "",
+    "typography": {
+      "font_families": [],
+      "font_weights": {
+        "normal": 0,
+        "bold": 0
+      },
+      "avg_font_size": 0.0,
+      "styled_regions": 0
+    },
+    "object_links": []
+  },
+  "quality_summary": {
+    "object_count": 2,
+    "face_count": 3,
+    "text_region_count": 0,
+    "ocr_text_count": 0,
+    "linked_text_count": 0,
+    "object_avg_confidence": 0.7972,
+    "text_region_avg_confidence": 0.0,
+    "ocr_avg_confidence": 0.0,
+    "sam_enabled": true,
+    "sam_available": true,
+    "sam_reason": "ready",
+    "sam_segmented_object_count": 2,
+    "flag_count": 0,
+    "visual_region_count": 2,
+    "uncertain_visual_region_count": 0
+  },
+  "infographic_analysis": {
+    "enabled": false,
+    "icon_cluster_count": 0
+  },
+  "edit_plan": {
+    "target_culture": "India",
+    "transformations": [
+      {
+        "original_object": "woman_kimono",
+        "original_type": "CLOTHING",
+        "target_object": "Saree",
+        "rationale": "The kimono is being replaced with a sari, which is a traditional and culturally significant garment in India, making it a suitable substitute for the woman's clothing in the scene.",
+        "confidence": 0.85,
+        "visual_attributes": {
+          "shape": "draped six-yard garment",
+          "color": "rich festive palette",
+          "texture": "silk or cotton weave",
+          "context": "everyday or ceremonial Indian dress"
+        }
+      },
+      {
+        "original_object": "araffe_woman_kimono",
+        "original_type": "CLOTHING",
+        "target_object": "Sherwani",
+        "rationale": "The kimono can be replaced with a sari, a traditional and culturally significant garment in India, to create a more culturally appropriate image",
+        "confidence": 0.85,
+        "visual_attributes": {
+          "shape": "long tailored coat over fitted trousers",
+          "color": "ivory gold or deep festive tones",
+          "texture": "brocade or silk embroidery",
+          "context": "formal Indian wedding or celebration attire"
+        }
+      }
+    ],
+    "preservations": [],
+    "edit_text": [],
+    "region_replace": [],
+    "scene_adaptation": {
+      "scene": "Mandap",
+      "elements": [
+        "Mandap details",
+        "India local context"
+      ],
+      "lighting": "natural",
+      "style": "vibrant",
+      "override_mode": "none",
+      "override_reason": "localized_object_transforms_present",
+      "consistency_graph": {
+        "nodes": [
+          {
+            "id": "obj:saree",
+            "label": "Saree",
+            "culture": "India",
+            "category": "CLOTHING"
+          },
+          {
+            "id": "obj:sherwani",
+            "label": "Sherwani",
+            "culture": "India",
+            "category": "CLOTHING"
+          }
+        ],
+        "edges": [
+          {
+            "source": "obj:saree",
+            "target": "obj:sherwani",
+            "relation": "same_target_culture"
+          }
+        ]
+      }
+    }
+  }
+}

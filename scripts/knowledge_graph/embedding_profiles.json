@@ -70,6 +70,46 @@
       "visual": "small white round cakes, stacked or plated, soft texture",
       "functional": "small portion snack meal, breakfast context, not handheld western fast food"
     },
+    "masala_dosa": {
+      "semantic": "South Indian masala dosa breakfast crepe, crispy rice batter with potato masala filling",
+      "visual": "large thin golden crepe folded on plate with chutney sambar, breakfast spread",
+      "functional": "plated standalone breakfast meal, western pancake and crepe substitute"
+    },
+    "uttapam": {
+      "semantic": "South Indian uttapam thick rice pancake breakfast, vegetable toppings on griddle cake",
+      "visual": "round thick pancake with onion tomato chili toppings on plate, golden brown surface",
+      "functional": "plated breakfast meal, high visual parity with western pancakes on plate"
+    },
+    "poha": {
+      "semantic": "Indian poha breakfast, flattened rice with peas peanuts and turmeric on plate",
+      "visual": "yellow flattened rice pile on plate with green peas and peanuts",
+      "functional": "plated breakfast meal, hash brown and breakfast plate substitute"
+    },
+    "medu_vada": {
+      "semantic": "South Indian medu vada fried lentil donut, breakfast side with sambar chutney",
+      "visual": "golden brown ring shaped fritters on plate, crispy fried texture",
+      "functional": "fried breakfast side, sausage and protein side substitute on breakfast plate"
+    },
+    "aloo_paratha": {
+      "semantic": "North Indian aloo paratha stuffed potato flatbread breakfast with curd pickle",
+      "visual": "golden stuffed flatbread rounds on plate with butter or curd",
+      "functional": "plated breakfast bread item, pancake stack and hash brown plate substitute"
+    },
+    "filter_coffee": {
+      "semantic": "South Indian filter coffee in steel tumbler davara, frothy milk coffee breakfast drink",
+      "visual": "metal tumbler and davara set, dark coffee with foam, morning beverage",
+      "functional": "breakfast beverage cup, tea and coffee mug substitute in food scenes"
+    },
+    "masala_chai": {
+      "semantic": "Indian masala chai spiced milk tea, roadside stall breakfast beverage",
+      "visual": "glass or kulhad cup with amber milky tea and steam",
+      "functional": "hot beverage in cup, breakfast tea substitute"
+    },
+    "indian_breakfast_dhaba": {
+      "semantic": "Indian breakfast dhaba roadside eatery, morning food counter with plates and kitchen",
+      "visual": "busy food stall counter, steel plates, morning light, casual dining",
+      "functional": "breakfast food venue backdrop, western diner and kitchen scene substitute"
+    },
     "biryani": {
       "semantic": "Indian spiced biryani rice dish, celebration and restaurant meal",
       "visual": "rice with saffron color, meat or veg pieces, bowl or handi presentation",
@@ -175,6 +215,21 @@
       "visual": "deep bowl, noodles, broth surface, chopsticks optional",
       "functional": "bowl standalone meal, street food, maps to Indian noodle or curry bowl"
     },
+    "indian_flag": {
+      "semantic": "Indian national flag Ashoka Chakra tricolor, civic and patriotic symbol, handheld or pole outdoors",
+      "visual": "horizontal saffron white green stripes, navy chakra center, fabric folds and fly edges",
+      "functional": "national flag object for localized bbox replacement, preserve scale and placement in scene"
+    },
+    "american_flag": {
+      "semantic": "United States national flag stars and stripes, patriotic symbol, waving outdoors",
+      "visual": "rectangular field, blue canton with white stars, red white stripes, fabric texture",
+      "functional": "source flag for transcreation to target culture flag, bbox-localized fabric replacement"
+    },
+    "japanese_flag": {
+      "semantic": "Japanese Hinomaru national flag, white field red disc, civic handheld or pole display",
+      "visual": "white background, centered crimson circle, smooth fabric wave folds",
+      "functional": "national flag icon for culture swap, maintain original bbox and perspective"
+    },
     "peacock": {
       "semantic": "Indian national bird peacock, symbolic animal in garden or celebration",
       "visual": "iridescent blue green plumage, fanned tail feathers, ornate bird",
@@ -202,6 +257,14 @@
     "thali platter": "thali",
     "dosa": "dosa",
     "idli": "idli",
+    "masala dosa": "masala_dosa",
+    "uttapam": "uttapam",
+    "poha": "poha",
+    "medu vada": "medu_vada",
+    "aloo paratha": "aloo_paratha",
+    "filter coffee": "filter_coffee",
+    "masala chai": "masala_chai",
+    "indian breakfast dhaba": "indian_breakfast_dhaba",
     "biryani": "biryani",
     "hyderabadi biryani dum sealed": "biryani",
     "japanese traditional clothing": "japanese_traditional_clothing",
@@ -239,6 +302,15 @@
     "sushi plate": "sushi_plate",
     "ramen bowl": "ramen_bowl",
     "peacock": "peacock",
-    "pret": "pret"
+    "pret": "pret",
+    "indian flag": "indian_flag",
+    "india flag": "indian_flag",
+    "american flag": "american_flag",
+    "united states flag": "american_flag",
+    "usa flag": "american_flag",
+    "us flag": "american_flag",
+    "japanese flag": "japanese_flag",
+    "japan flag": "japanese_flag",
+    "hinomaru": "japanese_flag"
   }
 }

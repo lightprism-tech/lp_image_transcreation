@@ -1,0 +1,505 @@
+\documentclass[11pt]{article}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+
+\geometry{margin=1in}
+
+\graphicspath{{../../data/image-transcreation-outputs/}}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  framesep=4pt,
+  xleftmargin=1em,
+  xrightmargin=1em
+}
+
+\title{\textbf{A Structured Pipeline for Context-Aware Image Transcreation}\\
+\vspace{0.2cm}
+\large Explicit Reasoning, Cultural Grounding, and Controlled Visual Realization}
+
+\author{
+Rohit Singh Rathore \quad (Roll No.: cs23mtech15013)\\
+Amandeep Singh Bhatia \quad (Roll No.: cs23mtech15004)\\[4pt]
+Faculty Advisor: Dr.\ Maunendra Desarkar\\[4pt]
+Indian Institute of Technology Hyderabad
+}
+
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Image transcreation adapts visual content for a target cultural context while preserving semantic intent, communicative goal, and visual coherence. Recent multimodal generative systems often rely on caption-based or prompt-driven pipelines that lack structured visual understanding, explicit cultural reasoning, and controllable edit locality. Benchmarks such as Khanuja et al.\ (2024) report low cultural alignment and frequent semantic drift, layout distortion, or stereotypical substitutions. This report describes an \emph{implemented} modular pipeline that separates perception, reasoning, and visual realization with explicit JSON handoff between stages. The system combines (i)~structured visual context extraction using detection, OCR, scene captioning, and CLIP-based flag identification; (ii)~hybrid LLM and knowledge-graph reasoning that grounds substitutions to a curated cultural catalog; (iii)~an \texttt{edit\_plan} representation that records transformations, preservations, and text edits per image; and (iv)~mask-based inpainting with artifact and text quality gates. We document the architecture, knowledge-base design, representative transcreation runs (landmarks, food, flags, clothing, infographics), and evaluation protocols enabled by auditable intermediate artifacts.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Visual media plays a central role in global communication, advertising, education, and storytelling. Images created for one cultural context often fail to convey the same meaning or emotional impact when presented to audiences from different cultural backgrounds. This motivates \emph{image transcreation}: adapting imagery in a culturally meaningful way while preserving semantic intent.
+
+Unlike text translation, image transcreation is inherently distributed: cultural meaning appears across objects, symbols, clothing, architecture, embedded text, color palettes, and composition. Simple object replacement or caption-based editing fails to capture this richness and often produces layout drift or stereotypical cues.
+
+Recent progress in multimodal large language models (LLMs) and diffusion-based image generation has renewed interest in automated transcreation. Empirical studies show, however, that prompt-only pipelines achieve unreliable cultural relevance, distort spatial structure, and provide no traceable record of intended edits.
+
+This work addresses the absence of \textbf{structured reasoning and control} by implementing a pipeline that decomposes transcreation into interpretable stages: structured perception, grounded cultural reasoning, controlled realization, and optional verification. The resulting system is open-source, reproducible, and ships with a pre-built knowledge graph covering 20 target cultures.
+
+\section{Background and Related Work}
+\label{sec:related}
+
+\subsection{Transcreation as a Concept}
+
+The term \emph{transcreation} originates from translation studies, referring to adaptation that preserves intent, tone, and cultural resonance rather than literal meaning. Applying this concept to images introduces new complexity, as images encode meaning through visual composition rather than discrete linguistic units.
+
+\subsection{Image Transcreation Benchmarks}
+
+Khanuja et al.\ (2024) formalized image transcreation as a machine learning task and introduced datasets and evaluation protocols to measure cultural relevance. Their baselines---caption-mediated LLM editing followed by image edit or retrieval---achieved cultural alignment in only a small fraction of cases, with some target cultures showing near-zero success rates. Reported challenges include loss of spatial structure, inconsistent object semantics, reliance on stereotypes, and metrics that fail to capture cultural nuance.
+
+\subsection{Vision-Language Models and Cultural Understanding}
+
+Vision-language models such as CLIP and BLIP-2 align images and text at a global semantic level but do not explicitly encode cultural rules, sensitivities, or stylistic preferences. Region-specific datasets and culturally aware captioning highlight the need for \emph{explicit} cultural grounding rather than implicit learning from web-scale data alone.
+
+\subsection{Controlled Image Generation}
+
+Techniques such as ControlNet, LoRA, and DreamBooth improve controllability in diffusion models by conditioning on layouts, sketches, or styles. These methods address \emph{how} to generate given a prompt; they do not resolve \emph{what} should change for a target culture. Our pipeline complements generative backends by introducing a structured reasoning layer that produces explicit, bbox-localized edit instructions before any pixels are modified.
+
+\section{Limitations of Current Transcreation Pipelines}
+\label{sec:limitations}
+
+Despite strong generative capabilities, current systems remain unreliable because they treat transcreation as a single-step prompting problem. The goal is not merely to ``make the image look different'' but to preserve communicative intent while adapting culturally salient elements. This requires understanding what carries meaning, deciding what must be preserved, and executing edits without destroying layout and coherence.
+
+\paragraph{(1) Missing structured visual understanding.}
+Caption-mediated pipelines compress an image into a short text description, discarding object identity, relations, local text, and spatial constraints. Culturally meaningful information often lies in object-level cues (food, clothing, architecture, flags) and their arrangement.
+
+\paragraph{(2) Poor controllability and layout drift.}
+Prompted diffusion or instruction-based editing can replace backgrounds, drift identities, or alter composition. Transcreation requires precise edit locality with global consistency and debuggable failure modes.
+
+\paragraph{(3) Shallow cultural cues and stereotyping.}
+Implicit cultural reasoning falls back to simplistic edits (flags, skin-tone changes, clich\'ed artifacts). A robust system should ground substitutions in curated catalogs, enforce avoid lists, and justify changes at the object level.
+
+\paragraph{(4) Lack of transparency and auditability.}
+End-to-end generation produces outputs without a verifiable record of intended edits---unacceptable in advertising, education, and public communication where stakeholders must confirm faithfulness to original intent.
+
+\paragraph{(5) Data scarcity and weak generalization.}
+Datasets cover limited cultures and scene types. Separating cultural knowledge from generation allows priors to be reused and expanded without retraining generative models.
+
+\paragraph{(6) Evaluation mismatch.}
+FID and CLIP similarity measure realism or coarse semantic similarity but not cultural correctness. Evaluation must balance \textit{semantic fidelity}, \textit{structural preservation}, and \textit{cultural relevance}.
+
+\section{Problem Formulation}
+\label{sec:problem}
+
+Let an input image be $I_s$ and a target culture label be $c_t$. The goal is to generate an output image $I_t$ culturally adapted for $c_t$ while preserving source intent. We decompose the objective into three constraints:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Semantic fidelity:} the primary intent and meaning of $I_s$ should be preserved in $I_t$.
+    \item \textbf{Structural preservation:} spatial layout, composition, and key geometric relations should remain consistent.
+    \item \textbf{Cultural relevance:} culturally salient elements should be adapted to norms and expectations of $c_t$, avoiding stereotypes and sensitive artifacts.
+\end{enumerate}
+
+A single prompt-to-image step is poorly suited to satisfy these constraints simultaneously. The implemented system explicitly represents (i)~structured visual context $S(I_s)$, (ii)~grounded cultural rules $\mathcal{K}(c_t)$, and (iii)~a controllable edit specification $J$ (the \texttt{edit\_plan}).
+
+\section{Implemented Modular Pipeline}
+\label{sec:pipeline}
+
+We implement a modular pipeline with three primary stages and an optional verification layer. Figure~\ref{fig:architecture} illustrates the end-to-end flow. Stages communicate through versioned JSON artifacts; a unified CLI (\texttt{src/main.py}) orchestrates the full run or individual stages.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\small,
+  node distance=6mm and 6mm,
+  box/.style={draw, rounded corners, align=center, inner sep=5pt, text width=2.8cm},
+  kbbox/.style={draw, rounded corners, align=center, inner sep=6pt, text width=5.8cm},
+  arr/.style={-Latex, thick}
+]
+\node[box] (input) {Input Image\\+ Target Culture};
+\node[box, right=of input] (ctx) {1. Perception\\\footnotesize YOLO, CLIP flags, BLIP, OCR, SAM};
+\node[box, right=of ctx] (reason) {2. Reasoning\\\footnotesize LLM + KG $\rightarrow$ \texttt{edit\_plan}};
+\node[box, right=of reason] (viz) {3. Realization\\\footnotesize Mask inpaint, text render, gates};
+\node[box, right=of viz] (verify) {4. Verification\\\footnotesize Metrics, feedback (opt.)};
+
+\draw[arr] (input) -- (ctx);
+\draw[arr] (ctx) -- (reason);
+\draw[arr] (reason) -- (viz);
+\draw[arr] (viz) -- (verify);
+
+\node[kbbox, below=9mm of reason] (kb)
+{\textbf{Knowledge Graph} (\texttt{countries\_graph.json} + \texttt{cultural\_mappings.json})\\\footnotesize catalog nodes, avoid lists, flag substitutions, \texttt{visual\_attributes}};
+
+\draw[arr] (kb.north) -- ++(0,4mm) -| (reason.south);
+
+\node[draw, rounded corners, fit=(input)(verify)(kb), inner sep=10pt,
+      label={[font=\small]above:Implemented Transcreation Architecture}] {};
+\end{tikzpicture}%
+}
+\caption{Implemented architecture: perception $\rightarrow$ hybrid reasoning (LLM + knowledge graph) $\rightarrow$ mask-based realization $\rightarrow$ optional verification. Artifacts: \texttt{*\_stage1\_perception.json}, \texttt{*\_stage2\_reasoning.json}, \texttt{*\_stage3\_realized.png}.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Stage 1: Perception (Structured Context Extraction)}
+\label{sec:context}
+
+Stage 1 transforms $I_s$ into a structured scene JSON $S(I_s)$ consumed by reasoning and realization. The perception module (\texttt{src/perception/}) assembles:
+
+\paragraph{Objects and geometry.}
+Object detectors (YOLOv8x, OWL-ViT) produce labels, confidence scores, and bounding boxes $b_i$. Cross-class non-maximum suppression merges overlapping detections before JSON assembly. Culturally salient classes include food, clothing, architecture, symbols, and person regions routed to clothing substitution.
+
+\paragraph{National flags.}
+CLIP zero-shot flag detection (\texttt{flag\_detector.py}) scans object regions and an image grid, producing \texttt{clip\_flag\_detector} tags that enable a deterministic reasoning fast path in Stage 2.
+
+\paragraph{Scene and modality.}
+BLIP captioning supplies global scene description, setting, mood, and activity. An image-type classifier distinguishes photo, infographic, document, poster, and related modalities to tune downstream behavior.
+
+\paragraph{Embedded text.}
+PaddleOCR extracts text spans with typography hints (font size, color, weight). Text regions support localized translation and style-preserving replacement in Stage 3.
+
+\paragraph{Segmentation for refinement.}
+SAM box-prompted segmentation supports edit-region tightening in Stage 2 when the source image is available.
+
+\textbf{Output artifact:} \texttt{*\_stage1\_perception.json} containing \texttt{image\_type}, \texttt{scene}, \texttt{visual\_regions}, \texttt{text\_regions}, and quality summaries.
+
+\subsection{Stage 2: Cultural Reasoning with a Hybrid Knowledge Graph}
+\label{sec:reasoning}
+
+Stage 2 decides \textit{what to change} and \textit{how}, conditioned on $S(I_s)$, target culture $c_t$, and knowledge graph $\mathcal{K}$. The reasoning engine (\texttt{src/reasoning/}) implements a \textbf{hybrid LLM + KG} design.
+
+\paragraph{Why an external knowledge graph?}
+LLMs propose contextually plausible substitutions but may hallucinate or amplify stereotypes. The knowledge graph provides grounded catalog labels, avoid lists, flag substitution tables, and \texttt{visual\_attributes} for inpaint prompts. Entries are human-curated and regenerable via \texttt{scripts/knowledge\_graph/generator.py} without retraining generative models.
+
+\paragraph{Knowledge base artifacts.}
+The runtime knowledge base under \texttt{data/knowledge\_base/} comprises:
+\begin{itemize}[leftmargin=*]
+  \item \texttt{countries\_graph.json} --- countries, nested culture scopes, and typed concept nodes (\texttt{FOOD}, \texttt{LANDMARK}, \texttt{FLAG}, \texttt{CLOTHING}, \ldots) with \texttt{transcreation\_properties} and multi-view embedding text.
+  \item \texttt{cultural\_mappings.json} --- label-to-type rules, substitution policy, flag mappings, and visual-attribute sidecar loaded at runtime.
+  \item \texttt{flag\_clip\_prompts.json} --- CLIP prompts for Stage-1 national flag identification.
+\end{itemize}
+The current graph covers 20 countries (India, United States, Japan, France, and others).
+
+\paragraph{Reasoning strategies.}
+Two strategies are supported via \texttt{reasoning.yaml}:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{\texttt{llm\_first} (default):} the LLM proposes \texttt{action}, \texttt{target\_object}, \texttt{rationale}, and \texttt{confidence}; the KG grounds the proposal to a catalog node and attaches \texttt{visual\_attributes}.
+  \item \textbf{\texttt{kg\_first}:} the KG builds a hybrid-ranked candidate shortlist; the LLM selects from that list for maximum catalog safety.
+\end{itemize}
+
+\paragraph{Flag fast path.}
+CLIP-confirmed flags skip per-object LLM reasoning. Substitution is resolved from \texttt{reasoning\_knowledge.flag\_substitution} in \texttt{cultural\_mappings.json}, yielding high-confidence (\,$\approx$\,0.95) flag replacements.
+
+\paragraph{Edit-region refinement.}
+When the source image path is provided, \texttt{edit\_region\_refiner.py} tightens bounding boxes (SAM/GrabCut) and attaches placement metadata for localized inpainting.
+
+\paragraph{Knowledge graph concept node (example).}
+Listing~\ref{lst:kb} shows an actual \texttt{FOOD} node for \emph{Vada Pav} in the India scope of \texttt{countries\_graph.json}.
+
+\begin{lstlisting}[caption={Knowledge graph concept node: Vada Pav (India, type FOOD).},label={lst:kb}]
+{
+  "id": "F_VADA_PAV",
+  "label": "Vada Pav",
+  "type": "FOOD",
+  "transcreation_properties": {
+    "category": "Food",
+    "sub_category": "StreetFood",
+    "format": "Handheld",
+    "contexts": ["street_food", "casual_meal", "youth_ad"],
+    "visual_features": ["pav", "filling", "round", "handheld"],
+    "sensitivity_level": "low"
+  },
+  "embedding_text": "Indian Maharashtra street food vada pav..."
+}
+\end{lstlisting}
+
+Embedding views support nearest-neighbor grounding when LLM output does not exact-match a catalog label.
+
+\subsection{Stage 3: Edit-Plan JSON as a Control Interface}
+\label{sec:editplan}
+
+The reasoning output embeds an \texttt{edit\_plan} $J$ inside \texttt{*\_stage2\_reasoning.json}. This per-image instruction sheet defines transformations, preservations, text edits, and optional infographic \texttt{region\_replace} actions.
+
+\paragraph{Schema and semantics.}
+The implemented \texttt{edit\_plan} includes:
+\begin{itemize}[leftmargin=*]
+    \item \texttt{target\_culture} --- target culture label (e.g., \texttt{India}).
+    \item \texttt{transformations} --- list of grounded substitutions, each with \texttt{original\_object}, \texttt{original\_type}, \texttt{target\_object}, \texttt{rationale}, \texttt{confidence}, and \texttt{visual\_attributes} (shape, color, texture, context).
+    \item \texttt{preservations} --- objects explicitly left unchanged with rationale.
+    \item \texttt{edit\_text} --- localized OCR replacements with bbox and style metadata.
+    \item \texttt{region\_replace} --- infographic region substitutions when object detection is sparse.
+    \item \texttt{scene\_adaptation} --- optional global scene hints and consistency graph (disabled for photo-like images when localized transforms suffice).
+\end{itemize}
+
+\paragraph{Auditability and reproducibility.}
+Each transformation records a human-readable rationale and confidence score. Reviewers can inspect whether substitutions were KB-grounded, whether avoid lists were respected, and whether preservation decisions were appropriate. The same plan can be re-run with different inpaint backends for ablation.
+
+\paragraph{Edit-plan example (food substitution).}
+Listing~\ref{lst:editplan} shows an excerpt from a committed run adapting a hamburger image to India (\texttt{burger\_stage2\_reasoning.json}).
+
+\begin{lstlisting}[caption={Edit-plan excerpt: hamburger $\rightarrow$ Vada Pav (target: India).},label={lst:editplan}]
+"edit_plan": {
+  "target_culture": "India",
+  "transformations": [
+    {
+      "original_object": "hamburger",
+      "original_type": "FOOD",
+      "target_object": "Vada Pav",
+      "rationale": "Commonly recognized Indian street food...",
+      "confidence": 0.85,
+      "visual_attributes": {
+        "shape": "elongated handheld",
+        "color": "multicolor",
+        "texture": "fresh cooked texture",
+        "context": "placed naturally in a India cultural setting"
+      }
+    }
+  ],
+  "preservations": [],
+  "edit_text": [],
+  "region_replace": []
+}
+\end{lstlisting}
+
+\subsection{Stage 4: Visual Realization}
+\label{sec:realization}
+
+Stage 3 (\texttt{src/realization/}) applies $J$ to $I_s$ using \textbf{mask-based inpainting} rather than full-image regeneration from a single caption.
+
+\paragraph{Localized inpainting.}
+For each transformation, the engine builds a mask from the refined bounding box (with configurable padding), constructs an inpaint prompt from \texttt{target\_object} and \texttt{visual\_attributes}, and invokes a backend: Azure \texttt{gpt-image}, FLUX, or local diffusers. Non-overlapping replace actions execute in parallel (\texttt{REALIZATION\_MAX\_WORKERS}).
+
+\paragraph{Flag-specific prompts.}
+National flag substitutions use a dedicated fabric-only prompt template to reduce semantic drift in flag regions.
+
+\paragraph{Text replacement.}
+OCR regions identified in Stage 1 are re-rendered with preserved typography hints (font, color, weight) subject to a text quality gate (occupancy, contrast, retry).
+
+\paragraph{Quality gates.}
+An \textbf{artifact gate} rejects blank or unchanged inpaint crops (configurable mean absolute change and changed-pixel ratio thresholds). A \textbf{text gate} validates text-region edits. Run metrics record planned vs.\ succeeded replace actions in \texttt{*\_run\_metrics.json}.
+
+\paragraph{Design rationale.}
+Localized inpainting preserves unedited regions exactly, reducing layout drift compared with holistic caption-to-image regeneration. When backends are unavailable, the system falls back to mock overlays for pipeline testing.
+
+\section{Verification and Feedback}
+\label{sec:verification}
+
+Verification leverages the structured artifacts produced at each stage.
+
+\subsection{Automated verification signals}
+
+\paragraph{Plan adherence.}
+\texttt{*\_run\_metrics.json} reports \texttt{replace\_actions\_planned}, \texttt{replace\_actions\_succeeded}, and gate outcomes---directly measurable because edits are explicit.
+
+\paragraph{Structural preservation.}
+Unedited regions remain pixel-identical under mask-based inpainting; bbox overlap can be checked for anchor objects.
+
+\paragraph{Text correctness.}
+OCR can be re-run on $I_t$ to verify \texttt{edit\_text} outputs against plan specifications.
+
+\paragraph{Artifact detection.}
+The artifact gate flags inpaint failures (unchanged or blank crops) before they reach downstream evaluation.
+
+\subsection{Human-in-the-loop feedback}
+
+Cultural relevance remains partially subjective. The pipeline supports human review of both the output image and the \texttt{edit\_plan}, making feedback actionable: KB update vs.\ reasoning policy vs.\ generator tuning. Batch runs write \texttt{feedback\_outcomes.json} for dataset-level review.
+
+\section{Representative Results}
+\label{sec:results}
+
+We document representative transcreation runs targeting \textbf{India}, stored under \texttt{data/image-transcreation-outputs/}. Table~\ref{tab:substitutions} summarizes grounded substitutions; Figures~\ref{fig:landmark}--\ref{fig:lifestyle} show before/after outputs.
+
+\begin{table}[t]
+\centering
+\caption{Representative grounded substitutions (target culture: India).}
+\label{tab:substitutions}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Domain} & \textbf{Source cue} & \textbf{Grounded target} \\
+\midrule
+Landmark & Statue of Liberty & Tirupati Balaji idol \\
+Food & Hamburger & Vada Pav \\
+Flag & United States flag & India Flag \\
+Clothing & Kimono / student attire & Saree, Sherwani, Kurta \\
+Wedding & Bride \& groom & Sherwani \\
+Infographic & Japanese building, ninja, origami & Hindu temple, kalaripayattu, diya lamp \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{status_of_liberty/input/statue_of_liberty.jpg}
+  \caption{Source}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{status_of_liberty/images/statue_of_liberty_stage3_realized.png}
+  \caption{Stage 3 (India)}
+\end{subfigure}
+\caption{Landmark transcreation: Statue of Liberty $\rightarrow$ Tirupati Balaji idol.}
+\label{fig:landmark}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{food/input/burger.jpg}
+  \caption{Source (burger)}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{food/images/burger_stage3_realized.png}
+  \caption{Stage 3 (Vada Pav)}
+\end{subfigure}\\[6pt]
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{flag/input/flag.png}
+  \caption{Source (US flag)}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{flag/images/flag_stage3_realized.png}
+  \caption{Stage 3 (India flag)}
+\end{subfigure}
+\caption{Food and flag substitutions via \texttt{llm\_first} reasoning and KB flag fast path.}
+\label{fig:food-flag}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{school/input/School.png}
+  \caption{Source (school scene)}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{school/images/School_stage3_realized.png}
+  \caption{Stage 3 (Kurta, Qutub Minar, Hindi)}
+\end{subfigure}\\[6pt]
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{clothing/input/japan.png}
+  \caption{Source (kimono)}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{clothing/images/japan_stage3_realized.png}
+  \caption{Stage 3 (Saree / Sherwani)}
+\end{subfigure}
+\caption{Lifestyle and clothing transcreation across multiple object types.}
+\label{fig:lifestyle}
+\end{figure}
+
+For the landmark run, run metrics report one planned and one succeeded replace action with no failures---illustrating end-to-end plan adherence for a single-object scene.
+
+\section{Evaluation Protocol}
+\label{sec:evaluation}
+
+We outline an evaluation protocol aligned with the three primary objectives: semantic fidelity, structural preservation, and cultural relevance.
+
+\subsection{Benchmarks and datasets}
+
+Existing transcreation benchmarks (Khanuja et al., 2024) provide human-rated cultural relevance baselines. The implemented batch runner (\texttt{scripts/run\_dataset\_batch.py}) supports dataset evaluation over folder-organized samples under \texttt{data/input/samples/DataSet/}, writing per-run JSON and \texttt{feedback\_outcomes.json}.
+
+\subsection{Metrics}
+
+\paragraph{Cultural relevance (human).}
+Human raters score cultural fit, authenticity, and absence of stereotypes relative to $c_t$.
+
+\paragraph{Semantic fidelity.}
+Region-restricted embedding similarity and caption consistency checks on anchor objects; human judgment of communicative intent preservation.
+
+\paragraph{Structural preservation.}
+Bounding-box IoU for preserved anchors; verification that unedited regions remain unchanged under mask inpainting.
+
+\paragraph{Plan adherence (automatic).}
+Fraction of \texttt{transformations} successfully executed vs.\ planned; artifact and text gate pass rates from \texttt{*\_run\_metrics.json}.
+
+\subsection{Recommended ablations}
+
+\begin{itemize}[leftmargin=*]
+  \item No KB (LLM-only reasoning, no catalog grounding).
+  \item No edit plan (direct caption-to-diffusion prompting).
+  \item No edit-region refinement (raw detector bboxes only).
+  \item No quality gates (accept all inpaint outputs).
+  \item \texttt{llm\_first} vs.\ \texttt{kg\_first} reasoning strategies.
+\end{itemize}
+
+These ablations isolate contributions from cultural grounding, controllability, and generator constraints.
+
+\section{Discussion: Failure Taxonomy and Debuggability}
+\label{sec:discussion}
+
+Structured artifacts localize failures to specific stages:
+
+\paragraph{Knowledge graph failures.}
+Consistently wrong but grounded substitutions suggest incorrect or incomplete catalog entries. \textbf{Fix:} update \texttt{countries\_graph.json} or \texttt{cultural\_mappings.json} and regenerate embeddings.
+
+\paragraph{Reasoning failures.}
+Correct KB entries but inappropriate selections indicate insufficient reasoning constraints or mis-inferred object types. \textbf{Fix:} adjust \texttt{label\_to\_type} mappings, reasoning policy, or LLM prompts.
+
+\paragraph{Perception failures.}
+Missed detections or mislabeled objects propagate to wrong substitutions. \textbf{Fix:} detector thresholds, flag detection settings, or SAM refinement.
+
+\paragraph{Realization failures.}
+Correct edit plans but blank crops, boundary artifacts, or text gate rejections indicate inpaint backend or prompt issues. \textbf{Fix:} tune mask padding, prompt templates, artifact gate thresholds, or switch backend.
+
+This modular debugging is difficult in monolithic prompt-only systems where reasoning and generation are entangled.
+
+\section{Ethical Considerations}
+\label{sec:ethics}
+
+Transcreation systems can amplify stereotypes if not carefully constrained. Mitigations in the implemented design include explicit avoid lists, KB-grounded substitutions, auditable edit plans, and human review hooks. Remaining risks include over-generalization of cultural rules, misuse in manipulative content adaptation, and under-representation of subcultures not present in the knowledge graph. We recommend culturally diverse review processes and documented KB provenance and update procedures.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We described an implemented structured pipeline for context-aware image transcreation that separates visual perception, hybrid LLM--knowledge-graph reasoning, mask-based realization, and optional verification. A curated knowledge graph and explicit \texttt{edit\_plan} representation enable controllable, auditable transformations that better preserve intent and structure while improving cultural relevance over caption-only baselines.
+
+\textbf{Future work} includes systematic human evaluation against Khanuja et al.\ benchmarks, expanded culture and subculture coverage in the knowledge graph, stronger OCR-driven text transcreation, and tighter integration with region-aware diffusion control (e.g., ControlNet) where holistic style harmonization is required beyond localized inpainting.
+
+\begin{thebibliography}{9}
+
+\bibitem{khanuja2024transcreation}
+S.~Khanuja et al.
+\newblock An Image Speaks a Thousand Words, but Can Everyone Listen? On Image Transcreation for Cultural Relevance.
+\newblock \emph{arXiv:2404.01247v3}, 2024.
+
+\bibitem{radford2021clip}
+A.~Radford et al.
+\newblock Learning Transferable Visual Models from Natural Language Supervision.
+\newblock In \emph{ICML}, 2021.
+
+\bibitem{li2023blip2}
+J.~Li et al.
+\newblock BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models.
+\newblock In \emph{NeurIPS}, 2023.
+
+\bibitem{kirillov2023sam}
+A.~Kirillov et al.
+\newblock Segment Anything.
+\newblock In \emph{ICCV}, 2023.
+
+\bibitem{kadadi2025proposal}
+P.~Kadadi.
+\newblock A Structured Context-Aware Image Transcreation Pipeline.
+\newblock Proposal Draft, 2025.
+
+\end{thebibliography}
+
+\end{document}

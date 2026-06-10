@@ -1,0 +1,19 @@
+[
+  {
+    "input": "wedding.jfif",
+    "selected": [
+      "Temple",
+      "Temple",
+      "Palace"
+    ],
+    "score": 0.0
+  },
+  {
+    "input": "wedding.jfif",
+    "selected": [
+      "Sherwani",
+      "Sherwani"
+    ],
+    "score": 0.0
+  }
+]

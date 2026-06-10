@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock, patch
 
+from tests.conftest import configure_kg_loader_hybrid_mocks
 from src.reasoning.engine import CulturalReasoningEngine
 from src.reasoning.schemas import ReasoningInput
 
@@ -22,6 +23,7 @@ def _engine(tmp_path):
         engine.kg_loader.rank_candidates_by_embedding.side_effect = lambda _q, cands: list(cands)
         engine.llm_client.generate_candidates.return_value = []
         engine.llm_client.generate_reasoning.return_value = {"action": "preserve", "rationale": "test"}
+        configure_kg_loader_hybrid_mocks(engine.kg_loader)
         return engine
 
 

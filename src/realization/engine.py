@@ -13,6 +13,11 @@ from src.realization.prompt_refiner import refine_inpaint_prompt
 from src.realization.prompt_builder import build_prompt
 from src.realization.metrics import cultural_score, object_presence_score
 from src.realization.config_loader import load_realization_config, section_value
+from src.realization.edit_bbox_validation import assess_inpaint_bbox, _bbox_area, union_bbox
+from src.realization.policy_config import (
+    edit_region_policy_bool,
+    edit_region_policy_float,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -288,6 +293,35 @@ class RealizationEngine:
             self._last_replace_reason = "missing_localized_region"
             logger.debug("No valid localized region for object_id=%s; skipping inpainting", action.object_id)
             return None
+        constraints = action.constraints if isinstance(action.constraints, dict) else {}
+        constraints = {
+            **constraints,
+            "original_label": action.original,
+            "detector_label": constraints.get("detector_label") or action.original,
+        }
+        try:
+            from PIL import Image
+            with Image.open(image_path).convert("RGB") as src_img:
+                image_width, image_height = src_img.size
+        except Exception:
+            image_width, image_height = 0, 0
+        bbox_ok, bbox_reason = assess_inpaint_bbox(
+            bbox,
+            image_width,
+            image_height,
+            policy=self._edit_region_policy,
+            constraints=constraints,
+        )
+        if not bbox_ok:
+            self._last_replace_status = "skipped"
+            self._last_replace_reason = bbox_reason or "invalid_edit_bbox"
+            logger.warning(
+                "Skipping replace action object_id=%s: bbox failed validation (%s, bbox=%s)",
+                action.object_id,
+                bbox_reason,
+                bbox,
+            )
+            return None
         if self._should_skip_replace_action(image_path, action, bbox):
             self._last_replace_status = "skipped"
             self._last_replace_reason = "edit_region_policy"
@@ -322,11 +356,15 @@ class RealizationEngine:
         for pass_idx, prompt in enumerate(prompt_candidates, start=1):
             if self._debug_prompt:
                 logger.info("Stage-3 final prompt for object_id=%s: %s", action.object_id, prompt)
+            mask_polygon = self._extract_polygon_from_constraints(constraints)
+            use_polygon_mask = edit_region_policy_bool(self.config, "use_polygon_inpaint_mask")
             candidate_path = self._inpainter.inpaint(
                 image_path,
                 bbox,
                 prompt,
                 negative_prompt=negative,
+                mask_polygon=mask_polygon,
+                use_polygon_mask=use_polygon_mask,
             )
             if not candidate_path:
                 continue
@@ -488,7 +526,7 @@ class RealizationEngine:
             return False
 
     def _resolve_edit_bbox(self, image_path: str, action: ReplaceAction) -> Optional[List[int]]:
-        """Resolve localized edit box from action bbox or polygon constraints."""
+        """Resolve localized edit box from refined edit_region, bbox, or polygon."""
         try:
             from PIL import Image
             with Image.open(image_path).convert("RGB") as src_img:
@@ -497,11 +535,41 @@ class RealizationEngine:
             logger.warning("Could not read image dimensions for object_id=%s: %s", action.object_id, e)
             return None
 
-        bbox = self._normalize_bbox(action.bbox, image_width, image_height)
-        if bbox:
-            return bbox
-        polygon = self._extract_polygon_from_constraints(action.constraints)
-        return self._bbox_from_polygon(polygon, image_width, image_height)
+        constraints = action.constraints if isinstance(action.constraints, dict) else {}
+        edit_region = constraints.get("edit_region")
+        if isinstance(edit_region, dict):
+            refined = self._normalize_bbox(edit_region.get("bbox"), image_width, image_height)
+            if refined:
+                action_bbox = refined
+            else:
+                action_bbox = self._normalize_bbox(action.bbox, image_width, image_height)
+        else:
+            action_bbox = self._normalize_bbox(action.bbox, image_width, image_height)
+
+        polygon = self._extract_polygon_from_constraints(constraints)
+        polygon_bbox = self._bbox_from_polygon(polygon, image_width, image_height)
+        prefer_tighter = edit_region_policy_bool(self.config, "prefer_polygon_tighter_bbox")
+        prefer_full = edit_region_policy_bool(self.config, "prefer_full_object_bbox")
+        tighter_ratio = edit_region_policy_float(self.config, "polygon_tighter_area_ratio")
+        detector_bbox = None
+        if isinstance(edit_region, dict):
+            detector_bbox = edit_region.get("source_bbox")
+        if not detector_bbox and isinstance(constraints, dict):
+            detector_bbox = constraints.get("detector_bbox")
+        detector_norm = self._normalize_bbox(detector_bbox, image_width, image_height)
+
+        if polygon_bbox and action_bbox and prefer_tighter:
+            if _bbox_area(polygon_bbox) < int(_bbox_area(action_bbox) * tighter_ratio):
+                action_bbox = polygon_bbox
+
+        if prefer_full and detector_norm and action_bbox:
+            action_bbox = union_bbox(action_bbox, detector_norm)
+        elif prefer_full and detector_norm and not action_bbox:
+            action_bbox = detector_norm
+
+        if action_bbox:
+            return action_bbox
+        return polygon_bbox
 
     def _normalize_bbox(
         self,
@@ -580,10 +648,9 @@ class RealizationEngine:
             return False
         if image_width <= 0 or image_height <= 0:
             return False
-        policy = self._edit_region_policy if isinstance(self._edit_region_policy, dict) else {}
-        allow_full_frame = bool(policy.get("allow_full_frame_replace", DEFAULT_ALLOW_FULL_FRAME_REPLACE))
-        skip_scene_region = bool(policy.get("skip_scene_region_replace", DEFAULT_SKIP_SCENE_REGION_REPLACE))
-        max_area_ratio = float(policy.get("max_replace_area_ratio", DEFAULT_MAX_REPLACE_AREA_RATIO))
+        allow_full_frame = edit_region_policy_bool(self.config, "allow_full_frame_replace")
+        skip_scene_region = edit_region_policy_bool(self.config, "skip_scene_region_replace")
+        max_area_ratio = edit_region_policy_float(self.config, "max_replace_area_ratio")
         bbox_area = float(max(1, bbox[2] - bbox[0]) * max(1, bbox[3] - bbox[1]))
         image_area = float(image_width * image_height)
         area_ratio = bbox_area / image_area if image_area > 0 else 0.0

@@ -2,6 +2,7 @@ import json
 import logging
 import os
 import re
+import time
 from typing import List, Dict, Optional, Union, Set, Any, Tuple
 from src.reasoning.schemas import CulturalNode, CulturalKBEntry, StylePriors, SubstitutionEntry
 
@@ -69,6 +70,7 @@ class KnowledgeLoader:
         self._is_kb_format = False
         self._label_to_type: Dict[str, str] = {}
         self._preferred_substitutions: List[Dict[str, str]] = []
+        self._demo_preferred_substitutions: List[Dict[str, str]] = []
         self._approved_mappings: List[Dict[str, Any]] = []
         self._source_property_inference: Dict[str, Dict[str, Any]] = {}
         self._substitution_rules: List[Dict[str, Any]] = []
@@ -89,13 +91,25 @@ class KnowledgeLoader:
         self._scene_inference: Dict[str, Any] = {}
         self._compound_label_config: Dict[str, Any] = {}
         self._cross_culture_clothing: Dict[str, Any] = {}
+        self._cross_culture_apparel_mappings: List[Dict[str, Any]] = []
+        self._reasoning_knowledge: Dict[str, Any] = {}
+        self._label_aliases: Dict[str, str] = {}
         self._mappings_filename = _DEFAULT_MAPPINGS_FILENAME
         self._rel_part_of = _DEFAULT_REL_PART_OF
 
+        init_start = time.monotonic()
         self._load(graph_path)
+        logger.info("KG graph load took %.2fs", time.monotonic() - init_start)
+        t = time.monotonic()
         self._load_cultural_mappings(graph_path)
+        logger.info("Cultural mappings load took %.2fs", time.monotonic() - t)
+        t = time.monotonic()
         self._load_embedding_profiles(graph_path)
+        logger.info("Embedding profiles load took %.2fs", time.monotonic() - t)
+        t = time.monotonic()
         self._load_embedding_sidecar(graph_path)
+        logger.info("Embedding sidecar load took %.2fs", time.monotonic() - t)
+        logger.info("KnowledgeLoader init total %.2fs", time.monotonic() - init_start)
 
     def _load(self, path: str) -> None:
         try:
@@ -150,6 +164,9 @@ class KnowledgeLoader:
                 }
             if not self._preferred_substitutions:
                 self._preferred_substitutions = data.get("preferred_substitutions") or []
+            self._demo_preferred_substitutions = list(
+                data.get("demo_preferred_substitutions") or []
+            )
             self._substitution_rules = data.get("substitution_rules") or []
             self._approved_mappings = list(data.get("approved_mappings") or [])
             raw_source_props = data.get("source_property_inference") or {}
@@ -189,9 +206,26 @@ class KnowledgeLoader:
             raw_compound = data.get("compound_label_resolution") or {}
             if isinstance(raw_compound, dict):
                 self._compound_label_config = raw_compound
+            raw_apparel_mappings = data.get("cross_culture_apparel_mappings")
+            if isinstance(raw_apparel_mappings, list):
+                self._cross_culture_apparel_mappings = [
+                    dict(entry) for entry in raw_apparel_mappings if isinstance(entry, dict)
+                ]
             raw_cross_clothing = data.get("cross_culture_clothing") or {}
-            if isinstance(raw_cross_clothing, dict):
+            if isinstance(raw_cross_clothing, dict) and raw_cross_clothing:
                 self._cross_culture_clothing = raw_cross_clothing
+                if not self._cross_culture_apparel_mappings:
+                    self._cross_culture_apparel_mappings = [raw_cross_clothing]
+            raw_reasoning = data.get("reasoning_knowledge") or {}
+            if isinstance(raw_reasoning, dict):
+                self._reasoning_knowledge = raw_reasoning
+            raw_aliases = data.get("label_aliases") or {}
+            if isinstance(raw_aliases, dict):
+                self._label_aliases = {
+                    str(k).strip(): str(v).strip()
+                    for k, v in raw_aliases.items()
+                    if str(k).strip() and str(v).strip()
+                }
             logger.info(
                 "Loaded cultural mappings from file: %d label_to_type, %d preferred_substitutions, "
                 "%d substitution_rules, %d approved_mappings, %d visual overrides.",
@@ -256,7 +290,9 @@ class KnowledgeLoader:
             self._label_graph_embedding_views[label] = views
             view_rows = [views[v] for v in active_views if v in views]
             if view_rows:
-                self._label_graph_embeddings[label] = np.mean(np.stack(view_rows), axis=0).tolist()
+                self._label_graph_embeddings[label] = np.mean(
+                    np.stack(view_rows, axis=0), axis=0
+                ).astype(np.float32)
             loaded += 1
         logger.info(
             "Loaded embedding sidecar for %d nodes (schema=%s).",
@@ -276,9 +312,38 @@ class KnowledgeLoader:
         """Compound-label rules from cultural_mappings.json / graph knowledge."""
         return dict(self._compound_label_config or {})
 
-    def get_cross_culture_clothing(self) -> Dict[str, Any]:
-        """Cross-culture apparel mapping block (e.g. Japan kimono -> India saree)."""
+    def get_cross_culture_apparel_mappings(self) -> List[Dict[str, Any]]:
+        return [dict(entry) for entry in self._cross_culture_apparel_mappings if isinstance(entry, dict)]
+
+    def get_cross_culture_clothing(self, target_culture: str = "") -> Dict[str, Any]:
+        """Apparel mapping block for a target culture (e.g. Japan kimono -> India saree)."""
+        culture_norm = str(target_culture or "").strip().lower()
+        if culture_norm:
+            for entry in self._cross_culture_apparel_mappings:
+                entry_culture = str(entry.get("target_culture") or "").strip().lower()
+                if entry_culture == culture_norm:
+                    return dict(entry)
+        if self._cross_culture_apparel_mappings:
+            return dict(self._cross_culture_apparel_mappings[0])
         return dict(self._cross_culture_clothing or {})
+
+    def get_cross_culture_source_tokens(self) -> Set[str]:
+        tokens: Set[str] = set()
+        for entry in self._cross_culture_apparel_mappings:
+            for token in entry.get("source_tokens") or []:
+                text = str(token).strip().lower()
+                if text:
+                    tokens.add(text)
+        if not tokens and isinstance(self._cross_culture_clothing, dict):
+            for token in self._cross_culture_clothing.get("source_tokens") or []:
+                text = str(token).strip().lower()
+                if text:
+                    tokens.add(text)
+        return tokens
+
+    def get_reasoning_knowledge(self) -> Dict[str, Any]:
+        """Prompt fragments, flag rules, and explicit type cues from cultural_mappings / graph."""
+        return dict(self._reasoning_knowledge or {})
 
     def get_all_labels(self) -> List[str]:
         """Return all unique known labels from graph nodes and mapping keys."""
@@ -356,22 +421,70 @@ class KnowledgeLoader:
                     matched.append(node.label)
         return matched
 
-    def get_preferred_substitution(self, object_label: str, target_culture: str) -> Optional[str]:
-        """Return preferred target_object for (object_label, target_culture) from KB, or None."""
-        approved = self.find_approved_mapping(object_label, target_culture, scene_context="")
-        if approved and approved.get("auto_apply"):
-            target = approved.get("target_element") or approved.get("target_object")
-            return str(target).strip() if target else None
+    def _lookup_preferred_in_entries(
+        self,
+        object_label: str,
+        target_culture: str,
+        entries: List[Dict[str, str]],
+    ) -> Optional[str]:
         obj_lower = (object_label or "").lower()
         culture_lower = (target_culture or "").lower()
-        for entry in self._preferred_substitutions:
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
             if (entry.get("object_label") or "").lower() == obj_lower and (
                 entry.get("target_culture") or ""
             ).lower() == culture_lower:
-                return entry.get("target_object")
+                target = entry.get("target_object")
+                return str(target).strip() if target else None
         return None
 
+    def get_preferred_substitution(
+        self,
+        object_label: str,
+        target_culture: str,
+        *,
+        include_approved: bool = True,
+        include_demo_hints: bool = False,
+    ) -> Optional[str]:
+        """Return a soft ranking hint for (object_label, target_culture), or None."""
+        if include_approved:
+            approved = self.find_approved_mapping(
+                object_label, target_culture, scene_context=""
+            )
+            if approved and approved.get("auto_apply"):
+                target = approved.get("target_element") or approved.get("target_object")
+                if target:
+                    return str(target).strip()
+        preferred = self._lookup_preferred_in_entries(
+            object_label, target_culture, self._preferred_substitutions
+        )
+        if preferred:
+            return preferred
+        if include_demo_hints:
+            return self._lookup_preferred_in_entries(
+                object_label, target_culture, self._demo_preferred_substitutions
+            )
+        return None
+
+    def _legacy_preferred_confidence(self) -> Optional[float]:
+        raw = (self._reasoning_knowledge or {}).get("legacy_preferred_confidence")
+        if raw is None:
+            return None
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            return None
+        return value if value > 0 else None
+
     def _merge_legacy_preferred_into_approved(self) -> None:
+        legacy_confidence = self._legacy_preferred_confidence()
+        if legacy_confidence is None:
+            logger.warning(
+                "legacy_preferred_confidence missing from reasoning_knowledge; "
+                "skipping legacy preferred -> approved merge"
+            )
+            return
         existing = {
             (
                 str(m.get("source_element") or m.get("object_label") or "").lower(),
@@ -401,7 +514,7 @@ class KnowledgeLoader:
                     "review_status": "approved",
                     "auto_apply": True,
                     "risk_level": "low",
-                    "confidence": 0.85,
+                    "confidence": legacy_confidence,
                 }
             )
             existing.add(key)
@@ -987,6 +1100,16 @@ class KnowledgeLoader:
                 self._cultural_types.add(t_type)
 
         # Mappings may be embedded in the graph file (same as countries_graph.json schema)
+        if data.get("label_aliases"):
+            raw_aliases = data.get("label_aliases") or {}
+            if isinstance(raw_aliases, dict):
+                self._label_aliases.update(
+                    {
+                        str(k).strip(): str(v).strip()
+                        for k, v in raw_aliases.items()
+                        if str(k).strip() and str(v).strip()
+                    }
+                )
         if data.get("label_to_type"):
             self._label_to_type = {k.lower(): v for k, v in data["label_to_type"].items()}
         if data.get("preferred_substitutions"):
@@ -1011,11 +1134,27 @@ class KnowledgeLoader:
         )
         if isinstance(raw_compound, dict) and raw_compound:
             self._compound_label_config = raw_compound
+        raw_apparel_mappings = data.get("cross_culture_apparel_mappings") or knowledge_block.get(
+            "cross_culture_apparel_mappings"
+        )
+        if isinstance(raw_apparel_mappings, list):
+            self._cross_culture_apparel_mappings = [
+                dict(entry) for entry in raw_apparel_mappings if isinstance(entry, dict)
+            ]
         raw_cross = data.get("cross_culture_clothing") or knowledge_block.get(
             "cross_culture_clothing"
         )
         if isinstance(raw_cross, dict) and raw_cross:
             self._cross_culture_clothing = raw_cross
+            if not self._cross_culture_apparel_mappings:
+                self._cross_culture_apparel_mappings = [raw_cross]
+        raw_reasoning = (
+            data.get("reasoning_knowledge")
+            or knowledge_block.get("reasoning_knowledge")
+            or {}
+        )
+        if isinstance(raw_reasoning, dict) and raw_reasoning:
+            self._reasoning_knowledge = raw_reasoning
 
         embedding_meta = data.get("embeddings") or {}
         if isinstance(embedding_meta, dict):
@@ -1056,8 +1195,8 @@ class KnowledgeLoader:
         )
 
     def find_node(self, label: str) -> Optional[CulturalNode]:
-        """Find a node by label (case-insensitive)."""
-        label_lower = label.lower()
+        """Find a node by label (case-insensitive), resolving label_aliases first."""
+        label_lower = self.resolve_label_alias(label).lower()
         for node in self.nodes.values():
             if node.get("label", "").lower() == label_lower:
                 return CulturalNode(**node)
@@ -1176,8 +1315,15 @@ class KnowledgeLoader:
         entry = self.get_kb_entry(culture_name)
         return list(entry.sensitivity_notes) if entry else []
 
+    def resolve_label_alias(self, label: str) -> str:
+        """Map pipeline labels (e.g. India Flag) to canonical KG node labels (Indian Flag)."""
+        text = str(label or "").strip()
+        if not text:
+            return text
+        return self._label_aliases.get(text) or self._label_aliases.get(text.lower()) or text
+
     def get_item_by_label(self, label: str, culture_name: Optional[str] = None) -> Optional[Dict[str, Any]]:
-        key = (label or "").strip().lower()
+        key = self.resolve_label_alias(label).strip().lower()
         if not key:
             return None
         for node in self.nodes.values():
@@ -1191,7 +1337,10 @@ class KnowledgeLoader:
         return None
 
     def get_visual_attributes(self, label: str, obj_type: str, culture_name: str = "") -> Dict[str, str]:
-        mapping_attrs = self._visual_attributes_by_label.get(str(label or "").strip())
+        canonical = self.resolve_label_alias(label)
+        mapping_attrs = self._visual_attributes_by_label.get(str(canonical or "").strip())
+        if not mapping_attrs:
+            mapping_attrs = self._visual_attributes_by_label.get(str(label or "").strip())
         if isinstance(mapping_attrs, dict) and all(
             str(mapping_attrs.get(key) or "").strip()
             for key in ("shape", "color", "texture", "context")
@@ -1446,36 +1595,74 @@ class KnowledgeLoader:
         return score / weight_sum
 
     def warmup_embeddings(self, all_labels: List[str]) -> None:
-        """Pre-load graph embeddings and encode any uncached KB labels once."""
+        """
+        Pre-cache label vectors from the graph sidecar.
+
+        Does not load SentenceTransformer unless some labels are missing from the
+        precomputed sidecar (see embedding_lazy_model_load policy).
+        """
         if not all_labels:
             return
-        try:
-            from sentence_transformers import SentenceTransformer
-        except Exception:
-            return
-        try:
-            comp = self._get_runtime_embedding_model()
-            model = comp["model"]
-            label_embs = comp.setdefault("label_embeddings", {})
-            for lb in all_labels:
-                if lb in label_embs:
-                    continue
-                key = str(lb).strip().lower()
-                if key in self._label_graph_embeddings:
-                    import numpy as np
+        import numpy as np
 
-                    label_embs[lb] = np.array(self._label_graph_embeddings[key], dtype=float)
-                    continue
-                vec = self._embedding_vector_for_label(lb, model)
-                if vec is not None:
-                    label_embs[lb] = vec
+        start = time.monotonic()
+        if self._embedding_components is None:
+            self._embedding_components = {
+                "model": None,
+                "label_embeddings": {},
+                "label_view_embeddings": {},
+                "text_embeddings": {},
+            }
+        label_embs = self._embedding_components.setdefault("label_embeddings", {})
+        missing_labels: List[str] = []
+        from_graph = 0
+        for lb in all_labels:
+            if lb in label_embs:
+                continue
+            key = str(lb).strip().lower()
+            graph_vec = self._label_graph_embeddings.get(key)
+            if graph_vec is not None:
+                label_embs[lb] = np.asarray(graph_vec, dtype=float)
+                from_graph += 1
+                continue
+            missing_labels.append(lb)
+
+        lazy_model = True
+        try:
+            from src.reasoning.policy_config import get_policy_bool
+
+            lazy_model = get_policy_bool("embedding_lazy_model_load")
+        except KeyError:
+            pass
+
+        encoded_runtime = 0
+        if missing_labels and not lazy_model:
+            try:
+                comp = self._get_runtime_embedding_model()
+                model = comp["model"]
+                for lb in missing_labels:
+                    vec = self._embedding_vector_for_label(lb, model)
+                    if vec is not None:
+                        label_embs[lb] = vec
+                        encoded_runtime += 1
+            except Exception as exc:
+                logger.warning("Embedding warmup (runtime encode) failed: %s", exc)
+        elif missing_labels and lazy_model:
             logger.info(
-                "Embedding warmup complete: %d labels cached (%d from graph)",
-                len(label_embs),
-                len(self._label_graph_embeddings),
+                "Embedding warmup skipped runtime encode for %d labels not in sidecar "
+                "(lazy model load; encode on first ranking call).",
+                len(missing_labels),
             )
-        except Exception as exc:
-            logger.warning("Embedding warmup failed: %s", exc)
+
+        logger.info(
+            "Embedding warmup complete in %.2fs: %d cached (%d from sidecar, %d runtime-encoded, "
+            "%d sidecar labels available)",
+            time.monotonic() - start,
+            len(label_embs),
+            from_graph,
+            encoded_runtime,
+            len(self._label_graph_embeddings),
+        )
 
     def rank_candidates_by_embedding(
         self,

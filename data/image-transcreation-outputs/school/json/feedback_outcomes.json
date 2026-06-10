@@ -1,0 +1,23 @@
+[
+  {
+    "input": "School.jfif",
+    "selected": [
+      "Kurta",
+      "Qutub Minar",
+      "Hindi",
+      "Marathi bookstall Dadar plaza",
+      "Urdu storefront Jama lane poetry books stacked dust aroma"
+    ],
+    "score": 0.0
+  },
+  {
+    "input": "Ham_Burger.jfif",
+    "selected": [
+      "Vada Pav",
+      "Vada Pav",
+      "Vada Pav",
+      "Pani Puri"
+    ],
+    "score": 0.0
+  }
+]

@@ -11,6 +11,14 @@ def test_strip_prompt_echo_removes_prompt_prefix():
 
 def test_generation_validation_rejects_prompt_echo():
     summarizer = SceneSummarizer.__new__(SceneSummarizer)
+    summarizer.prompt_config = {
+        "invalid_generation_terms": [
+            "answer briefly",
+            "describe this scene",
+            "what is the",
+            "main activity",
+        ],
+    }
 
     assert not summarizer._is_valid_generation(
         "What is the setting or location type in this scene? Answer briefly.",

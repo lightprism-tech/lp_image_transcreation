@@ -952,25 +952,52 @@ def generate_knowledge_graph():
                 output_data["compound_label_resolution"] = mappings["compound_label_resolution"]
                 if isinstance(graph_knowledge, dict):
                     graph_knowledge["compound_label_resolution"] = mappings["compound_label_resolution"]
-            if mappings.get("cross_culture_clothing"):
-                output_data["cross_culture_clothing"] = mappings["cross_culture_clothing"]
+            apparel_mappings = mappings.get("cross_culture_apparel_mappings")
+            if isinstance(apparel_mappings, list) and apparel_mappings:
+                output_data["cross_culture_apparel_mappings"] = apparel_mappings
                 if isinstance(graph_knowledge, dict):
-                    graph_knowledge["cross_culture_clothing"] = mappings["cross_culture_clothing"]
+                    graph_knowledge["cross_culture_apparel_mappings"] = apparel_mappings
+            elif mappings.get("cross_culture_clothing"):
+                legacy = mappings["cross_culture_clothing"]
+                output_data["cross_culture_clothing"] = legacy
+                if isinstance(graph_knowledge, dict):
+                    graph_knowledge["cross_culture_clothing"] = legacy
+            if mappings.get("label_aliases"):
+                output_data["label_aliases"] = mappings["label_aliases"]
+            if mappings.get("reasoning_knowledge"):
+                output_data["reasoning_knowledge"] = mappings["reasoning_knowledge"]
+                if isinstance(graph_knowledge, dict):
+                    graph_knowledge["reasoning_knowledge"] = mappings["reasoning_knowledge"]
+            if mappings.get("scene_inference"):
+                output_data["scene_inference"] = mappings["scene_inference"]
+            if mappings.get("visual_inference"):
+                output_data["visual_inference"] = mappings["visual_inference"]
+            if mappings.get("culture_avoid"):
+                output_data["culture_avoid"] = mappings["culture_avoid"]
             visual_by_label = mappings.get("visual_attributes_by_label") or {}
+            label_aliases = mappings.get("label_aliases") or {}
             label_to_node = {
                 str(n.get("label") or "").strip().lower(): n
                 for n in nodes_dict.values()
                 if str(n.get("label") or "").strip()
             }
+            merged_visual = 0
             for label, attrs in visual_by_label.items():
                 if not isinstance(attrs, dict):
                     continue
-                node = label_to_node.get(str(label).strip().lower())
-                if node is not None:
-                    node["visual_attributes"] = attrs
+                lookup_labels = [str(label).strip()]
+                alias = label_aliases.get(lookup_labels[0]) if isinstance(label_aliases, dict) else None
+                if alias:
+                    lookup_labels.append(str(alias).strip())
+                for lookup in lookup_labels:
+                    node = label_to_node.get(lookup.lower())
+                    if node is not None:
+                        node["visual_attributes"] = attrs
+                        merged_visual += 1
+                        break
             logger.info(
                 "Merged cultural_mappings.json into graph output (%d visual overrides).",
-                len(visual_by_label),
+                merged_visual,
             )
         except (OSError, json.JSONDecodeError) as exc:
             logger.warning("Could not merge cultural_mappings.json: %s", exc)
@@ -1043,6 +1070,16 @@ def generate_knowledge_graph():
     logger.info("  - JSONL: %s", output_file_jsonl)
     logger.info("Total Nodes: %s", len(nodes))
     logger.info("Total Edges: %s", len(edges))
+
+    try:
+        script_dir = os.path.dirname(__file__)
+        if script_dir not in sys.path:
+            sys.path.insert(0, script_dir)
+        from flag_clip_prompts_builder import write_flag_clip_prompts
+
+        write_flag_clip_prompts()
+    except Exception as exc:
+        logger.warning("Could not regenerate flag_clip_prompts.json: %s", exc)
 
 
 if __name__ == "__main__":

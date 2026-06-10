@@ -14,6 +14,11 @@ from src.reasoning.engine import (
     _dedupe_transformations_by_original,
     _ground_llm_target_to_kb,
     _reasoning_strategy,
+    _build_catalog_reference_block,
+    _target_in_kb_catalog,
+    _enforce_catalog_grounded_target,
+    _kg_first_approved_mapping_mode,
+    _expand_kg_first_candidate_pool,
     _is_human_subject,
     _validate_reasoning_for_object,
     _reconcile_preservations_and_transformations,
@@ -393,13 +398,155 @@ def test_normalize_reasoning_result_prefers_unused_candidate():
     assert result["target_object"] == "Biryani"
 
 
-def test_reasoning_strategy_defaults_to_kg_first():
-    assert _reasoning_strategy() == "kg_first"
+def test_reasoning_strategy_defaults_to_llm_first():
+    assert _reasoning_strategy() == "llm_first"
 
 
 @patch("src.reasoning.engine.get_policy", return_value="invalid_strategy")
-def test_reasoning_strategy_invalid_value_falls_back_to_kg_first(mock_get_policy):
-    assert _reasoning_strategy() == "kg_first"
+def test_reasoning_strategy_invalid_value_falls_back_to_llm_first(mock_get_policy):
+    assert _reasoning_strategy() == "llm_first"
+
+
+def test_build_catalog_reference_block_lists_candidates():
+    block = _build_catalog_reference_block(["Samosa", "Vada Pav", "Dosa"])
+    assert "Samosa" in block
+    assert "catalog reference" in block.lower()
+
+
+def test_target_in_kb_catalog_accepts_graph_node():
+    loader = MagicMock()
+    loader.find_node.return_value = MagicMock(label="Samosa")
+    assert _target_in_kb_catalog("Samosa", loader, "FOOD", "India") is True
+
+
+def test_enforce_catalog_grounded_target_rejects_unknown_label():
+    loader = MagicMock()
+    loader.find_node.return_value = None
+    loader.get_nodes_by_type_and_culture.return_value = []
+    with pytest.raises(ValueError, match="Non-KG target"):
+        _enforce_catalog_grounded_target(
+            action="transform",
+            target="Not In Catalog",
+            kg_loader=loader,
+            obj_type="FOOD",
+            target_culture="India",
+        )
+
+
+def test_kg_first_approved_mapping_mode_defaults_to_candidate_boost():
+    assert _kg_first_approved_mapping_mode() == "candidate_boost"
+
+
+def test_expand_kg_first_candidate_pool_adds_catalog_fallbacks():
+    loader = MagicMock()
+    loader.get_nodes_by_type_and_culture.return_value = [
+        MagicMock(label="Samosa"),
+        MagicMock(label="Vada Pav"),
+        MagicMock(label="Dosa"),
+        MagicMock(label="Idli"),
+        MagicMock(label="Chapati"),
+    ]
+    expanded = _expand_kg_first_candidate_pool(
+        ["Biryani"],
+        kg_loader=loader,
+        obj_type="FOOD",
+        target_culture="India",
+    )
+    assert len(expanded) >= 5
+    assert expanded[0] == "Biryani"
+
+
+def test_kg_first_object_reasoning_uses_candidate_boost_not_short_circuit():
+    engine = CulturalReasoningEngine.__new__(CulturalReasoningEngine)
+    engine.kg_loader = MagicMock()
+    engine.llm_client = MagicMock()
+    engine.debug_plan = False
+    engine.strict_mode = False
+    engine._debug_trace = {"raw_plan": [], "normalized_plan": [], "kg_selections": []}
+    engine._resolve_approved_mapping_transform = MagicMock(
+        return_value={
+            "action": "transform",
+            "target_object": "Vada Pav",
+            "rationale": "approved",
+            "confidence": 0.9,
+        }
+    )
+    engine._collect_kb_candidate_pool = MagicMock(return_value=(["Samosa", "Vada Pav"], []))
+    engine._construct_prompt = MagicMock(return_value="prompt")
+    engine.llm_client.generate_reasoning.return_value = {
+        "action": "transform",
+        "target_object": "Samosa",
+        "rationale": "better scene fit",
+        "confidence": 0.8,
+    }
+
+    with patch("src.reasoning.engine._kg_first_approved_mapping_mode", return_value="candidate_boost"):
+        result, candidates, _ = engine._run_kg_first_object_reasoning(
+            obj={"label": "burger"},
+            obj_label="burger",
+            source_obj_label="burger",
+            obj_type="FOOD",
+            source_culture="USA",
+            target_culture="India",
+            grounded_hint=None,
+            avoid_list=[],
+            scene_context="street food",
+            used_targets=set(),
+            has_local_edit_region=True,
+            context="street food scene",
+            style_priors=None,
+            sensitivity_notes=[],
+        )
+
+    engine._resolve_approved_mapping_transform.assert_not_called()
+    assert result["target_object"] == "Samosa"
+    assert candidates == ["Samosa", "Vada Pav"]
+
+
+def test_llm_first_object_reasoning_skips_approved_mapping_short_circuit():
+    engine = CulturalReasoningEngine.__new__(CulturalReasoningEngine)
+    engine.kg_loader = MagicMock()
+    engine.llm_client = MagicMock()
+    engine.debug_plan = False
+    engine.strict_mode = False
+    engine._debug_trace = {"raw_plan": [], "normalized_plan": [], "kg_selections": []}
+    engine._resolve_approved_mapping_transform = MagicMock(
+        return_value={
+            "action": "transform",
+            "target_object": "Vada Pav",
+            "rationale": "approved",
+            "confidence": 0.9,
+        }
+    )
+    engine._collect_kb_candidate_pool = MagicMock(return_value=(["Samosa", "Vada Pav"], []))
+    engine._construct_prompt = MagicMock(return_value="prompt")
+    engine.llm_client.generate_reasoning.return_value = {
+        "action": "preserve",
+        "target_object": "burger",
+        "rationale": "keep",
+        "confidence": 0.4,
+    }
+
+    result, candidates, _ = engine._run_llm_first_object_reasoning(
+        obj={"label": "burger"},
+        obj_label="burger",
+        source_obj_label="burger",
+        obj_type="FOOD",
+        source_culture="USA",
+        target_culture="India",
+        grounded_hint=None,
+        avoid_list=[],
+        scene_context="street food",
+        used_targets=set(),
+        has_local_edit_region=True,
+        context="street food scene",
+        style_priors=None,
+        sensitivity_notes=[],
+    )
+
+    engine._resolve_approved_mapping_transform.assert_not_called()
+    assert result is not None
+    assert candidates == ["Samosa", "Vada Pav"]
 
 
 def test_ground_llm_target_to_kb_maps_fuzzy_llm_name():
@@ -414,13 +561,22 @@ def test_ground_llm_target_to_kb_maps_fuzzy_llm_name():
     assert grounded == "Taj Mahal"
 
 
-def test_infer_type_from_label_cues_maps_building_to_landmark():
+def test_infer_type_from_label_cues_maps_building_to_landmark(project_root):
+    from src.reasoning.knowledge_loader import KnowledgeLoader
+
+    kg_path = project_root / "data" / "knowledge_base" / "countries_graph.json"
+    if not kg_path.is_file():
+        pytest.skip("countries_graph.json not generated")
+    loader = KnowledgeLoader(str(kg_path))
     obj = {
         "label": "illustration_japanese_building",
         "caption": "illustration of a japanese building with a tree",
         "semantic_type": "symbol",
     }
-    assert _infer_type_from_label_cues(obj, "illustration_japanese_building") == "LANDMARK"
+    assert (
+        _infer_type_from_label_cues(obj, "illustration_japanese_building", loader)
+        == "LANDMARK"
+    )
 
 
 def test_infer_cultural_type_from_kb_signals_ignores_stopword_food_matches():
@@ -650,9 +806,29 @@ def test_types_allow_transform_enforces_compatibility_matrix():
     assert _types_allow_transform("FOOD", "FOOD") is True
 
 
-def test_infer_type_from_label_cues_maps_ghost_and_bear():
-    assert _infer_type_from_label_cues({"label": "araffe_inflatable_ghost"}, "araffe_inflatable_ghost") == "SYMBOL"
-    assert _infer_type_from_label_cues({"label": "white_polar_bear"}, "white_polar_bear") == "SYMBOL"
+def test_infer_type_from_label_cues_maps_ghost_and_bear(project_root):
+    from src.reasoning.knowledge_loader import KnowledgeLoader
+
+    kg_path = project_root / "data" / "knowledge_base" / "countries_graph.json"
+    if not kg_path.is_file():
+        pytest.skip("countries_graph.json not generated")
+    loader = KnowledgeLoader(str(kg_path))
+    assert (
+        _infer_type_from_label_cues(
+            {"label": "araffe_inflatable_ghost"},
+            "araffe_inflatable_ghost",
+            loader,
+        )
+        == "SYMBOL"
+    )
+    assert (
+        _infer_type_from_label_cues(
+            {"label": "white_polar_bear"},
+            "white_polar_bear",
+            loader,
+        )
+        == "ANIMAL"
+    )
 
 
 def test_dedupe_transformations_by_original():
@@ -694,6 +870,8 @@ class TestFlagDirectSubstitution:
         engine.kg_loader.get_style_priors.return_value = {}
         engine.kg_loader.get_sensitivity_notes.return_value = []
         engine.kg_loader.get_all_labels.return_value = []
+        engine.kg_loader.get_visual_attributes.return_value = {}
+        engine.kg_loader.resolve_label_alias = lambda label: label
         engine._type_token_index = {}
         engine.llm_client = MagicMock()
         engine.debug_plan = False

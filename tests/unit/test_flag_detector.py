@@ -12,20 +12,74 @@ import numpy as np
 import pytest
 
 # Save original sys.modules state for keys we will temporarily stub
-_STUBS = ["perception", "perception.config", "perception.config.settings"]
+_STUBS = [
+    "perception",
+    "perception.config",
+    "perception.config.settings",
+    "perception.config.policy_config",
+    "perception.config.flag_prompts",
+]
 _saved_modules = {k: sys.modules.get(k) for k in _STUBS}
 
 # Ensure perception.config and settings are stubbed before loading flag_detector
 _perception_pkg = ModuleType("perception")
 _perception_pkg.__path__ = []
 _cfg_pkg = ModuleType("perception.config")
+_cfg_pkg.__path__ = []
 _settings_stub = MagicMock()
 _settings_stub.CLIP_MODEL_NAME = "test-clip"
 _settings_stub.FLAG_DETECTOR_CONFIG = {}
 _cfg_pkg.settings = _settings_stub
+
+_policy_stub = ModuleType("perception.config.policy_config")
+
+
+def _flag_cfg():
+    raw = _settings_stub.FLAG_DETECTOR_CONFIG
+    return dict(raw) if isinstance(raw, dict) else {}
+
+
+def _cfg_bool(cfg, key):
+    value = cfg[key]
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in ("true", "1", "yes")
+
+
+_policy_stub.flag_detector_cfg = _flag_cfg
+_policy_stub.cfg_bool = _cfg_bool
+_policy_stub.cfg_float = lambda cfg, key: float(cfg[key])
+_policy_stub.cfg_int = lambda cfg, key: int(cfg[key])
+
+_prompts_stub = ModuleType("perception.config.flag_prompts")
+
+
+class _TestFlagClipPrompts:
+    presence_prompts = [
+        "a national country flag",
+        "food on a table without any flags",
+    ]
+    region_presence_prompts = [
+        "a national flag on a pole or attached to a surface",
+        "a random object that is not a flag",
+    ]
+    country_prompts = {
+        "United States": "the flag of the United States of America with stars and stripes",
+        "India": "the flag of India with saffron white green and Ashoka Chakra",
+        "Japan": "the flag of Japan with a red circle on white",
+        "France": "the flag of France blue white red vertical stripes",
+        "Italy": "the flag of Italy green white red vertical stripes",
+    }
+
+
+_prompts_stub.FlagClipPrompts = _TestFlagClipPrompts
+_prompts_stub.load_flag_clip_prompts = lambda cfg=None, reload=False: _TestFlagClipPrompts()
+
 sys.modules["perception"] = _perception_pkg
 sys.modules["perception.config"] = _cfg_pkg
 sys.modules["perception.config.settings"] = _settings_stub
+sys.modules["perception.config.policy_config"] = _policy_stub
+sys.modules["perception.config.flag_prompts"] = _prompts_stub
 
 # Load flag_detector.py bypassing __init__.py
 _module_path = os.path.normpath(os.path.join(
@@ -36,16 +90,16 @@ _spec = importlib.util.spec_from_file_location(
     submodule_search_locations=[],
 )
 _flag_mod = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_flag_mod)
+try:
+    _spec.loader.exec_module(_flag_mod)
+finally:
+    for _key, _orig in _saved_modules.items():
+        if _orig is None:
+            sys.modules.pop(_key, None)
+        else:
+            sys.modules[_key] = _orig
 
 FlagDetector = _flag_mod.FlagDetector
-
-# Restore sys.modules to avoid breaking other test files
-for _key, _orig in _saved_modules.items():
-    if _orig is None:
-        sys.modules.pop(_key, None)
-    else:
-        sys.modules[_key] = _orig
 
 
 @pytest.fixture
@@ -56,6 +110,7 @@ def detector():
     _settings_stub.FLAG_DETECTOR_CONFIG = {
         "enabled": True,
         "presence_threshold": 0.72,
+        "presence_relaxed_ratio": 0.85,
         "country_threshold": 0.25,
         "image_level_threshold": 0.55,
         "max_flags": 3,
@@ -161,7 +216,18 @@ class TestDisabled:
     def test_disabled_returns_empty(self):
         orig_load = FlagDetector._load_clip
         FlagDetector._load_clip = lambda self: None
-        _settings_stub.FLAG_DETECTOR_CONFIG = {"enabled": False}
+        _settings_stub.FLAG_DETECTOR_CONFIG = {
+            "enabled": False,
+            "presence_threshold": 0.72,
+            "presence_relaxed_ratio": 0.85,
+            "country_threshold": 0.25,
+            "image_level_threshold": 0.55,
+            "max_flags": 3,
+            "grid_scan_enabled": True,
+            "grid_tiles": 4,
+            "grid_min_tile_px": 120,
+            "merge_iou": 0.3,
+        }
         det = FlagDetector()
         result = det.detect(np.zeros((100, 100, 3), dtype=np.uint8))
         assert result == []

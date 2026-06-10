@@ -47,9 +47,12 @@ def _make_mock_model():
 
 class TestWarmupEmbeddings:
     def test_warmup_creates_cache(self, loader):
-        mock_model = _make_mock_model()
-        with patch.dict("sys.modules", {"sentence_transformers": MagicMock(SentenceTransformer=MagicMock(return_value=mock_model))}):
-            loader.warmup_embeddings(["Vada Pav", "Dosa", "Samosa"])
+        loader._label_graph_embeddings = {
+            "vada pav": np.random.rand(384),
+            "dosa": np.random.rand(384),
+            "samosa": np.random.rand(384),
+        }
+        loader.warmup_embeddings(["Vada Pav", "Dosa", "Samosa"])
 
         assert loader._embedding_components is not None
         label_embs = loader._embedding_components["label_embeddings"]
@@ -94,23 +97,20 @@ class TestRankCandidatesByEmbedding:
         assert result[0] == "A"
 
     def test_cached_candidates_not_re_encoded(self, loader):
-        mock_model = MagicMock()
-        c_emb = np.random.rand(2, 3)
-        q_emb1 = np.random.rand(1, 3)
-        q_emb2 = np.random.rand(1, 3)
-        mock_model.encode = MagicMock(side_effect=[c_emb, q_emb1, q_emb2])
+        loader._label_graph_embeddings = {
+            "x": np.array([1.0, 0.0, 0.0]),
+            "y": np.array([0.0, 1.0, 0.0]),
+        }
+        loader.warmup_embeddings(["X", "Y"])
+        label_embs = loader._embedding_components["label_embeddings"]
+        cached_count = len(label_embs)
 
-        st_mod = MagicMock(SentenceTransformer=MagicMock(return_value=mock_model))
-        sk_mod = MagicMock()
-        sk_mod.cosine_similarity = pytest.importorskip("sklearn.metrics.pairwise").cosine_similarity
+        loader.rank_candidates_by_embedding("q1", ["X", "Y"])
+        loader.rank_candidates_by_embedding("q2", ["X", "Y"])
 
-        with patch.dict("sys.modules", {"sentence_transformers": st_mod, "sklearn.metrics.pairwise": sk_mod}):
-            loader.warmup_embeddings(["X", "Y"])
-            loader.rank_candidates_by_embedding("q1", ["X", "Y"])
-            loader.rank_candidates_by_embedding("q2", ["X", "Y"])
-
-        # Multi-view warmup encodes three passages per label; each query encodes once.
-        assert mock_model.encode.call_count >= 4
+        assert len(loader._embedding_components["label_embeddings"]) == cached_count
+        assert "X" in label_embs
+        assert "Y" in label_embs
 
     def test_empty_query(self, loader):
         result = loader.rank_candidates_by_embedding("", ["A", "B"])

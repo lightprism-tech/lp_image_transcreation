@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock, patch
 
+from tests.conftest import configure_kg_loader_hybrid_mocks
 from src.reasoning.engine import CulturalReasoningEngine
 from src.reasoning.schemas import ReasoningInput
 
@@ -26,6 +27,7 @@ def _engine(tmp_path):
             "confidence": 0.9,
             "rationale": "Use a culturally relevant sport.",
         }
+        configure_kg_loader_hybrid_mocks(engine.kg_loader)
         return engine
 
 

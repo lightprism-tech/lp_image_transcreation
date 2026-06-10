@@ -76,7 +76,7 @@ Documented before/after samples: [README.md](../../README.md#examples).
 | Detect objects   | YOLOv8x             |
 | Open-vocabulary  | OWL-ViT / OWLv2     |
 | Flag detection   | CLIP (zero-shot)    |
-| Scene captioning | BLIP                |
+| Scene captioning | BLIP (`settings.yaml` → `models.blip`; override with `BLIP_MODEL` in `.env`) |
 | Semantic cues    | CLIP                |
 | OCR              | PaddleOCR           |
 | Segmentation     | SAM (box-prompted)  |
@@ -84,7 +84,7 @@ Documented before/after samples: [README.md](../../README.md#examples).
 ## Operational notes
 
 - First run may be slow due to model downloads.
-- Debug images are enabled by default and written to `data/output/debug/`.
+- Debug images (when enabled) write to `data/output/<run-name>/debug/` (`settings.yaml` → `output.save_debug_images`).
 - Warmup can be toggled in `config/settings.yaml` (`enable_model_warmup`) to reduce first-image latency spikes.
 - Additional toggles in `config/settings.yaml`:
   - `pipeline.enable_flag_detection` / `flag_detector.enabled`

@@ -1,12 +1,39 @@
 # Knowledge Graph Data
 
-This document describes the knowledge graph used in **Stage 2 (Reasoning)** to ground LLM suggestions and supply substitute candidates, avoid lists, and visual attributes for Stage 3.
+The knowledge graph powers **Stage 2 (Reasoning)**: substitute candidates, avoid lists, and `visual_attributes` for Stage 3.
 
-**How the graph is used in reasoning:** [REASONING.md](REASONING.md) (LLM-first grounding, type inference, configuration).
+**Reasoning behavior:** [REASONING.md](REASONING.md) · **Examples:** [README.md#examples](../README.md#examples) · **Design deep-dive:** [HYBRID_KG_IMPLEMENTATION.md](HYBRID_KG_IMPLEMENTATION.md)
 
-**Worked pipeline examples** (India target, KB-grounded substitutes): [README.md#examples](../README.md#examples) — e.g. Statue of Liberty → Tirupati Balaji idol in `statue_of_liberty_stage2_reasoning.json`.
+## When to regenerate
 
-## Dataset Overview
+**Normal runs:** use the bundled `data/knowledge_base/countries_graph.json` — no rebuild required.
+
+| What you changed | Action |
+|------------------|--------|
+| `cultural_mappings.json` only | Re-run pipeline with `--no-cache` (runtime sidecar; no generator) |
+| `scripts/knowledge_graph/countries.json`, `transcreation_supplement.json`, `concept_properties.json`, or `embedding_profiles.json` | `python scripts/knowledge_graph/generator.py`, then pipeline with `--no-cache` |
+
+Fast rebuild (graph structure only, skip embedding vectors):
+
+```bash
+# Linux/macOS: export KG_SKIP_EMBEDDINGS=1
+# Windows: $env:KG_SKIP_EMBEDDINGS = "1"
+python scripts/knowledge_graph/generator.py
+```
+
+## Artifacts (`data/knowledge_base/`)
+
+| File | Role |
+|------|------|
+| `countries_graph.json` | Main graph (tracked; Stage 2 `--kg` default) |
+| `cultural_mappings.json` | Sidecar rules (tracked; loaded at runtime) |
+| `flag_clip_prompts.json` | Stage 1 CLIP flag prompts (generated) |
+| `embedding_profiles.json` | Multi-view embedding text (copied on build) |
+| `countries_graph_embeddings.npz` | Embedding vectors (generated; gitignored) |
+| `countries_graph_embeddings.meta.json` | Sidecar index (generated; gitignored) |
+| `countries_graph.jsonl` | Line-delimited export (generated; gitignored) |
+
+## Dataset overview
 
 The graph merges **countries** (`COUNTRY`), **culture scopes** (`CULTURE`, nested via `PART_OF`), and typed **concept nodes** (e.g. `FOOD`, `SPORT`; linked with `ASSOCIATED_WITH`). Node and edge totals change when `countries.json` is edited; run the generator and open `countries_graph.json` for current counts.
 
@@ -47,7 +74,7 @@ After one JSON object per **node** and per **edge**, the file ends with one line
 
 ## Data Generation
 
-The data is generated using a Python script that contains hardcoded cultural attributes for each country.
+The data is generated from curated source JSON (`countries.json`, `concept_properties.json`, `transcreation_supplement.json`, `embedding_profiles.json`) merged with `cultural_mappings.json` policy — not from inline Python literals.
 
 ### Script location
 - **`scripts/knowledge_graph/generator.py`** – generation script
@@ -70,13 +97,6 @@ File: **`data/knowledge_base/cultural_mappings.json`**
 - `culture_avoid` – extra avoid-list strings per target culture
 
 The generator merges `label_to_type`, `preferred_substitutions`, and visual overrides from `cultural_mappings.json` into `countries_graph.json`. Stage 2 also loads the standalone mappings file at runtime for rules that should apply without regenerating the graph.
-
-### Usage
-From the project root:
-
-```bash
-python scripts/knowledge_graph/generator.py
-```
 
 Build-time defaults (embedding model, view names, relation types, property-scoring thresholds) live in
 [`scripts/knowledge_graph/kg_config.yaml`](../scripts/knowledge_graph/kg_config.yaml). The generator

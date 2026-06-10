@@ -4,16 +4,15 @@ Short- and medium-term improvements for code quality, performance, usability, an
 
 ---
 
-## Recently addressed (documented in May 2026)
+## Recently addressed (2026)
 
-- **KG-first reasoning** with hybrid candidate ranking (`policy.reasoning_strategy`, [REASONING.md](REASONING.md)).
+- **LLM-first reasoning** (default) with KB grounding; optional **`kg_first`** candidate-list mode ([REASONING.md](REASONING.md)).
+- **Flag transcreation** — CLIP detection + KB `flag_substitution` fast path ([FLAG_TRANSCREATION.md](FLAG_TRANSCREATION.md)).
+- **Edit-region refinement** — SAM/GrabCut bboxes, placement/size metadata for Stage 3.
 - **Signal resolver** and **`cultural_mappings.json`** for dynamic type/substitution rules.
-- **Flag detection** (CLIP zero-shot) and **cross-class NMS** in Stage 1.
-- **Parallel LLM reasoning** and **scene-object NMS dedup** in Stage 2.
-- **Parallel inpaint batches** in Stage 3 (`REALIZATION_MAX_WORKERS`).
-- **Type inference** via `type_label_cues`, stopword filtering, and semantic-type fallback.
-- **Stage 3 artifact gate** tunable via `realization_config.json` / `REALIZATION_*` env.
-- Full pipeline CLI, `--no-cache`, infographic `region_replace`, and **batch dataset runner** (`scripts/run_dataset_batch.py`).
+- **Parallel LLM reasoning**, scene-object NMS, and **parallel inpaint batches**.
+- **Stage 3** artifact gate, optional LLM prompt refinement, flag-specific inpaint prompts.
+- Full pipeline CLI, `--no-cache`, infographic `region_replace`, batch runner (`scripts/run_dataset_batch.py`).
 
 ---
 

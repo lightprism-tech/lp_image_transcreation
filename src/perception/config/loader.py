@@ -146,6 +146,10 @@ def load_settings(config_path: Path | None = None) -> "Settings":
         "fallback_actionable_classes",
         [],
     )
+    SAM_BBOX_SYNC_CONFIG: dict = pipeline_cfg.get("sam_bbox_sync", {})
+    PIPELINE_CONFIG: dict = pipeline_cfg
+    OUTPUT_CONFIG: dict = output_cfg
+    SAM_SEGMENTATION_CONFIG: dict = sam_cfg
     yolo_cfg = detectors_cfg.get("yolo", {})
     yolo_sup_cfg = yolo_cfg.get("supplemental", {})
     hybrid_cfg = detectors_cfg.get("hybrid", {})
@@ -251,6 +255,10 @@ def load_settings(config_path: Path | None = None) -> "Settings":
         BATCH_SIZE=BATCH_SIZE,
         OBJECT_TEXT_LINK_MIN_IOU=OBJECT_TEXT_LINK_MIN_IOU,
         FALLBACK_ACTIONABLE_CLASSES=FALLBACK_ACTIONABLE_CLASSES,
+        SAM_BBOX_SYNC_CONFIG=SAM_BBOX_SYNC_CONFIG,
+        PIPELINE_CONFIG=PIPELINE_CONFIG,
+        OUTPUT_CONFIG=OUTPUT_CONFIG,
+        SAM_SEGMENTATION_CONFIG=SAM_SEGMENTATION_CONFIG,
         YOLO_IOU_THRESHOLD=YOLO_IOU_THRESHOLD,
         YOLO_IMAGE_SIZE=YOLO_IMAGE_SIZE,
         YOLO_MAX_DET=YOLO_MAX_DET,

@@ -3,6 +3,8 @@
 **A Structured Pipeline for Context-Aware Image Transcreation**  
 *Research-backed approach to culturally faithful visual adaptation*
 
+**Running the pipeline:** [README.md](../README.md) · [QUICKSTART.md](QUICKSTART.md) · [REASONING.md](REASONING.md)
+
 ---
 
 ## Table of Contents
@@ -108,6 +110,19 @@ graph TD
     style I fill:#f5e1ff
 ```
 
+### Implementation stage mapping
+
+The shipped pipeline implements the research flow as **three runtime stages** (`src/main.py`):
+
+| Research stage (this doc) | Runtime stage | Module / artifact |
+|---------------------------|---------------|-------------------|
+| 1. Context extraction | **Stage 1 — Perception** | `src/perception/` → `*_stage1_perception.json` |
+| 2. Cultural reasoning + 3. Edit-plan JSON | **Stage 2 — Reasoning** | `src/reasoning/` → `*_stage2_reasoning.json` (`edit_plan`, `edit_text`, …) |
+| 4. Visual realization | **Stage 3 — Realization** | `src/realization/` → `*_stage3_realized.png` |
+| 5. Verification | **Planned** | Partial coverage via Stage 3 artifact/text gates; see [FUTURE_SCOPE.md](FUTURE_SCOPE.md) |
+
+Sections below retain research numbering where useful; look for **Implementation note** callouts.
+
 ### Design Principles
 
 1. **Modularity**: Each stage has clear inputs/outputs and can be debugged independently
@@ -128,7 +143,7 @@ graph TD
 
 #### Objects and Attributes
 - Detect objects with bounding boxes (YOLOv8)
-- Extract visual attributes (BLIP-2 captions)
+- Extract visual attributes (BLIP captions on object crops)
 - Identify culturally salient classes: food, clothing, architecture, symbols
 - Mark anchor objects that must not drift: faces, bodies, key props
 
@@ -184,7 +199,7 @@ The Stage 1 pipeline is currently implemented with the following production-grad
 | **Open-vocabulary** | **OWL-ViT / OWLv2** | Configurable detector for classes outside COCO |
 | **Flag detection** | **CLIP** | Zero-shot national flags; grid scan + object regions; deduped (`flag_detector` in settings) |
 | **Cross-class NMS** | IoU merge | Collapses overlapping boxes from multiple detectors before JSON build |
-| **Captioning** | **BLIP** | `Salesforce/blip-image-captioning-large` (configurable) for dense semantic captioning of cropped object regions |
+| **Captioning** | **BLIP** | Default `Salesforce/blip-image-captioning-base` in `settings.yaml`; override with `BLIP_MODEL` (e.g. `blip-image-captioning-large`) for dense semantic captioning of cropped object regions |
 | **Classification** | **CLIP** | `openai/clip-vit-large-patch14` for zero-shot scene categorization |
 | **OCR** | **PaddleOCR** | PP-OCRv4 (English) with angle classification. GPU acceleration optional. |
 | **Device Support** | CPU / CUDA | Optimized for CPU inference (ONNX/OpenVINO ready) but supports CUDA if available |
@@ -197,7 +212,7 @@ The pipeline enforces a strict data separation policy:
 project_root/
 ├── data/
 │   ├── input/                  # Valid image sources (.jpg, .png, .webp)
-│   │   └── samples/            # Sample images (e.g. testing_image.jpg)
+│   │   └── samples/            # Sample images (e.g. statue_of_liberty.jpg, DataSet/Lifestyle/School.png)
 │   ├── knowledge_base/         # countries_graph.*, cultural_mappings.json
 │   └── output/
 │       ├── debug/              # Visualizations (BBox overlays)
@@ -212,7 +227,7 @@ project_root/
             └── scene_schema.json   # Validates full scene output
 ```
 
-**Note:** The pipeline does **not** save JSON to disk by default to maintain statelessness. JSON is returned to the caller (API/CLI). CLI users can save outputs using the `--output` flag (e.g. to `data/output/json/`).
+**Note:** The perception-only CLI (`python -m perception`) returns JSON to the caller; use `--output` to write a file. The full pipeline (`src/main.py`) always persists stage JSON under `data/output/<run-name>/json/` and images under `images/`.
 
 ---
 
@@ -224,8 +239,8 @@ project_root/
 
 | Mode | Order | Default |
 |------|--------|---------|
-| `kg_first` | KB builds/ranks candidate list (hybrid ranking) → LLM picks from list | Yes |
-| `llm_first` | LLM proposes substitute → KB grounds to catalog | Optional |
+| `llm_first` | LLM proposes substitute → KB grounds to catalog | Yes |
+| `kg_first` | KB builds/ranks candidate list (hybrid ranking) → LLM picks from list | Optional |
 
 ```mermaid
 sequenceDiagram
@@ -287,6 +302,8 @@ Object **type** (`FOOD`, `LANDMARK`, `SYMBOL`, `FLAG`, …) is inferred before g
 
 ### Stage 3: Edit-Plan Generation
 
+> **Implementation note:** Edit-plan generation is part of **Stage 2 (Reasoning)** in the shipped pipeline. See [REASONING.md](REASONING.md).
+
 **Purpose:** Create auditable, structured edit instructions
 
 #### Edit-Plan Schema
@@ -337,6 +354,8 @@ Object **type** (`FOOD`, `LANDMARK`, `SYMBOL`, `FLAG`, …) is inferred before g
 
 ### Stage 4: Visual Realization
 
+> **Implementation note:** This is **Stage 3 (Realization)** in `src/realization/`. Current backends: diffusers inpaint, Azure FLUX, and Azure gpt-image (see [src/realization/README.md](../src/realization/README.md)), not the ControlNet + LoRA stack described below.
+
 **Purpose:** Execute edit plan with context-preserving regeneration
 
 #### Control Mechanisms
@@ -362,11 +381,13 @@ Object **type** (`FOOD`, `LANDMARK`, `SYMBOL`, `FLAG`, …) is inferred before g
 - Full re-render allows coherent integration
 - Constraints ensure only planned changes occur
 
-**Models:** Stable Diffusion 2.1 + ControlNet + LoRA
+**Models (research target):** Stable Diffusion 2.1 + ControlNet + LoRA
 
 ---
 
 ### Stage 5: Verification
+
+> **Status:** Planned. Stage 3 artifact and text quality gates provide partial automated checks today. See [FUTURE_SCOPE.md](FUTURE_SCOPE.md).
 
 **Purpose:** Validate outputs against edit plan and gather feedback
 
@@ -397,19 +418,25 @@ Object **type** (`FOOD`, `LANDMARK`, `SYMBOL`, `FLAG`, …) is inferred before g
 
 ### Structure
 
-Current implementation:
+Current implementation (see [knowledge_graph.md](knowledge_graph.md)):
 
 ```
-data/knowledge_base/           # Generated outputs (do not edit by hand)
-├── countries_graph.json      # Graph in JSON (nodes + edges)
+data/knowledge_base/
+├── countries_graph.json          # Main graph (bundled; regenerate after source edits)
+├── cultural_mappings.json        # Runtime sidecar rules (edit directly; --no-cache to pick up)
+├── flag_clip_prompts.json        # Stage 1 CLIP flag prompts (generated)
+├── embedding_profiles.json       # Multi-view embedding text (copied on regen)
 ├── countries_graph_embeddings.npz
 ├── countries_graph_embeddings.meta.json
-└── countries_graph.jsonl     # Line-delimited nodes/edges (export)
+└── countries_graph.jsonl         # Line-delimited export (generated)
 
-scripts/knowledge_graph/       # Source and generator
-├── countries.json            # Country/culture data (edit here)
-├── embedding_profiles.json   # Curated embedding text (copied to data/knowledge_base on regen)
-└── generator.py              # Regenerate: python scripts/knowledge_graph/generator.py
+scripts/knowledge_graph/          # Source and generator
+├── countries.json                # Country/culture data (edit here)
+├── concept_properties.json
+├── transcreation_supplement.json
+├── embedding_profiles.json
+├── kg_config.yaml
+└── generator.py                  # python scripts/knowledge_graph/generator.py
 ```
 
 Planned extended structure (cultures, avoid lists, style priors):
@@ -623,7 +650,7 @@ The reference implementation runs perception and realization with downloadable v
 
 ### Short-term (2026)
 - Expand knowledge base to 50+ cultures
-- Implement end-to-end pipeline
+- Stage 5 verification loop and human-in-the-loop review ([FUTURE_SCOPE.md](FUTURE_SCOPE.md))
 - Develop comprehensive evaluation suite
 - Release public benchmark dataset
 

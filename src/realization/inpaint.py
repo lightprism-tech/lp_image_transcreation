@@ -11,10 +11,10 @@ import time
 import re
 from pathlib import Path
 from abc import ABC, abstractmethod
-from typing import Optional, List
+from typing import Any, List, Optional
 import requests
 from dotenv import load_dotenv
-from src.realization.prompt_config import get_prompt, get_prompt_list
+from src.realization.prompt_config import get_prompt, get_prompt_list, require_prompt
 
 logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -50,6 +50,26 @@ def _clamp_bbox(bbox: List[int], width: int, height: int, pad_pct: float = 0.0) 
     return [x_min, y_min, x_max, y_max]
 
 
+def _parse_polygon_points(polygon: Any) -> Optional[List[List[int]]]:
+    if not isinstance(polygon, list) or len(polygon) < 3:
+        return None
+    points: List[List[int]] = []
+    for point in polygon:
+        if isinstance(point, (list, tuple)) and len(point) >= 2:
+            try:
+                points.append([int(round(float(point[0]))), int(round(float(point[1])))])
+            except (TypeError, ValueError):
+                continue
+        elif isinstance(point, dict):
+            try:
+                points.append(
+                    [int(round(float(point.get("x")))), int(round(float(point.get("y"))))]
+                )
+            except (TypeError, ValueError):
+                continue
+    return points if len(points) >= 3 else None
+
+
 def _bbox_to_mask_pil(bbox: List[int], width: int, height: int, pad_pct: float = 0.1):
     """Create a PIL Image mask: white inside bbox (with optional padding), black outside."""
     from PIL import Image
@@ -68,24 +88,86 @@ def _bbox_to_mask_pil(bbox: List[int], width: int, height: int, pad_pct: float =
     return Image.fromarray(mask)
 
 
-def _bbox_to_alpha_edit_mask_bytes(bbox: List[int], width: int, height: int, pad_pct: float = 0.0) -> Optional[bytes]:
+def _polygon_to_mask_pil(
+    polygon: Any,
+    width: int,
+    height: int,
+    pad_pct: float = 0.0,
+):
+    """Create a PIL mask from a SAM polygon (white inside shape, black outside)."""
+    from PIL import Image
+    import cv2
+    import numpy as np
+
+    points = _parse_polygon_points(polygon)
+    if not points:
+        return None
+    mask = np.zeros((height, width), dtype=np.uint8)
+    cv2.fillPoly(mask, [np.array(points, dtype=np.int32)], 255)
+    if pad_pct > 0 and int(mask.sum()) > 0:
+        x_min = min(p[0] for p in points)
+        x_max = max(p[0] for p in points)
+        y_min = min(p[1] for p in points)
+        y_max = max(p[1] for p in points)
+        pad_x = max(1, int((x_max - x_min) * pad_pct))
+        pad_y = max(1, int((y_max - y_min) * pad_pct))
+        kernel = cv2.getStructuringElement(
+            cv2.MORPH_ELLIPSE,
+            (2 * pad_x + 1, 2 * pad_y + 1),
+        )
+        mask = cv2.dilate(mask, kernel, iterations=1)
+    return Image.fromarray(mask)
+
+
+def _resolve_inpaint_mask_pil(
+    bbox: List[int],
+    width: int,
+    height: int,
+    pad_pct: float = 0.1,
+    mask_polygon: Any = None,
+    use_polygon_mask: bool = True,
+):
+    """Prefer SAM polygon mask when available; fall back to rectangular bbox mask."""
+    if use_polygon_mask and mask_polygon:
+        polygon_mask = _polygon_to_mask_pil(mask_polygon, width, height, pad_pct=pad_pct)
+        if polygon_mask is not None:
+            return polygon_mask
+    return _bbox_to_mask_pil(bbox, width, height, pad_pct=pad_pct)
+
+
+def _bbox_to_alpha_edit_mask_bytes(
+    bbox: List[int],
+    width: int,
+    height: int,
+    pad_pct: float = 0.0,
+    mask_polygon: Any = None,
+    use_polygon_mask: bool = True,
+) -> Optional[bytes]:
     """
     Build PNG RGBA mask bytes for Azure gpt-image-2 edits.
 
     gpt-image-2 convention (opposite of DALL-E 2):
-      - Opaque white (alpha=255) INSIDE bbox  -> model generates here
-      - Fully transparent (alpha=0) OUTSIDE bbox -> preserved from source
+      - Opaque white (alpha=255) INSIDE mask  -> model generates here
+      - Fully transparent (alpha=0) OUTSIDE -> preserved from source
     """
     from PIL import Image
     import numpy as np
 
-    normalized_bbox = _clamp_bbox(bbox, width, height, pad_pct=pad_pct)
-    if normalized_bbox is None:
+    gray_mask = _resolve_inpaint_mask_pil(
+        bbox,
+        width,
+        height,
+        pad_pct=pad_pct,
+        mask_polygon=mask_polygon,
+        use_polygon_mask=use_polygon_mask,
+    )
+    if gray_mask is None:
         return None
-    x_min, y_min, x_max, y_max = normalized_bbox
+    mask_arr = np.array(gray_mask)
     mask = np.zeros((height, width, 4), dtype=np.uint8)
-    mask[y_min:y_max, x_min:x_max, :3] = 255
-    mask[y_min:y_max, x_min:x_max, 3] = 255
+    active = mask_arr > 128
+    mask[active, :3] = 255
+    mask[active, 3] = 255
     image = Image.fromarray(mask)
     buf = io.BytesIO()
     image.save(buf, format="PNG")
@@ -168,57 +250,39 @@ def _extract_retry_after_seconds(response: Optional[requests.Response]) -> Optio
     return None
 
 
-def _build_inpaint_prompt(original_label: str, new_label: str, target_culture: str = "target") -> str:
+def _build_inpaint_prompt(original_label: str, new_label: str, target_culture: str = "") -> str:
     """Build a prompt for inpainting (e.g. clothing -> person wearing X)."""
     original_lower = (original_label or "").strip().lower()
+    culture = (target_culture or "").strip() or str(
+        get_prompt("inpaint.default_target_culture") or ""
+    ).strip()
     person_tokens = [
         str(t).strip().lower()
-        for t in get_prompt_list(
-            "inpaint.label_groups.person",
-            ["person", "people", "man", "woman", "child"],
-        )
+        for t in get_prompt_list("inpaint.label_groups.person")
+        if str(t).strip()
     ]
     clothing_tokens = [
         str(t).strip().lower()
-        for t in get_prompt_list(
-            "inpaint.label_groups.clothing",
-            ["cloth", "shirt", "dress"],
-        )
+        for t in get_prompt_list("inpaint.label_groups.clothing")
+        if str(t).strip()
     ]
-
     flag_tokens = [
         str(t).strip().lower()
-        for t in get_prompt_list(
-            "inpaint.label_groups.flag",
-            ["flag", "banner", "ensign", "pennant"],
-        )
+        for t in get_prompt_list("inpaint.label_groups.flag")
+        if str(t).strip()
     ]
 
     if any(token and token in original_lower for token in flag_tokens):
-        template = get_prompt(
-            "inpaint.flag_template",
-            "national flag of {target_culture} waving, "
-            "same pose and angle as original flag, "
-            "fabric texture, vivid national colors, photorealistic",
-        )
-        return template.format(new_label=new_label, target_culture=target_culture)
+        template = require_prompt("inpaint.flag_template")
+        return template.format(new_label=new_label, target_culture=culture)
     if original_lower in set(person_tokens):
-        template = get_prompt(
-            "inpaint.person_template",
-            "person wearing {new_label}, same pose and lighting, photorealistic",
-        )
-        return template.format(new_label=new_label, target_culture=target_culture)
+        template = require_prompt("inpaint.person_template")
+        return template.format(new_label=new_label, target_culture=culture)
     if any(token and token in original_lower for token in clothing_tokens):
-        template = get_prompt(
-            "inpaint.clothing_template",
-            "person wearing {new_label}, same pose, photorealistic",
-        )
-        return template.format(new_label=new_label, target_culture=target_culture)
-    template = get_prompt(
-        "inpaint.generic_template",
-        "{new_label}, same scene and lighting, photorealistic",
-    )
-    return template.format(new_label=new_label, target_culture=target_culture)
+        template = require_prompt("inpaint.clothing_template")
+        return template.format(new_label=new_label, target_culture=culture)
+    template = require_prompt("inpaint.generic_template")
+    return template.format(new_label=new_label, target_culture=culture)
 
 
 class Inpainter(ABC):
@@ -231,6 +295,8 @@ class Inpainter(ABC):
         bbox: List[int],
         prompt: str,
         negative_prompt: str = "blurry, distorted, low quality",
+        mask_polygon: Any = None,
+        use_polygon_mask: bool = True,
     ) -> Optional[str]:
         """
         Inpaint the region defined by bbox in the image using the given prompt.
@@ -248,16 +314,32 @@ class MockInpainter(Inpainter):
         bbox: List[int],
         prompt: str,
         negative_prompt: str = "blurry, distorted, low quality",
+        mask_polygon: Any = None,
+        use_polygon_mask: bool = True,
     ) -> Optional[str]:
         logger.info("Mock inpainter: would inpaint bbox=%s with prompt=%s", bbox, prompt)
         return None
 
 
-def _apply_mask_composite(base_img, generated_img, bbox, mask_pad_pct: float):
-    """Composite generated content into bbox area with configurable padding."""
+def _apply_mask_composite(
+    base_img,
+    generated_img,
+    bbox,
+    mask_pad_pct: float,
+    mask_polygon: Any = None,
+    use_polygon_mask: bool = True,
+):
+    """Composite generated content into mask region (polygon when available)."""
     import numpy as np
     w_orig, h_orig = base_img.size
-    mask_full = _bbox_to_mask_pil(bbox, w_orig, h_orig, pad_pct=mask_pad_pct)
+    mask_full = _resolve_inpaint_mask_pil(
+        bbox,
+        w_orig,
+        h_orig,
+        pad_pct=mask_pad_pct,
+        mask_polygon=mask_polygon,
+        use_polygon_mask=use_polygon_mask,
+    )
     base_arr = np.array(base_img)
     gen_arr = np.array(generated_img)
     mask_arr = np.array(mask_full) > 128
@@ -363,7 +445,7 @@ def _get_flux_inpainter(config: dict) -> Optional[Inpainter]:
     model_name = str(config.get("inpaint_model") or "").strip().lower()
     supported_models = {
         str(m).strip().lower()
-        for m in (config.get("flux_supported_models") or ["flux.2-pro", "flux-2-pro", "flux2-pro"])
+        for m in (config.get("flux_supported_models") or [])
         if str(m).strip()
     }
     if model_name not in supported_models:
@@ -374,10 +456,13 @@ def _get_flux_inpainter(config: dict) -> Optional[Inpainter]:
         or os.getenv("AZURE_FLUX_IMAGE_URL", "").strip()
     )
     api_key = os.getenv("AZURE_OPENAI_API_KEY", "").strip()
-    flux_model = str(config.get("flux_model") or os.getenv("AZURE_FLUX_MODEL", "FLUX.2-pro")).strip() or "FLUX.2-pro"
-    output_format = str(config.get("flux_output_format") or os.getenv("FLUX_OUTPUT_FORMAT", "png")).strip() or "png"
-    flux_width = int(config.get("flux_width", os.getenv("FLUX_WIDTH", 1024)))
-    flux_height = int(config.get("flux_height", os.getenv("FLUX_HEIGHT", 1024)))
+    flux_model = str(config.get("flux_model") or os.getenv("AZURE_FLUX_MODEL", "")).strip()
+    output_format = str(config.get("flux_output_format") or os.getenv("FLUX_OUTPUT_FORMAT", "")).strip()
+    flux_width = int(config.get("flux_width") or os.getenv("FLUX_WIDTH", 0) or 0)
+    flux_height = int(config.get("flux_height") or os.getenv("FLUX_HEIGHT", 0) or 0)
+    if not flux_model or not output_format or flux_width <= 0 or flux_height <= 0:
+        logger.warning("FLUX inpaint config incomplete (flux_model, dimensions, or output_format).")
+        return None
     if not endpoint or not api_key:
         logger.warning(
             "FLUX.2-pro selected but AZURE_FLUX_IMAGE_URL / AZURE_OPENAI_API_KEY is missing."
@@ -429,13 +514,22 @@ def _get_flux_inpainter(config: dict) -> Optional[Inpainter]:
             bbox: List[int],
             prompt: str,
             negative_prompt: str = "blurry, distorted, low quality",
+            mask_polygon: Any = None,
+            use_polygon_mask: bool = True,
         ) -> Optional[str]:
             try:
                 img = Image.open(image_path).convert("RGB")
                 w_orig, h_orig = img.size
                 gen = self._request_flux_generated_image(prompt)
                 gen_resized = gen.resize((w_orig, h_orig))
-                result_arr = _apply_mask_composite(img, gen_resized, bbox, self.mask_pad_pct)
+                result_arr = _apply_mask_composite(
+                    img,
+                    gen_resized,
+                    bbox,
+                    self.mask_pad_pct,
+                    mask_polygon=mask_polygon,
+                    use_polygon_mask=use_polygon_mask,
+                )
                 result = Image.fromarray(result_arr)
 
                 fd, path = tempfile.mkstemp(suffix=".png")
@@ -543,6 +637,8 @@ def _get_gpt_image_inpainter(config: dict) -> Optional[Inpainter]:
             prompt: str,
             request_width: int,
             request_height: int,
+            mask_polygon: Any = None,
+            use_polygon_mask: bool = True,
         ):
             with Image.open(image_path).convert("RGB") as source:
                 width, height = source.size
@@ -555,11 +651,23 @@ def _get_gpt_image_inpainter(config: dict) -> Optional[Inpainter]:
                 int(round((bbox[2] / width) * request_width)),
                 int(round((bbox[3] / height) * request_height)),
             ]
+            scale_x = request_width / width
+            scale_y = request_height / height
+            scaled_polygon = None
+            if mask_polygon and use_polygon_mask:
+                points = _parse_polygon_points(mask_polygon)
+                if points:
+                    scaled_polygon = [
+                        [int(round(p[0] * scale_x)), int(round(p[1] * scale_y))]
+                        for p in points
+                    ]
             mask_bytes = _bbox_to_alpha_edit_mask_bytes(
                 bbox=scaled_bbox,
                 width=request_width,
                 height=request_height,
                 pad_pct=mask_pad_pct,
+                mask_polygon=scaled_polygon,
+                use_polygon_mask=use_polygon_mask,
             )
             if not mask_bytes:
                 raise ValueError("Invalid bbox provided for gpt-image edit")
@@ -660,6 +768,8 @@ def _get_gpt_image_inpainter(config: dict) -> Optional[Inpainter]:
             bbox: List[int],
             prompt: str,
             negative_prompt: str = "blurry, distorted, low quality",
+            mask_polygon: Any = None,
+            use_polygon_mask: bool = True,
         ) -> Optional[str]:
             try:
                 with Image.open(image_path).convert("RGB") as src:
@@ -681,6 +791,8 @@ def _get_gpt_image_inpainter(config: dict) -> Optional[Inpainter]:
                             prompt=prompt,
                             request_width=request_width,
                             request_height=request_height,
+                            mask_polygon=mask_polygon,
+                            use_polygon_mask=use_polygon_mask,
                         )
                         if (request_width, request_height) != retry_sizes[0]:
                             logger.info(
@@ -708,7 +820,14 @@ def _get_gpt_image_inpainter(config: dict) -> Optional[Inpainter]:
                     )
                 if composite_bbox_only:
                     with Image.open(image_path).convert("RGB") as src:
-                        result_arr = _apply_mask_composite(src, edited, normalized_bbox, mask_pad_pct)
+                        result_arr = _apply_mask_composite(
+                            src,
+                            edited,
+                            normalized_bbox,
+                            mask_pad_pct,
+                            mask_polygon=mask_polygon,
+                            use_polygon_mask=use_polygon_mask,
+                        )
                     edited = Image.fromarray(result_arr)
                 fd, out_path = tempfile.mkstemp(suffix=".png")
                 os.close(fd)
@@ -765,7 +884,10 @@ def _get_diffusers_inpainter(config: dict) -> Optional[Inpainter]:
         logger.warning("diffusers import failed: %s", e)
         return None
 
-    model = config.get("inpaint_model") or "runwayml/stable-diffusion-inpainting"
+    model = str(config.get("inpaint_model") or "").strip()
+    if not model:
+        logger.warning("diffusers inpaint_model not configured.")
+        return None
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.float16 if device == "cuda" else torch.float32
 
@@ -792,6 +914,8 @@ def _get_diffusers_inpainter(config: dict) -> Optional[Inpainter]:
             bbox: List[int],
             prompt: str,
             negative_prompt: str = "blurry, distorted, low quality",
+            mask_polygon: Any = None,
+            use_polygon_mask: bool = True,
         ) -> Optional[str]:
             if self.pipe is None:
                 logger.warning("Inpainting model not loaded; skipping.")
@@ -799,7 +923,14 @@ def _get_diffusers_inpainter(config: dict) -> Optional[Inpainter]:
             try:
                 img = Image.open(image_path).convert("RGB")
                 w_orig, h_orig = img.size
-                mask_pil = _bbox_to_mask_pil(bbox, w_orig, h_orig)
+                mask_pil = _resolve_inpaint_mask_pil(
+                    bbox,
+                    w_orig,
+                    h_orig,
+                    pad_pct=0.0,
+                    mask_polygon=mask_polygon,
+                    use_polygon_mask=use_polygon_mask,
+                )
                 img_resized = img.resize((INPAINT_SIZE, INPAINT_SIZE), resample=Image.LANCZOS)
                 mask_resized = mask_pil.resize((INPAINT_SIZE, INPAINT_SIZE), resample=Image.NEAREST)
                 out = self.pipe(
@@ -811,7 +942,14 @@ def _get_diffusers_inpainter(config: dict) -> Optional[Inpainter]:
                     num_inference_steps=config.get("inpaint_steps", 25),
                 ).images[0]
                 out_resized = out.resize((w_orig, h_orig), resample=Image.LANCZOS)
-                result_arr = _apply_mask_composite(img, out_resized, bbox, self.mask_pad_pct)
+                result_arr = _apply_mask_composite(
+                    img,
+                    out_resized,
+                    bbox,
+                    self.mask_pad_pct,
+                    mask_polygon=mask_polygon,
+                    use_polygon_mask=use_polygon_mask,
+                )
                 result = Image.fromarray(result_arr)
                 fd, path = tempfile.mkstemp(suffix=".png")
                 os.close(fd)

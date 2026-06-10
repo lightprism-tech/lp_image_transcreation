@@ -1,6 +1,12 @@
 # Hybrid Knowledge Graph Implementation Guide
 
-This document is the implementable design for cultural image transcreation: three layers, data models, scoring, when to persist mappings, and how the pipeline uses them end to end.
+**Design reference** for the three-layer cultural KG (base graph, inference/ranking, approved mappings). For day-to-day operation, start with [knowledge_graph.md](knowledge_graph.md) and [REASONING.md](REASONING.md).
+
+This document covers data models, scoring, when to persist mappings, and end-to-end pipeline behavior in depth.
+
+**Implementation status:** Layers 1–3 are live as JSON graph + Python inference (not Neo4j). Hybrid candidate ranking, approved mappings, and multi-view embeddings are implemented. Score-threshold auto-apply, inferred `requires_review` flags, post-generation KG validation, and full hard-filter coverage remain design targets — see [Rollout and operations](#rollout-and-operations).
+
+**Default reasoning strategy:** `llm_first` (LLM proposes, KB grounds). `kg_first` is optional — see [Reasoning strategies](#reasoning-strategies).
 
 ## Core principle
 
@@ -69,9 +75,21 @@ flowchart TB
 
 | Layer | Purpose | Artifacts in this repo |
 |-------|---------|------------------------|
-| **1. Base graph** | What exists in each culture | `scripts/knowledge_graph/countries.json`, `concept_properties.json`, `transcreation_supplement.json` → `data/knowledge_base/countries_graph.json` / `.jsonl` |
-| **2. Inference** | Dynamic candidate discovery and ranking | `src/reasoning/knowledge_loader.py`, `src/reasoning/engine.py`, `src/reasoning/signal_resolver.py`, `src/reasoning/config/reasoning.yaml` |
+| **1. Base graph** | What exists in each culture | `scripts/knowledge_graph/countries.json`, `concept_properties.json`, `transcreation_supplement.json`, `embedding_profiles.json`, `kg_config.yaml` → `data/knowledge_base/countries_graph.json` / `.jsonl` + `countries_graph_embeddings.npz` |
+| **2. Inference** | Dynamic candidate discovery and ranking | `src/reasoning/knowledge_loader.py`, `engine.py`, `signal_resolver.py`, `compound_label.py`, `embedding_text.py`, `kg_embedding_store.py`, `kg_settings.py`, `policy_config.py`, `config/reasoning.yaml` |
 | **3. Approved mappings** | Durable, governable decisions | `data/knowledge_base/cultural_mappings.json` (`approved_mappings`, `preferred_substitutions`, `substitution_rules`, …) |
+
+### Storage model (important)
+
+The hybrid KG is **not** backed by Neo4j or another graph database. At runtime, `KnowledgeLoader` loads flat JSON into in-memory indexes (`_country_type_index`, `_scope_type_index`, `_scope_children`, `_node_to_country`). Cypher examples later in this doc are **conceptual** — they describe the traversal logic, not a live query language.
+
+**Graph topology (schema v3):**
+
+- Nodes: `COUNTRY` (stage 1) → nested `CULTURE` scopes (stage 2, via `PART_OF`) → typed concepts such as `FOOD`, `CLOTHING`, `LANDMARK` (stage 3, via `ASSOCIATED_WITH`).
+- Properties: `transcreation_properties` on concept nodes (from `concept_properties.json` at build time).
+- Embeddings: multi-view vectors (`semantic`, `visual`, `functional`) in a `.npz` sidecar keyed by node `id`.
+
+See [knowledge_graph.md](./knowledge_graph.md) for schema and regeneration details.
 
 ---
 
@@ -226,20 +244,34 @@ Collect food-related nodes under India (states, cities, scoped associations):
 | Thali | Filtered: full plate meal |
 | Dosa, Idli, Biryani | Different meal roles |
 
-**In this repo:** `KnowledgeLoader.get_candidates_by_scope_traversal(obj_type, target_culture)` plus type-aware pools from `get_candidates_from_kb()` / `get_transcreation_candidates()`.
+**In this repo:** Candidate pool assembly in `CulturalReasoningEngine._collect_kb_candidate_pool()`:
 
-#### Step 2.2 — Hard filters
+1. `get_transcreation_candidates()` — token rules from `substitution_rules`.
+2. `get_candidates_by_scope_traversal(obj_type, target_culture)` — BFS from target country through nested culture scopes.
+3. Fallback: `get_nodes_by_type_and_culture()` when traversal returns nothing.
+4. Boost: `get_preferred_substitution()` moves a preferred label to the front when present.
 
-For object-level food transcreation with `street_food_ad` and preserve `handheld`, `individual`, `casual`:
+Type filtering happens upstream via `signal_resolver.filter_candidates_for_context()`; the pool is already scoped to the inferred object type.
 
-| Constraint | Effect |
-|------------|--------|
+#### Step 2.2 — Hard filters vs soft scoring
+
+**Design intent** (full constraint set):
+
+| Constraint | Intended effect |
+|------------|-----------------|
 | `category` = Food | Drop non-food |
 | `contexts` includes `street_food` or `casual_meal` | Drop home-only items |
 | `format` = Handheld (preferred) | Drop flatbread-only components |
 | `meal_role` standalone / standalone snack | Drop `MealComponent`, `FullPlateMeal` |
 
-**In this repo:** `KnowledgeLoader.filter_candidates_by_properties()` (enabled via `hybrid_candidate_ranking.property_hard_filter_enabled` in `reasoning.yaml`).
+**As implemented today:** `KnowledgeLoader.filter_candidates_by_properties()` applies **hard drops only for meal-role mismatches**:
+
+- Source has a standalone meal role → drop candidates with `MealComponent` or `FullPlateMeal`.
+- Source is handheld → drop handheld flatbread components (`format=Flatbread` + component role) when `block_handheld_flatbread_component` is true.
+
+`category`, `contexts`, and `format` are **soft scores** in `score_candidate_properties()`, not hard filters. Toggle hard filtering via `hybrid_candidate_ranking.property_hard_filter_enabled` in `reasoning.yaml` (or `REASONING_POLICY_HYBRID_CANDIDATE_RANKING_PROPERTY_HARD_FILTER_ENABLED`).
+
+Meal-role lists and flatbread blocking are configured in both `kg_config.yaml` (build snapshot) and `reasoning.yaml` → `hybrid_candidate_ranking.meal_role_filter`.
 
 #### Step 2.3 — Score candidates
 
@@ -266,18 +298,31 @@ Final Score =
 | Pav Bhaji | High | Low | Low | High | Weak object-level |
 | Chapati / Thali | Low | Low | Low–Med | High | Weak for object-level |
 
-**In this repo:** `score_candidate_properties()` + `rank_candidates_hybrid()` (property scores merged with `rank_candidates_by_embedding()`).
+**In this repo:** `score_candidate_properties()` + `rank_candidates_hybrid()` (property subscores merged with embedding rank score from `rank_candidates_by_embedding()`).
+
+**Multi-view embedding blend** (within the embedding subscore):
+
+```text
+Embedding score =
+  semantic_view_similarity  × 0.45
++ visual_view_similarity    × 0.35
++ functional_view_similarity × 0.20
+```
+
+View weights come from `hybrid_candidate_ranking.embedding_view_weights` in `reasoning.yaml` (defaults mirror `kg_config.yaml` → `embeddings.view_weights`). View text is synthesized at build time (`embedding_text.py`, `embedding_profiles.json`) and stored as `embedding_views_text` on nodes; runtime can rebuild query views via `build_query_embedding_views()`.
 
 ### Embeddings in the inference layer
 
 Embeddings **rank** candidates after traversal narrows the pool; they do not replace graph structure or safety rules.
 
-Example embedding text:
+Example embedding text (semantic view):
 
 - **Burger:** handheld fast-food standalone meal, bun and filling, casual and youth advertising.
 - **Vada Pav:** Indian handheld street food, pav with filling, Maharashtra, casual youth contexts.
 
-High semantic similarity supports ranking; low property match (e.g. Chapati) should still lose after hard filters.
+High semantic similarity supports ranking; low property match (e.g. Chapati) should still lose after hard filters and soft-score weighting.
+
+**Storage:** Precomputed vectors live in `countries_graph_embeddings.npz` (loaded by `kg_embedding_store.py`). Default: vectors are **not** inlined in JSON (`KG_EMBEDDINGS_INLINE_JSON=0`). If `sentence-transformers` is unavailable at runtime, embedding rank degrades gracefully and property scores still apply.
 
 ---
 
@@ -341,7 +386,12 @@ Safer approved alternative:
 }
 ```
 
-**In this repo:** `cultural_mappings.json` → `approved_mappings`; resolved by `KnowledgeLoader.find_approved_mapping()` and `CulturalReasoningEngine._resolve_approved_mapping_transform()` before hybrid candidate ranking.
+**In this repo:** `cultural_mappings.json` → `approved_mappings`; resolved by `KnowledgeLoader.find_approved_mapping()` (via `compound_label.pick_best_approved_mapping()` for noisy compound labels) and `CulturalReasoningEngine._resolve_approved_mapping_transform()` **before** hybrid candidate ranking.
+
+**High-risk governance (implemented on approved records):**
+
+- `auto_apply: false` → mapping is skipped unless a `safe_alternative` is defined; when risk is high or `review_status` is `requires_human_review`, the safe alternative is used instead.
+- Inferred candidates from hybrid ranking do **not** currently emit `requires_review` or `operation: hold` — the LLM makes the final pick (see Hybrid query logic below).
 
 ---
 
@@ -351,24 +401,24 @@ Safer approved alternative:
 stateDiagram-v2
   [*] --> Candidate: Traversal + scoring
   Candidate --> Approved: Human / business / repeat promotion
-  Candidate --> Rejected: Safety or weak fit
+  Candidate --> Rejected: Avoid list or LLM preserve
   Approved --> Applied: auto_apply true + context match
-  Candidate --> Applied: High score + low risk (inferred)
-  Candidate --> Review: High risk or sensitive domain
+  Candidate --> Applied: LLM picks top-ranked candidate
+  Candidate --> Review: Planned — not auto-flagged today
 ```
 
 | | Candidate | Approved mapping |
 |---|-----------|------------------|
-| **Origin** | Runtime inference | Stored record |
+| **Origin** | Runtime inference + LLM selection | Stored record |
 | **Trust** | Suggestion | Allowed transformation |
-| **Status** | `"candidate"` / inferred | `"approved"`, `review_status` |
-| **Example** | Burger → Kathi Roll @ 0.78 | Burger → Vada Pav @ 0.91, `auto_apply: true` |
+| **Status** | Ranked pool (not persisted) | `"approved"`, `review_status` |
+| **Example** | Burger → Kathi Roll (top-3 ranked) | Burger → Vada Pav @ 0.91, `auto_apply: true` |
 
 ---
 
 ## Hybrid query logic
 
-Check approved mappings **first**, then fall back to traversal + scoring.
+Check approved mappings **first**, then fall back to traversal + scoring, then **LLM final decision**.
 
 ```python
 def transcreate_element(source_element, target_country, scene_context):
@@ -376,37 +426,50 @@ def transcreate_element(source_element, target_country, scene_context):
         source_element, target_country, scene_context
     )
     if approved and approved.get("auto_apply"):
-        return approved
+        return approved  # mapping_source: approved_mapping
 
-    candidates = traverse_target_culture_graph(
-        target_country, category=source_element.category
+    candidates = collect_kb_candidate_pool(
+        source_element, target_country, scene_context
     )
-    filtered = filter_candidates(
-        candidates, source_element, scene_context, hard_constraints=True
-    )
-    scored = score_candidates(
-        source_element, filtered, scene_context
-    )
-    safe = apply_safety_rules(scored)
+    # rules + scope_traversal + preferred_substitution
+    filtered = filter_candidates_by_properties(candidates, source_properties)
+    filtered = filter_by_avoid_list(filtered, culture_avoid)
+    ranked = rank_candidates_hybrid(source_element, filtered, scene_context)
 
-    if not safe:
-        return fallback_or_human_review()
-    if safe[0].risk_level == "high":
-        return human_review_required(safe[0], safe_alternative=safe[1])
-  if safe[0].score >= threshold:
-        return inferred_mapping(safe[0])
-    return fallback_or_human_review()
+    # kg_first: LLM must pick from ranked list or preserve
+    return llm_object_reasoning(source_element, ranked, scene_context)
 ```
 
-**Implemented path in `engine.py` (kg_first):**
+**Design-only branches (not automated today):** score-threshold auto-apply for inferred mappings, `requires_review` flags on high-risk inferred candidates, and `approved_mapping.require_review_for_high_risk` (defined in YAML but not read by engine code).
 
-1. Resolve object type and scene context (`signal_resolver.py`).
-2. `_resolve_approved_mapping_transform()` if `approved_mapping.enabled`.
-3. Else `_collect_kb_candidate_pool()` → scope traversal + KB candidates.
-4. `filter_candidates_by_properties()` → `rank_candidates_hybrid()`.
-5. LLM picks from ranked list (or `llm_first` reverses LLM-then-ground order).
+### Reasoning strategies
 
-### Conceptual Cypher: candidate traversal
+Controlled by `policy.reasoning_strategy` in `reasoning.yaml` (override: `REASONING_POLICY_REASONING_STRATEGY`).
+
+| Strategy | Order | When to use |
+|----------|-------|-------------|
+| **`llm_first`** (default) | Approved → LLM proposes target → KB grounds to catalog | Scene-driven choices; default in `reasoning.yaml` |
+| **`kg_first`** | Approved → KB pool + hybrid rank → LLM picks from list | Catalog-safe; LLM constrained to ranked shortlist |
+
+**Implemented path in `engine.py` (`kg_first`):**
+
+1. Resolve object type and scene context (`signal_resolver.resolve_object_edit_context()`).
+2. `_resolve_approved_mapping_transform()` when `approved_mapping.enabled`.
+3. Else `_collect_kb_candidate_pool()`:
+   - `get_transcreation_candidates()` + scope traversal (or type index fallback)
+   - preferred substitution boost
+   - `infer_source_properties()` → `filter_candidates_by_properties()` → avoid list
+   - `rank_candidates_hybrid()`
+4. LLM `object_reasoning` prompt picks from ranked candidates (or preserve).
+5. Output `Transformation` with `visual_attributes` for Stage 3.
+
+**`llm_first` path:** Steps 1–2 identical; then LLM decides without a pre-built list; KB grounds the free-text target to a catalog node.
+
+### Conceptual Cypher (not used at runtime)
+
+The repo uses in-memory JSON traversal. The queries below illustrate equivalent logic if the graph were stored in a property graph database.
+
+**Candidate traversal:**
 
 ```cypher
 MATCH (india:Country {name: "India"})-[:HAS_STATE|HAS_CITY|HAS_FOOD*]->(c:CulturalElement)
@@ -417,9 +480,9 @@ WHERE c.category = "Food"
 RETURN c.name, c.format, c.meal_role, c.contexts
 ```
 
-Scoring runs outside the graph (or via graph analytics); this repo implements it in Python.
+Scoring runs outside the graph; this repo implements it in Python (`score_candidate_properties`, `rank_candidates_hybrid`).
 
-### Conceptual Cypher: approved mapping lookup
+**Approved mapping lookup:**
 
 ```cypher
 MATCH (source:CulturalElement {name: "Burger"})-[:HAS_APPROVED_MAPPING]->(m:CulturalMapping)-[:TARGET_ELEMENT]->(target:CulturalElement)
@@ -453,7 +516,7 @@ flowchart TB
   SAFE --> PLAN
   PLAN --> PROMPT[Prompt builder]
   PROMPT --> GEN[Stage 3: Image generation]
-  GEN --> VAL[Post-generation KG validation]
+  GEN --> VAL[Post-generation CLIP validation]
 ```
 
 ### Worked example: Japanese festival → India family marketing
@@ -500,7 +563,7 @@ flowchart TB
     {
       "source": "Kimono",
       "target": "Saree",
-      "operation": "replace",
+      "action": "transform",
       "risk": "low",
       "mapping_source": "approved_mapping",
       "reason": "Traditional clothing equivalent for Indian festive context"
@@ -508,23 +571,21 @@ flowchart TB
     {
       "source": "Paper Lantern",
       "target": "Diya",
-      "operation": "replace",
+      "action": "transform",
       "risk": "low",
       "mapping_source": "approved_mapping"
     },
     {
       "source": "Sakura",
       "target": "Marigold garlands",
-      "operation": "replace",
-      "risk": "low",
-      "mapping_source": "inferred"
+      "action": "transform",
+      "risk": "low"
     },
     {
       "source": "Torii Gate",
       "target": "Decorated Indian courtyard or festival arch",
-      "operation": "replace",
+      "action": "transform",
       "risk": "medium",
-      "mapping_source": "inferred",
       "requires_review": false,
       "safe_alternative": "Decorative Festival Arch"
     }
@@ -542,7 +603,11 @@ flowchart TB
 
 Transform the Japanese festival scene into an Indian festive family scene. Replace kimono-style clothing with sarees and kurtas. Replace paper lanterns with diyas and warm string lights. Replace sakura with marigold garlands. Replace the torii background with a decorated courtyard or neutral festival arch, not a religious temple unless explicitly required. Preserve warm lighting, family-friendly mood, and composition. Remove Japanese text. Avoid deity images and stereotypical exaggeration.
 
-**Post-generation validation**
+**Post-generation validation (today vs planned)**
+
+**Implemented:** Stage 3 runs composite CLIP validation (`realization/engine.py` → `passes_composite_validation()`) — cultural, object-presence, and grounding scores against configurable thresholds. This is **not** a KG re-check loop.
+
+**Planned (design target):**
 
 ```json
 {
@@ -560,47 +625,49 @@ Transform the Japanese festival scene into an Indian festive family scene. Repla
 }
 ```
 
-Repeated successful inferred mappings (e.g. Sakura → Marigold in festival context) can be **promoted** into `approved_mappings` after review.
+Repeated successful inferred mappings (e.g. Sakura → Marigold in festival context) can be **promoted** into `approved_mappings` after review (manual process today).
 
 ---
 
 ## Transformation object shapes (pipeline output)
 
-**Approved mapping applied**
+Stage 2 emits standard `Transformation` entries in the edit plan. Shapes below show **design intent**; fields in *italics* reflect what the engine actually sets today.
+
+**Approved mapping applied** *(engine sets `mapping_source`, `mapping_id`, `visual_attributes`)*
 
 ```json
 {
   "source_element": "Burger",
   "target_element": "Vada Pav",
-  "operation": "replace",
+  "action": "transform",
   "mapping_source": "approved_mapping",
+  "mapping_id": "map_burger_to_vada_pav_india_street_food",
   "confidence": 0.91,
-  "preserve": ["handheld composition", "casual food focus"],
-  "change": ["ingredients", "local packaging"],
-  "avoid": ["full thali", "religious symbols"]
+  "rationale": "Both are handheld, casual, single-person street-food style items...",
+  "visual_attributes": {"shape": "...", "color_template": "..."}
 }
 ```
 
-**High-scoring inferred (no durable record yet)**
+**LLM-chosen from hybrid-ranked pool** *(no `mapping_source` field today)*
 
 ```json
 {
   "source_element": "Burger",
   "target_element": "Kathi Roll",
-  "operation": "suggest",
-  "mapping_source": "inferred",
+  "action": "transform",
   "confidence": 0.78,
-  "requires_review": false
+  "rationale": "Handheld street-food fit for casual ad context",
+  "visual_attributes": {"shape": "...", "color_template": "..."}
 }
 ```
 
-**Sensitive — hold for review**
+**Sensitive — design target for inferred high-risk** *(not auto-emitted; approved path uses `safe_alternative` instead)*
 
 ```json
 {
   "source_element": "Torii Gate",
   "target_element": "Temple Gate",
-  "operation": "hold",
+  "action": "hold",
   "mapping_source": "inferred",
   "risk_level": "high",
   "requires_review": true,
@@ -700,58 +767,107 @@ graph LR
 | Capability | Module / symbol |
 |------------|-----------------|
 | Scope traversal | `KnowledgeLoader.get_candidates_by_scope_traversal()` |
-| Property hard filter | `KnowledgeLoader.filter_candidates_by_properties()` |
+| Type index fallback | `KnowledgeLoader.get_nodes_by_type_and_culture()` |
+| Token rule candidates | `KnowledgeLoader.get_transcreation_candidates()` |
+| Property hard filter (meal role) | `KnowledgeLoader.filter_candidates_by_properties()` |
 | Property scoring | `KnowledgeLoader.score_candidate_properties()` |
+| Embedding rank (multi-view) | `KnowledgeLoader.rank_candidates_by_embedding()` |
 | Hybrid rank | `KnowledgeLoader.rank_candidates_hybrid()` |
-| Approved lookup | `KnowledgeLoader.find_approved_mapping()` |
-| Engine orchestration | `CulturalReasoningEngine._collect_kb_candidate_pool()`, `_resolve_approved_mapping_transform()` |
-| Policy weights | `src/reasoning/config/reasoning.yaml` → `hybrid_candidate_ranking.weights` |
-| Type / context signals | `src/reasoning/signal_resolver.py` |
+| Source property inference | `KnowledgeLoader.infer_source_properties()` |
+| Approved lookup | `KnowledgeLoader.find_approved_mapping()` → `compound_label.pick_best_approved_mapping()` |
+| Engine orchestration | `CulturalReasoningEngine._collect_kb_candidate_pool()`, `_resolve_approved_mapping_transform()`, `_run_kg_first_object_reasoning()` |
+| Sidecar I/O | `kg_embedding_store.export_embedding_sidecar()` / load in `KnowledgeLoader._load_embedding_sidecar()` |
+| View text synthesis | `embedding_text.synthesize_embedding_views()` |
+| Config resolution | `kg_settings.py` (graph snapshot), `policy_config.py` (runtime overrides) |
+| Type / context signals | `signal_resolver.resolve_object_edit_context()`, `filter_candidates_for_context()` |
+| Artifact verification | `scripts/knowledge_graph/verify_kg_artifacts.py` |
 
-### Configuration (no hardcoded weights in code)
+### Configuration hierarchy (no hardcoded weights in code)
+
+1. **`scripts/knowledge_graph/kg_config.yaml`** — build-time defaults; copied into graph JSON `knowledge` / `embeddings` blocks on regen.
+2. **`src/reasoning/config/reasoning.yaml`** — runtime policy; overrides graph defaults for ranking, strategy, and prompts.
+3. **`.env`** — `REASONING_POLICY_*` merges over `reasoning.yaml`; `KG_*` controls graph generation.
 
 ```yaml
 # src/reasoning/config/reasoning.yaml (excerpt)
-hybrid_candidate_ranking:
-  enabled: true
-  property_hard_filter_enabled: true
-  weights:
-    category_match: 0.20
-    context_match: 0.25
-    format_match: 0.20
-    visual_similarity: 0.15
-    cultural_relevance: 0.10
-    embedding_similarity: 0.10
-approved_mapping:
-  enabled: true
-  require_review_for_high_risk: true
+policy:
+  reasoning_strategy: llm_first
+  hybrid_candidate_ranking:
+    enabled: true
+    property_hard_filter_enabled: true
+    log_detail: true
+    weights:
+      category_match: 0.20
+      context_match: 0.25
+      format_match: 0.20
+      visual_similarity: 0.15
+      cultural_relevance: 0.10
+      embedding_similarity: 0.10
+    embedding_view_weights:
+      semantic: 0.45
+      visual: 0.35
+      functional: 0.20
+    meal_role_filter:
+      standalone_roles: [standalonemeal, standalonesnackmeal]
+      component_roles: [mealcomponent, fullplatemeal]
+      block_handheld_flatbread_component: true
+  approved_mapping:
+    enabled: true
+    require_review_for_high_risk: true  # YAML only — not wired in engine yet
 ```
 
-Override via `.env` using `REASONING_POLICY_*` prefixes (see `policy_config.py`).
+**Common env overrides** (see `.env.example`):
+
+| Variable | Purpose |
+|----------|---------|
+| `REASONING_POLICY_REASONING_STRATEGY` | `llm_first` (default) or `kg_first` |
+| `REASONING_POLICY_HYBRID_CANDIDATE_RANKING_ENABLED` | Toggle hybrid ranking |
+| `REASONING_POLICY_HYBRID_CANDIDATE_RANKING_PROPERTY_HARD_FILTER_ENABLED` | Meal-role hard filter |
+| `REASONING_POLICY_HYBRID_CANDIDATE_RANKING_WEIGHTS_*` | e.g. `CATEGORY_MATCH=0.20` |
+| `REASONING_POLICY_APPROVED_MAPPING_ENABLED` | Toggle approved lookup |
+| `KG_EMBEDDING_MODEL` | Default `all-MiniLM-L6-v2` |
+| `KG_SKIP_EMBEDDINGS` | `1` for fast rebuild without vectors |
+| `KG_EMBEDDINGS_INLINE_JSON` | `0` = sidecar only (default) |
+| `KG_MAX_ATTRS_PER_CULTURE` | Edge cap per culture (default 75) |
+
+Nested keys use double underscores: `REASONING_POLICY_HYBRID_CANDIDATE_RANKING_EMBEDDING_VIEW_WEIGHTS_SEMANTIC=0.45`.
 
 ### Regenerate graph after property or mapping updates
 
 ```bash
 python scripts/knowledge_graph/generator.py
+python scripts/knowledge_graph/verify_kg_artifacts.py   # optional sanity check
 ```
 
-Merges `concept_properties.json` onto nodes and embeds mapping metadata from `cultural_mappings.json`.
+Merges `concept_properties.json` onto nodes, applies `embedding_profiles.json`, computes multi-view vectors, and writes the `.npz` sidecar. Runtime **also** loads standalone `cultural_mappings.json` from the same directory as the graph (sidecar wins for rules, avoid lists, and visual attributes).
 
-### Long-term embedding storage (recommended)
+### Embedding artifacts
 
 | Artifact | Role |
 |----------|------|
-| `countries_graph.json` | Structure + `embedding_views_text` (human-readable passages) |
+| `countries_graph.json` | Structure + `embedding_views_text` + `knowledge` config snapshot |
 | `countries_graph_embeddings.npz` | Float vectors (semantic / visual / functional), keyed by node `id` |
 | `countries_graph_embeddings.meta.json` | Model, dimension, counts |
-| `embedding_profiles.json` | Curated profiles (also under `data/knowledge_base/` after regen) |
+| `embedding_profiles.json` | Curated profiles under `scripts/knowledge_graph/` (source) |
 
 Default: vectors are **not** stored in JSON (`KG_EMBEDDINGS_INLINE_JSON=0`). The reasoning loader reads the sidecar automatically.
 
-**Docker:** mount `data/` and ship both JSON + `.npz` under `data/knowledge_base/`. Compose sets `KG_EMBEDDINGS_INLINE_JSON=0` and mounts `scripts/knowledge_graph` for profiles.
+**Docker:** mount `data/` and ship both JSON + `.npz` under `data/knowledge_base/`. Compose sets `KG_EMBEDDINGS_INLINE_JSON=0` and mounts `./scripts` read-only (includes `knowledge_graph/` profiles).
+
+### Tests
+
+| Test file | Coverage |
+|-----------|----------|
+| `tests/unit/test_reasoning_engine.py` | Approved mapping, filter, hybrid rank |
+| `tests/unit/test_reasoning_knowledge_loader.py` | Loader traversal, scoring |
+| `tests/unit/test_compound_label_kg.py` | Compound label approved-mapping disambiguation |
+| `tests/unit/test_kg_generator.py` | Generator + supplement |
+| `tests/unit/test_kg_sidecar_load.py` | Sidecar load integration |
+| `tests/unit/test_kg_embedding_store.py` | Sidecar export/load |
 
 ### Related docs
 
+- Graph schema and generation: [knowledge_graph.md](./knowledge_graph.md)
 - Stage 2 runtime behavior: [REASONING.md](./REASONING.md)
 - Model and cost tradeoffs: [MODEL_WORKFLOW_COST_QUALITY.md](./MODEL_WORKFLOW_COST_QUALITY.md)
 
@@ -761,25 +877,37 @@ Default: vectors are **not** stored in JSON (`KG_EMBEDDINGS_INLINE_JSON=0`). The
 
 | Step | Status |
 |------|--------|
-| Baseline KG + cultural_mappings sidecar | Done |
-| Scope traversal candidate path | Done |
-| Property scoring + configurable weighting | Done |
-| `approved_mappings` + `find_approved_mapping` | Done |
-| High-risk review gating (`auto_apply`, `safe_alternative`) | Done |
+| Baseline KG + `cultural_mappings.json` sidecar | Done |
+| Multi-view embeddings + `.npz` sidecar | Done |
+| Scope traversal + type index fallback | Done |
+| Property scoring + configurable hybrid weighting | Done |
+| Meal-role hard filter (flatbread component block) | Done |
+| Full category/context/format hard filters | Not implemented (soft scores only) |
+| `approved_mappings` + `find_approved_mapping` + compound labels | Done |
+| High-risk gating on approved records (`auto_apply`, `safe_alternative`) | Done |
+| `kg_first` / `llm_first` strategies | Done |
+| Inferred mapping metadata (`mapping_source: inferred`, `requires_review`) | Not implemented |
+| Score-threshold auto-apply without LLM | Not implemented |
+| `require_review_for_high_risk` config enforcement | YAML only |
+| Post-generation KG validation loop | Not implemented (CLIP validation only) |
 | Offline evaluation set (consistency, cultural fit, safety) | Pending |
-| Promote repeated high-performing inferred mappings | Operational process |
+| Promote repeated high-performing inferred mappings | Manual / operational |
 
 **Promotion workflow (recommended):**
 
-1. Log hybrid rankings and chosen transforms per run (`hybrid_candidate_ranking.log_detail`).
-2. Identify stable top-1 inferred pairs across similar scene contexts.
+1. Enable ranking logs (`hybrid_candidate_ranking.log_detail: true` — default on).
+2. Identify stable top-1 inferred pairs across similar scene contexts from run logs.
 3. Human review for sensitivity.
-4. Append to `approved_mappings` with `valid_contexts`, prompt/negative instructions.
-5. Regenerate graph if node-level metadata changed.
+4. Append to `approved_mappings` in `cultural_mappings.json` with `valid_contexts`, `prompt_instruction`, `negative_instruction`.
+5. Regenerate graph if node-level metadata changed (`generator.py`).
 
 ---
 
 ## Validation loop (post-generation)
+
+**Today:** Composite CLIP scores in Stage 3 (`passes_composite_validation()`). No vision re-check against KG rules.
+
+**Planned loop:**
 
 ```mermaid
 sequenceDiagram
@@ -795,7 +923,7 @@ sequenceDiagram
   FB-->>KG: Promote to approved_mappings (manual)
 ```
 
-Closes the loop: failed or warned validations inform new `negative_instruction` fields and new approved records.
+When implemented, failed or warned validations would inform new `negative_instruction` fields and new approved records.
 
 ---
 

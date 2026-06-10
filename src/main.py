@@ -516,6 +516,8 @@ def run_full_pipeline(
             )
             engine.debug_plan = debug_plan
             engine.debug_kg_selection = debug_kg_selection
+            if isinstance(scene_graph.get("metadata"), dict):
+                scene_graph["metadata"].setdefault("image_path", str(image_path))
             reasoning_input = ReasoningInput(
                 scene_graph=scene_graph,
                 target_culture=target_culture,

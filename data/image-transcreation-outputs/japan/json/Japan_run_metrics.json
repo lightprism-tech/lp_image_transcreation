@@ -1,0 +1,23 @@
+{
+  "run_context": {
+    "image_path": "/app/data/input/samples/Japan.jpg",
+    "target_culture": "India",
+    "reasoning_output": "data/output/my_run/json/Japan_stage2_reasoning.json",
+    "final_image_output": "data/output/my_run/images/Japan_stage3_realized.png"
+  },
+  "stage2": {
+    "raw_plan": [],
+    "normalized_plan": [],
+    "kg_selections": []
+  },
+  "stage3": {
+    "edits_executed": true,
+    "replace_actions": 6,
+    "edit_text_actions": 2,
+    "adjust_style_applied": false,
+    "output_image_path": "/tmp/tmpnvupa9wq.png",
+    "quality_gate_passed": null,
+    "quality_failures": [],
+    "quality_validation_disabled": true
+  }
+}

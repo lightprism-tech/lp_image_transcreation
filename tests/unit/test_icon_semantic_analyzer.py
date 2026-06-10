@@ -1,4 +1,4 @@
-from src.perception.understanding.icon_semantic_analyzer import _cluster_by_center_distance
+from perception.understanding.icon_semantic_analyzer import _cluster_by_center_distance
 
 
 def test_cluster_by_center_distance_groups_nearby():

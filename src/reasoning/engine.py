@@ -19,7 +19,22 @@ from src.reasoning.signal_resolver import (
     validate_reasoning_for_object,
 )
 from src.reasoning.llm_client import LLMClient
-from src.reasoning.prompt_config import get_prompt, get_prompt_list
+from src.reasoning.prompt_config import get_prompt_list, require_prompt
+from src.reasoning.edit_region_refiner import refine_scene_graph_edit_regions
+from src.reasoning.edit_region_meta import build_transformation_region_meta
+from src.reasoning.flag_reasoning import try_clip_flag_transformation, try_flag_dominant_preserve
+from src.reasoning.kg_reasoning_support import (
+    build_candidate_instruction,
+    build_human_region_block,
+    build_type_label_cues,
+    collect_heuristic_tokens,
+    coordinate_flag_scene_transformations,
+    get_flag_substitution_settings,
+    get_prompt_fragment,
+    is_clip_flag_detector_object,
+    is_flag_dominant_scene,
+    resolve_flag_scene_adaptation,
+)
 from src.reasoning.policy_config import (
     get_hybrid_logging_config,
     get_policy_bool,
@@ -33,25 +48,49 @@ from src.reasoning.policy_config import (
 
 logger = logging.getLogger(__name__)
 
-
-def _placeholder_text_tokens() -> Set[str]:
-    return {
-        str(t).strip().lower()
-        for t in get_prompt_list("tokens.placeholder_text", [])
-        if str(t).strip()
-    }
-
-
-def _infographic_cultural_cue_tokens() -> Set[str]:
-    return {
-        str(t).strip().lower()
-        for t in get_prompt_list("tokens.infographic_cultural_cues", [])
-        if str(t).strip()
-    }
-
-
-def _scene_override_allowed_image_types() -> Set[str]:
-    return {t.strip().lower() for t in get_policy_list("scene_override_allowed_image_types") if t.strip()}
+from src.reasoning.engine_utils import (
+    coerce_positive_int as _coerce_positive_int,
+    normalize_key as _normalize_key,
+    normalize_text as _normalize_text,
+    replace_word_in_text as _replace_word_in_text,
+    tokenize_label as _tokenize_label,
+)
+from src.reasoning.text_edits import (
+    build_text_edits_for_document as _build_text_edits_for_document,
+    estimate_max_chars_for_region as _estimate_max_chars_for_region,
+    is_placeholder_text as _is_placeholder_text,
+    is_placeholder_text_dynamic as _is_placeholder_text_dynamic,
+    pick_best_rewrite_candidate as _pick_best_rewrite_candidate,
+    placeholder_text_tokens as _placeholder_text_tokens,
+    rewrite_culture_title_text as _rewrite_culture_title_text,
+    rewrite_text_for_region as _rewrite_text_for_region,
+    validate_rewrite_constraints as _validate_rewrite_constraints,
+)
+from src.reasoning.infographic_mode import (
+    extract_food_terms_from_text as _extract_food_terms_from_text,
+    infer_food_term_from_text as _infer_food_term_from_text,
+    infer_row_label_bboxes as _infer_row_label_bboxes,
+    infographic_cultural_cue_tokens as _infographic_cultural_cue_tokens,
+    is_ambiguous_person_in_infographic as _is_ambiguous_person_in_infographic,
+    is_infographic_mode as _is_infographic_mode,
+    should_preserve_non_text_in_infographic as _should_preserve_non_text_in_infographic,
+)
+from src.reasoning.nms_dedup import (
+    compute_iou as _compute_iou,
+    merge_adjacent_flag_objects as _merge_adjacent_flag_objects,
+    nms_dedup_objects as _nms_dedup_objects,
+)
+from src.reasoning.scene_override import (
+    allows_full_scene_override as _allows_full_scene_override,
+    build_scene_level_transformation as _build_scene_level_transformation,
+    build_scene_override_region as _build_scene_override_region,
+    build_scene_override_target as _build_scene_override_target,
+    infer_scene_canvas_size as _infer_scene_canvas_size,
+    needs_scene_override as _needs_scene_override,
+    scene_mismatch_score as _scene_mismatch_score,
+    scene_override_allowed_image_types as _scene_override_allowed_image_types,
+    scene_override_context_tokens as _scene_override_context_tokens,
+)
 
 
 def _text_edit_image_types() -> Set[str]:
@@ -60,16 +99,6 @@ def _text_edit_image_types() -> Set[str]:
 
 def _region_replace_image_types() -> Set[str]:
     return {t.strip().lower() for t in get_policy_list("region_replace_image_types") if t.strip()}
-
-
-def _scene_override_context_tokens() -> Set[str]:
-    if get_policy_bool("scene_override_tokens_use_prompt_list"):
-        return {
-            str(t).strip().lower()
-            for t in get_prompt_list("tokens.scene_override", [])
-            if str(t).strip()
-        }
-    return {str(get_policy("western_context_token")).strip().lower()}
 
 
 def apply_plan_to_input(input_data: Dict[str, Any], plan: TranscreationPlan) -> Dict[str, Any]:
@@ -109,14 +138,6 @@ def apply_plan_to_input(input_data: Dict[str, Any], plan: TranscreationPlan) -> 
             )
 
     return output
-
-
-def _replace_word_in_text(text: str, original: str, target: str) -> str:
-    """Replace whole-word occurrences of original with target, case-insensitive."""
-    if not original or not text:
-        return text
-    pattern = re.compile(r"\b" + re.escape(original) + r"\b", re.IGNORECASE)
-    return pattern.sub(target, text)
 
 
 def _infer_cultural_type(
@@ -171,294 +192,6 @@ def _filter_candidates_by_avoid(candidates: List[str], avoid_list: List[str]) ->
         if not excluded:
             filtered.append(c)
     return filtered, adherence
-
-
-def _build_text_edits_for_document(
-    scene_graph: Dict[str, Any], target_culture: str, llm_client: Optional[LLMClient] = None
-) -> List[Dict[str, Any]]:
-    """
-    Build simple text-region transcreation edits for document/infographic style images.
-    This provides actionable edit_text entries for Stage 3 when many cultural objects
-    are not detected.
-    """
-    text = scene_graph.get("text") or {}
-    extracted = text.get("extracted") or []
-    if not isinstance(extracted, list):
-        return []
-
-    edits: List[Dict[str, Any]] = []
-    rewrite_cache: Dict[str, str] = {}
-    max_edits = get_policy_int("text_edits.max_per_image")
-    scene_context = ((scene_graph.get("scene") or {}).get("description") or "").strip()
-    full_text = (text.get("full_text") or "").strip()
-    for item in extracted:
-        if not isinstance(item, dict):
-            continue
-        original = item.get("text")
-        bbox = item.get("bbox")
-        if not isinstance(original, str) or not original.strip():
-            continue
-        original_clean = original.strip()
-        # Skip symbol-only/noise OCR tokens (e.g. "*") to avoid low-quality text edits.
-        if len(original_clean) <= get_policy_int("text_edits.min_ocr_length"):
-            continue
-        if not re.search(r"[A-Za-z0-9]", original_clean):
-            continue
-        if not isinstance(bbox, list) or len(bbox) < 4:
-            continue
-        culture_title = _rewrite_culture_title_text(original_clean, target_culture, scene_context)
-        if culture_title:
-            translated = culture_title
-            rewrite_cache[_normalize_key(original_clean)] = translated
-        elif _is_placeholder_text_dynamic(original_clean, llm_client=llm_client):
-            logger.info("Skipping placeholder OCR text rewrite: '%s'", original_clean[:80])
-            continue
-        else:
-            cache_key = _normalize_key(original_clean)
-            translated = rewrite_cache.get(cache_key)
-            if translated is None:
-                translated = _rewrite_text_for_region(
-                    original=original_clean,
-                    target_culture=target_culture,
-                    image_type=((scene_graph.get("image_type") or {}).get("type") or ""),
-                    scene_context=scene_context,
-                    full_text=full_text,
-                    bbox=bbox,
-                    style=item.get("style") if isinstance(item.get("style"), dict) else None,
-                    llm_client=llm_client,
-                )
-                rewrite_cache[cache_key] = translated
-
-        if translated != original:
-            logger.info(
-                "Text rewrite planned: '%s' -> '%s' (bbox=%s)",
-                original[:80],
-                translated[:80],
-                bbox[:4],
-            )
-            edits.append(
-                {
-                    "bbox": [int(round(float(x))) for x in bbox[:4]],
-                    "original": original,
-                    "translated": translated,
-                    "style": item.get("style") if isinstance(item.get("style"), dict) else None,
-                }
-            )
-        if len(edits) >= max_edits:
-            break
-    return edits
-
-
-def _rewrite_text_for_region(
-    original: str,
-    target_culture: str,
-    image_type: str,
-    scene_context: str,
-    full_text: str,
-    bbox: Optional[List[int]] = None,
-    style: Optional[Dict[str, Any]] = None,
-    llm_client: Optional[LLMClient] = None,
-) -> str:
-    original_clean = (original or "").strip()
-    if not original_clean:
-        return original
-    if _is_placeholder_text_dynamic(original_clean, llm_client=llm_client):
-        return original_clean
-    if llm_client is None:
-        global_token = str(get_policy("text_edits.global_rewrite_token"))
-        rewrite_template = str(get_policy("text_edits.global_rewrite_template"))
-        candidate = re.sub(
-            rf"\b{re.escape(global_token)}\b",
-            rewrite_template.format(target_culture=target_culture),
-            original_clean,
-            flags=re.IGNORECASE,
-        )
-        return _validate_rewrite_constraints(original_clean, candidate, bbox=bbox, style=style)
-    try:
-        max_chars = _estimate_max_chars_for_region(original_clean, bbox=bbox, style=style)
-        template = get_prompt(
-            "rewrite_text_region.template",
-            (
-                "Rewrite one OCR text region for cultural transcreation.\n"
-                "Target culture: {target_culture}\n"
-                "Image type: {image_type}\n"
-                "Scene context: {scene_context}\n"
-                "Neighbor text context: {neighbor_text}\n"
-                "Original region text: {original_text}\n\n"
-                'Return exactly one JSON object: {"candidates":["...","...","..."]}\n'
-                "Rules: keep semantics and intent, localize wording naturally for {target_culture}, preserve tone/register (formal vs informal), keep brand/product names unchanged when present, preserve placeholder/lorem text unchanged, avoid object substitution language, avoid stereotypes, avoid adding culture labels unless they already exist in the original text, and each candidate length <= {max_chars}."
-            ),
-        )
-        prompt = template.format(
-            target_culture=target_culture,
-            image_type=image_type,
-            scene_context=scene_context,
-            neighbor_text=full_text[: get_policy_int("text_edits.neighbor_context_max_chars")],
-            original_text=original_clean,
-            max_chars=max_chars,
-        )
-        result = llm_client.generate_reasoning(prompt)
-        candidates = result.get("candidates")
-        if isinstance(candidates, list):
-            best = _pick_best_rewrite_candidate(original_clean, candidates, bbox=bbox, style=style)
-            if best:
-                return best
-        rewritten = result.get("rewritten_text")
-        if isinstance(rewritten, str) and rewritten.strip():
-            return _validate_rewrite_constraints(original_clean, rewritten.strip(), bbox=bbox, style=style)
-    except Exception:
-        pass
-    return original_clean
-
-
-def _estimate_max_chars_for_region(original: str, bbox: Optional[List[int]], style: Optional[Dict[str, Any]]) -> int:
-    sizing = get_policy("text_rewrite_sizing")
-    if not isinstance(sizing, dict):
-        sizing = {}
-    default_font = float(sizing.get("default_font_size", 14))
-    if not bbox or len(bbox) < 4:
-        return max(
-            int(sizing.get("fallback_min_chars", 12)),
-            int(len(original) * float(sizing.get("fallback_len_multiplier", 1.3))),
-        )
-    width = max(1.0, float(max(bbox[0], bbox[2]) - min(bbox[0], bbox[2])))
-    height = max(1.0, float(max(bbox[1], bbox[3]) - min(bbox[1], bbox[3])))
-    font_size = float((style or {}).get("font_size", default_font))
-    avg_char_w = max(
-        float(sizing.get("min_char_width", 5.0)),
-        font_size * float(sizing.get("char_width_font_ratio", 0.55)),
-    )
-    max_chars_per_line = int(width / avg_char_w)
-    max_lines = max(1, int(height / (font_size * float(sizing.get("line_height_font_ratio", 1.35)))))
-    max_chars = max_chars_per_line * max_lines
-    return max(
-        int(sizing.get("min_max_chars", 8)),
-        min(int(sizing.get("max_max_chars", 200)), max_chars),
-    )
-
-
-def _is_placeholder_text(text: str) -> bool:
-    compact = re.sub(r"[^A-Za-z0-9]+", "", text or "")
-    min_compact = get_policy_int("text_edits.placeholder_min_compact_len")
-    if compact and len(set(compact.lower())) == 1 and len(compact) >= min_compact:
-        return True
-    words = re.findall(r"[A-Za-z]+", (text or "").lower())
-    if not words:
-        return False
-    placeholder_hits = sum(1 for word in words if word in _placeholder_text_tokens())
-    return placeholder_hits >= get_policy_int("text_edits.placeholder_min_hits")
-
-
-def _is_placeholder_text_dynamic(text: str, llm_client: Optional[LLMClient] = None) -> bool:
-    """Heuristic placeholder detection with optional LLM fallback."""
-    if _is_placeholder_text(text):
-        return True
-    if (not get_policy_bool("enable_llm_placeholder_classifier")) or llm_client is None:
-        return False
-    cleaned = (text or "").strip()
-    if len(cleaned) < get_policy_int("text_edits.placeholder_classifier_min_len"):
-        return False
-    words = re.findall(r"[A-Za-z]+", cleaned.lower())
-    if not words:
-        return False
-    unique_ratio = float(len(set(words))) / float(len(words))
-    likely_ambiguous = (
-        len(words) >= get_policy_int("text_edits.placeholder_ambiguous_min_words")
-        and unique_ratio <= get_policy_float("text_edits.placeholder_ambiguous_unique_ratio")
-    ) or (
-        len(words) >= get_policy_int("text_edits.placeholder_ambiguous_long_min_words")
-        and unique_ratio <= get_policy_float("text_edits.placeholder_ambiguous_long_unique_ratio")
-    )
-    if not likely_ambiguous:
-        return False
-    try:
-        template = get_prompt(
-            "classify_placeholder_text.template",
-            (
-                "Classify whether the OCR text is placeholder/dummy filler text.\n"
-                "Text: {text}\n\n"
-                'Return exactly one JSON object: {"is_placeholder": true or false}'
-            ),
-        )
-        max_chars = get_policy_int("text_edits.placeholder_classifier_max_chars")
-        result = llm_client.generate_reasoning(template.format(text=cleaned[:max_chars]))
-        return bool(result.get("is_placeholder") is True)
-    except Exception:
-        return False
-
-
-def _rewrite_culture_title_text(original: str, target_culture: str, scene_context: str) -> Optional[str]:
-    """Rewrite prominent source-culture title text when Stage 1 context identifies it."""
-    original_key = _normalize_key(original)
-    target_key = _normalize_key(target_culture)
-    context_key = _normalize_key(scene_context)
-    if not original_key or not target_key or original_key == target_key:
-        return None
-    if original_key not in context_key:
-        return None
-    if len(original_key.split()) != 1:
-        return None
-    if original.strip().isupper():
-        return target_culture.upper()
-    return target_culture
-
-
-def _validate_rewrite_constraints(original: str, candidate: str, bbox: Optional[List[int]], style: Optional[Dict[str, Any]]) -> str:
-    if _is_placeholder_text(original):
-        return original
-    text = re.sub(r"\s+", " ", (candidate or "").strip())
-    if not text:
-        return original
-    max_chars = _estimate_max_chars_for_region(original, bbox=bbox, style=style)
-    if len(text) > max_chars:
-        text = text[:max_chars].rstrip()
-    sizing = get_policy("text_rewrite_sizing")
-    if not isinstance(sizing, dict):
-        sizing = {}
-    min_len = max(
-        int(sizing.get("min_absolute_len", 2)),
-        int(len(original) * float(sizing.get("min_len_ratio", 0.45))),
-    )
-    max_len = max(int(len(original) * float(sizing.get("max_len_ratio", 1.55))), min_len)
-    if len(text) < min_len:
-        return original
-    if len(text) > max_len:
-        return text[:max_len].rstrip()
-    return text
-
-
-def _pick_best_rewrite_candidate(
-    original: str, candidates: List[Any], bbox: Optional[List[int]], style: Optional[Dict[str, Any]]
-) -> Optional[str]:
-    best = None
-    best_score = -1e9
-    max_chars = _estimate_max_chars_for_region(original, bbox=bbox, style=style)
-    for c in candidates:
-        if not isinstance(c, str):
-            continue
-        val = _validate_rewrite_constraints(original, c, bbox=bbox, style=style)
-        len_penalty = abs(len(val) - len(original))
-        sizing = get_policy("text_rewrite_sizing")
-        overflow_penalty = max(0, len(val) - max_chars) * float(
-            (sizing or {}).get("overflow_penalty", 2.5) if isinstance(sizing, dict) else 2.5
-        )
-        score = -float(len_penalty + overflow_penalty)
-        if score > best_score:
-            best_score = score
-            best = val
-    return best
-
-
-def _normalize_text(value: Any) -> str:
-    return str(value or "").strip()
-
-
-def _normalize_key(value: Any) -> str:
-    return re.sub(r"[^a-z0-9]+", " ", _normalize_text(value).lower()).strip()
-
-
-def _tokenize_label(value: Any) -> List[str]:
-    return [t for t in _normalize_key(value).split() if t]
 
 
 def _scope_excluded_types() -> Set[str]:
@@ -664,18 +397,34 @@ def _filter_type_tokens(tokens: Set[str]) -> Set[str]:
     return {t for t in tokens if t and t not in stopwords and len(t) > 1}
 
 
-def _infer_type_from_label_cues(obj: Dict[str, Any], source_label: str = "") -> Optional[str]:
-    """Map perception label/caption tokens to a cultural type using policy keyword cues."""
-    cues = get_policy_dict("type_label_cues")
+def _infer_type_from_label_cues(
+    obj: Dict[str, Any],
+    source_label: str = "",
+    kg_loader: Optional[KnowledgeLoader] = None,
+) -> Optional[str]:
+    """Map perception label/caption tokens to a cultural type using KG or policy keyword cues."""
+    cues = build_type_label_cues(kg_loader) if kg_loader is not None else {}
+    if not cues:
+        try:
+            cues = get_policy_dict("type_label_cues")
+        except (KeyError, TypeError):
+            cues = {}
     if not cues:
         return None
-    tokens = _filter_type_tokens(set(_tokenize_label(_object_signal_text(obj, source_label))))
+    signal_text = _normalize_key(_object_signal_text(obj, source_label))
+    tokens = _filter_type_tokens(set(_tokenize_label(signal_text)))
     best_type = None
     best_len = 0
     for cue, node_type in cues.items():
-        if cue in tokens and len(cue) > best_len:
+        cue_text = str(cue).strip().lower()
+        if not cue_text:
+            continue
+        matched = cue_text in tokens
+        if not matched and " " in cue_text:
+            matched = cue_text in signal_text
+        if matched and len(cue_text) > best_len:
             best_type = node_type
-            best_len = len(cue)
+            best_len = len(cue_text)
     return best_type
 
 
@@ -936,7 +685,93 @@ def _reasoning_strategy() -> str:
     value = str(get_policy("reasoning_strategy")).strip().lower()
     if value in {"llm_first", "kg_first"}:
         return value
-    return "kg_first"
+    return "llm_first"
+
+
+def _llm_first_policy_bool(path: str, default: bool) -> bool:
+    try:
+        return get_policy_bool(f"llm_first.{path}")
+    except KeyError:
+        return default
+
+
+def _llm_first_catalog_reference_top_k() -> int:
+    try:
+        return max(0, int(get_policy("llm_first.catalog_reference_top_k")))
+    except (KeyError, TypeError, ValueError):
+        return 8
+
+
+def _kg_first_policy_bool(path: str, default: bool) -> bool:
+    try:
+        return get_policy_bool(f"kg_first.{path}")
+    except KeyError:
+        return default
+
+
+def _kg_first_policy_int(path: str, default: int) -> int:
+    try:
+        return max(0, int(get_policy(f"kg_first.{path}")))
+    except (KeyError, TypeError, ValueError):
+        return default
+
+
+def _kg_first_approved_mapping_mode() -> str:
+    try:
+        mode = str(get_policy("kg_first.approved_mapping_mode")).strip().lower()
+    except KeyError:
+        return "candidate_boost"
+    if mode in {"short_circuit", "candidate_boost"}:
+        return mode
+    return "candidate_boost"
+
+
+def _expand_kg_first_candidate_pool(
+    candidate_labels: List[str],
+    *,
+    kg_loader: KnowledgeLoader,
+    obj_type: str,
+    target_culture: str,
+) -> List[str]:
+    min_pool = _kg_first_policy_int("min_candidate_pool", 5)
+    if min_pool <= 0 or len(candidate_labels) >= min_pool:
+        return candidate_labels
+    if not obj_type or not target_culture:
+        return candidate_labels
+    nodes = kg_loader.get_nodes_by_type_and_culture(obj_type, target_culture)
+    expanded = list(candidate_labels)
+    seen = {_normalize_key(label) for label in expanded}
+    for node in nodes:
+        label = str(node.label or "").strip()
+        if not label:
+            continue
+        key = _normalize_key(label)
+        if key in seen:
+            continue
+        seen.add(key)
+        expanded.append(label)
+        if len(expanded) >= min_pool:
+            break
+    if len(expanded) > len(candidate_labels):
+        logger.info(
+            "KG-first pool expanded: type=%s target=%s %d -> %d",
+            obj_type,
+            target_culture,
+            len(candidate_labels),
+            len(expanded),
+        )
+    return expanded
+
+
+def _build_catalog_reference_block(candidates: List[str]) -> str:
+    top_k = _llm_first_catalog_reference_top_k()
+    if top_k <= 0 or not candidates:
+        return ""
+    labels = candidates[:top_k]
+    return get_prompt_fragment(
+        "catalog_reference_block",
+        candidates=", ".join(labels),
+    )
 
 
 def _ground_llm_target_to_kb(
@@ -1048,179 +883,40 @@ def _enforce_candidate_constrained_target(
         raise ValueError("Non-KG target")
 
 
+def _target_in_kb_catalog(
+    target: str,
+    kg_loader: KnowledgeLoader,
+    obj_type: str = "",
+    target_culture: str = "",
+) -> bool:
+    target_text = _normalize_text(target)
+    if not target_text:
+        return False
+    if kg_loader.find_node(target_text):
+        return True
+    if not obj_type or not target_culture:
+        return False
+    nodes = kg_loader.get_nodes_by_type_and_culture(obj_type, target_culture)
+    catalog_keys = {_normalize_key(node.label) for node in nodes}
+    return _normalize_key(target_text) in catalog_keys
+
+
+def _enforce_catalog_grounded_target(
+    action: str,
+    target: str,
+    kg_loader: KnowledgeLoader,
+    obj_type: str = "",
+    target_culture: str = "",
+) -> None:
+    if action != "transform":
+        return
+    if _target_in_kb_catalog(target, kg_loader, obj_type, target_culture):
+        return
+    raise ValueError("Non-KG target")
+
+
 def cultural_density(plan: Dict[str, Any]) -> int:
     return len(plan.get("edit_plan", []) or []) + len(plan.get("region_replace", []) or [])
-
-
-def _scene_mismatch_score(scene_context: str, scene_adaptation: Dict[str, Any]) -> float:
-    context = _normalize_key(scene_context)
-    scene_name = _normalize_key(scene_adaptation.get("scene"))
-    if not context or not scene_name:
-        return 0.0
-    context_tokens = set(context.split())
-    scene_tokens = set(scene_name.split())
-    overlap = len(context_tokens.intersection(scene_tokens))
-    union = max(1, len(context_tokens.union(scene_tokens)))
-    mismatch = 1.0 - (overlap / union)
-    return max(0.0, min(1.0, mismatch))
-
-
-def _needs_scene_override(
-    scene_context: str,
-    scene_adaptation: Dict[str, Any],
-    transformations: List[Transformation],
-) -> bool:
-    if not transformations:
-        return False
-    mismatch = _scene_mismatch_score(scene_context, scene_adaptation)
-    return mismatch >= get_policy_float("scene_mismatch_threshold")
-
-
-def _coerce_positive_int(value: Any) -> Optional[int]:
-    try:
-        parsed = int(round(float(value)))
-    except (TypeError, ValueError):
-        return None
-    return parsed if parsed > 0 else None
-
-
-def _infer_scene_canvas_size(scene_graph: Dict[str, Any]) -> Tuple[int, int]:
-    """Infer canvas dimensions when Stage 1 does not emit explicit width/height."""
-    metadata = scene_graph.get("metadata") if isinstance(scene_graph.get("metadata"), dict) else {}
-    width = _coerce_positive_int(scene_graph.get("width") or metadata.get("width"))
-    height = _coerce_positive_int(scene_graph.get("height") or metadata.get("height"))
-    if width and height:
-        return width, height
-
-    max_x = 0.0
-    max_y = 0.0
-
-    def collect_bbox(bbox: Any) -> None:
-        nonlocal max_x, max_y
-        if isinstance(bbox, list) and len(bbox) >= 4:
-            try:
-                max_x = max(max_x, float(bbox[0]), float(bbox[2]))
-                max_y = max(max_y, float(bbox[1]), float(bbox[3]))
-            except (TypeError, ValueError):
-                return
-
-    def collect_polygon(polygon: Any) -> None:
-        nonlocal max_x, max_y
-        if not isinstance(polygon, list):
-            return
-        for point in polygon:
-            if isinstance(point, list) and len(point) >= 2:
-                try:
-                    max_x = max(max_x, float(point[0]))
-                    max_y = max(max_y, float(point[1]))
-                except (TypeError, ValueError):
-                    continue
-
-    for obj in scene_graph.get("objects") or []:
-        if not isinstance(obj, dict):
-            continue
-        collect_bbox(obj.get("bbox"))
-        segmentation = obj.get("segmentation")
-        if isinstance(segmentation, dict):
-            collect_polygon(segmentation.get("polygon"))
-
-    text = scene_graph.get("text") if isinstance(scene_graph.get("text"), dict) else {}
-    for collection_name in ("regions", "extracted"):
-        for item in text.get(collection_name) or []:
-            if not isinstance(item, dict):
-                continue
-            collect_bbox(item.get("bbox"))
-            collect_polygon(item.get("polygon"))
-
-    inferred_width = _coerce_positive_int(max_x)
-    inferred_height = _coerce_positive_int(max_y)
-    return (
-        inferred_width or get_policy_int("default_canvas_width"),
-        inferred_height or get_policy_int("default_canvas_height"),
-    )
-
-
-def _build_scene_override_target(target_culture: str, scene_adaptation: Optional[Dict[str, Any]] = None) -> str:
-    scene_adaptation = scene_adaptation or {}
-    scene_name = str(scene_adaptation.get("scene") or "").strip()
-    elements = [
-        str(value).strip()
-        for value in (scene_adaptation.get("elements") or [])
-        if str(value).strip()
-    ]
-    max_elements = get_policy_int("scene_override.max_elements_in_target")
-    details = ", ".join(elements[:max_elements])
-    if scene_name and details:
-        return str(get_policy("scene_override.target_suffix_with_details")).format(
-            target_culture=target_culture, scene_name=scene_name, details=details
-        )
-    if scene_name:
-        return str(get_policy("scene_override.target_suffix_with_scene")).format(
-            target_culture=target_culture, scene_name=scene_name
-        )
-    return str(get_policy("scene_override.target_suffix_default")).format(target_culture=target_culture)
-
-
-def _build_scene_override_region(
-    scene_graph: Dict[str, Any],
-    target_culture: str,
-    scene_adaptation: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
-    width, height = _infer_scene_canvas_size(scene_graph)
-    target = _build_scene_override_target(target_culture, scene_adaptation)
-    attrs_cfg = get_policy("scene_override.visual_attributes")
-    if not isinstance(attrs_cfg, dict):
-        attrs_cfg = {}
-    return {
-        "object_id": get_policy_int("scene_override_object_id"),
-        "original": str(get_policy("scene_override.original_label")),
-        "new": target,
-        "target": target,
-        "bbox": [0, 0, width, height],
-        "source": "scene_override",
-        "visual_attributes": {
-            "shape": str(attrs_cfg.get("shape") or ""),
-            "color": str(attrs_cfg.get("color_template") or "").format(target_culture=target_culture),
-            "texture": str(attrs_cfg.get("texture") or ""),
-            "context": target,
-        },
-    }
-
-
-def _build_scene_level_transformation(
-    target_culture: str,
-    scene_adaptation: Dict[str, Any],
-    reason: str,
-) -> Transformation:
-    attrs_cfg = get_policy("scene_override.visual_attributes")
-    if not isinstance(attrs_cfg, dict):
-        attrs_cfg = {}
-    target = str(get_policy("scene_override.environment_target_template")).format(
-        target_culture=target_culture
-    )
-    return Transformation(
-        original_object=str(get_policy("scene_override.original_label")),
-        original_type="SCENE",
-        target_object=target,
-        rationale=reason,
-        confidence=get_policy_float("scene_override_confidence"),
-        visual_attributes={
-            "shape": str(attrs_cfg.get("shape") or ""),
-            "color": str(attrs_cfg.get("context_palette") or ""),
-            "texture": str(attrs_cfg.get("texture") or ""),
-            "context": str(scene_adaptation.get("scene") or target),
-        },
-    )
-
-
-def _allows_full_scene_override(scene_graph: Dict[str, Any]) -> bool:
-    """
-    Full-frame scene overrides are safe mostly for layout-heavy content where the
-    whole canvas is expected to be redesigned. For natural-photo inputs, applying
-    a full-frame inpaint often produces soft/blurred outputs.
-    """
-    image_type = ((scene_graph.get("image_type") or {}).get("type") or "").strip().lower()
-    return image_type in _scene_override_allowed_image_types() and _is_infographic_mode(scene_graph)
 
 
 def _enforce_multi_object_coordination(
@@ -1242,16 +938,7 @@ def _enforce_multi_object_coordination(
         western_token = str(get_policy("western_context_token")).strip().lower()
         if western_token and western_token in context_text and western_token not in scene_text:
             attrs["context"] = f"{scene_adaptation.get('scene', 'local cultural setting')} context"
-        coordinated.append(
-            Transformation(
-                original_object=t.original_object,
-                original_type=t.original_type,
-                target_object=t.target_object,
-                rationale=t.rationale,
-                confidence=t.confidence,
-                visual_attributes=attrs,
-            )
-        )
+        coordinated.append(t.model_copy(update={"visual_attributes": attrs}))
     return coordinated
 
 
@@ -1388,417 +1075,6 @@ def _build_forced_cultural_transformation(
     )
 
 
-def _infer_food_term_from_text(
-    full_text: str,
-    label_to_type: Optional[Dict[str, str]] = None,
-    kb_entry: Optional[Any] = None,
-) -> Optional[str]:
-    """
-    Dynamically infer source food term from OCR/scene text using KB mappings.
-    No hardcoded object names.
-    """
-    text = (full_text or "").lower()
-    if not text:
-        return None
-
-    food_terms: Set[str] = set()
-    for label, obj_type in (label_to_type or {}).items():
-        if str(obj_type).upper() == "FOOD" and isinstance(label, str) and label.strip():
-            food_terms.add(label.strip().lower())
-
-    if kb_entry is not None:
-        try:
-            subs = (kb_entry.substitutions or {}).get("FOOD", [])
-            for se in subs:
-                src = getattr(se, "source", None)
-                if isinstance(src, str) and src.strip():
-                    food_terms.add(src.strip().lower())
-        except Exception:
-            pass
-
-    if not food_terms:
-        return None
-
-    # Prefer the most specific term first (multi-word/longer labels).
-    for term in sorted(food_terms, key=lambda t: len(t), reverse=True):
-        pattern = r"\b" + re.escape(term) + r"s?\b"
-        if re.search(pattern, text):
-            return term
-    return None
-
-
-def _extract_food_terms_from_text(
-    full_text: str,
-    label_to_type: Optional[Dict[str, str]] = None,
-    kb_entry: Optional[Any] = None,
-) -> List[str]:
-    """
-    Return all FOOD terms found in text using dynamic KG mappings.
-    """
-    text = (full_text or "").lower()
-    if not text:
-        return []
-    food_terms: Set[str] = set()
-    for label, obj_type in (label_to_type or {}).items():
-        if str(obj_type).upper() == "FOOD" and isinstance(label, str) and label.strip():
-            food_terms.add(label.strip().lower())
-    if kb_entry is not None:
-        try:
-            subs = (kb_entry.substitutions or {}).get("FOOD", [])
-            for se in subs:
-                src = getattr(se, "source", None)
-                if isinstance(src, str) and src.strip():
-                    food_terms.add(src.strip().lower())
-        except Exception:
-            pass
-
-    hits: List[str] = []
-    for term in sorted(food_terms, key=lambda t: len(t), reverse=True):
-        pattern = r"\b" + re.escape(term) + r"s?\b"
-        if re.search(pattern, text):
-            hits.append(term)
-    return hits
-
-
-def _infer_row_label_bboxes(extracted: List[Dict[str, Any]]) -> List[List[int]]:
-    """
-    Infer row-label anchors using OCR geometry only (no hardcoded token list).
-    """
-    boxes: List[List[int]] = []
-    for item in extracted or []:
-        if not isinstance(item, dict):
-            continue
-        bbox = item.get("bbox")
-        if not isinstance(bbox, list) or len(bbox) < 4:
-            continue
-        try:
-            x1, y1, x2, y2 = [int(round(float(v))) for v in bbox[:4]]
-        except Exception:
-            continue
-        if x2 <= x1 or y2 <= y1:
-            continue
-        boxes.append([x1, y1, x2, y2])
-    if len(boxes) < 2:
-        return []
-
-    x1_vals = [b[0] for b in boxes]
-    x1_min, x1_max = min(x1_vals), max(x1_vals)
-    x_span = max(1, x1_max - x1_min)
-    row_cfg = get_policy("infographic_mode.row_geometry")
-    if not isinstance(row_cfg, dict):
-        row_cfg = {}
-    left_band_max = x1_min + int(float(row_cfg.get("left_band_ratio", 0.35)) * x_span)
-    max_width = max((b[2] - b[0]) for b in boxes)
-
-    candidates: List[List[int]] = []
-    for b in boxes:
-        x1, y1, x2, y2 = b
-        w = x2 - x1
-        h = y2 - y1
-        if x1 > left_band_max:
-            continue
-        if h < int(row_cfg.get("min_row_height", 10)):
-            continue
-        if w > int(float(row_cfg.get("max_row_width_ratio", 0.75)) * max(1, max_width)):
-            continue
-        candidates.append(b)
-
-    candidates.sort(key=lambda b: (b[1], b[0]))
-    merge_gap = int(row_cfg.get("merge_gap_px", 6))
-    merged: List[List[int]] = []
-    for b in candidates:
-        if not merged:
-            merged.append(b)
-            continue
-        prev = merged[-1]
-        if abs(b[1] - prev[1]) <= merge_gap:
-            prev_w = prev[2] - prev[0]
-            cur_w = b[2] - b[0]
-            if (b[0], -cur_w) < (prev[0], -prev_w):
-                merged[-1] = b
-            continue
-        merged.append(b)
-    return merged
-
-
-def _merge_adjacent_flag_objects(
-    objects: List[Dict[str, Any]],
-    gap_px: int = 10,
-    max_area_ratio: float = 0.25,
-) -> List[Dict[str, Any]]:
-    """Merge same-country flag detections whose bboxes share a full edge.
-
-    Only merges when:
-    - Both objects are from clip_flag_detector with the same detector_label.
-    - The bboxes are vertically or horizontally aligned (same x-span or y-span).
-    - The merged bbox doesn't exceed *max_area_ratio* of the image.
-
-    This prevents the grid-tiled flag detector from producing duplicate
-    Indian flag replacements for what is visually one flag.
-    """
-    flags = []
-    non_flags = []
-    for obj in objects:
-        if str(obj.get("detector_backend", "")).lower() == "clip_flag_detector":
-            flags.append(obj)
-        else:
-            non_flags.append(obj)
-
-    if len(flags) <= 1:
-        return objects
-
-    image_shape = None
-    for obj in objects:
-        seg = obj.get("segmentation") or {}
-        if isinstance(seg, dict) and seg.get("area_ratio"):
-            area_px = seg.get("area_px", 0)
-            area_ratio = seg.get("area_ratio", 0)
-            if area_ratio > 0 and area_px > 0:
-                image_shape = area_px / area_ratio
-                break
-
-    def _aligned_and_adjacent(a: List, b: List) -> bool:
-        ax1, ay1, ax2, ay2 = [float(v) for v in a[:4]]
-        bx1, by1, bx2, by2 = [float(v) for v in b[:4]]
-        aw, ah = ax2 - ax1, ay2 - ay1
-        bw, bh = bx2 - bx1, by2 - by1
-
-        same_x = abs(ax1 - bx1) < gap_px and abs(ax2 - bx2) < gap_px
-        y_gap = max(ay1, by1) - min(ay2, by2)
-        vert_stack = same_x and -gap_px <= y_gap <= gap_px
-
-        same_y = abs(ay1 - by1) < gap_px and abs(ay2 - by2) < gap_px
-        x_gap = max(ax1, bx1) - min(ax2, bx2)
-        horiz_stack = same_y and -gap_px <= x_gap <= gap_px
-
-        return vert_stack or horiz_stack
-
-    def _union(a: List, b: List) -> List:
-        return [
-            min(float(a[0]), float(b[0])),
-            min(float(a[1]), float(b[1])),
-            max(float(a[2]), float(b[2])),
-            max(float(a[3]), float(b[3])),
-        ]
-
-    merged_flags: List[Dict[str, Any]] = []
-    for flag in sorted(flags, key=lambda f: f.get("confidence", 0), reverse=True):
-        bbox = flag.get("bbox", [])
-        if len(bbox) < 4:
-            merged_flags.append(flag)
-            continue
-        label = flag.get("detector_label") or flag.get("label") or ""
-        did_merge = False
-        for existing in merged_flags:
-            e_label = existing.get("detector_label") or existing.get("label") or ""
-            e_bbox = existing.get("bbox", [])
-            if len(e_bbox) < 4 or label != e_label:
-                continue
-            if not _aligned_and_adjacent(bbox, e_bbox):
-                continue
-            candidate = _union(bbox, e_bbox)
-            cw = candidate[2] - candidate[0]
-            ch = candidate[3] - candidate[1]
-            if image_shape and (cw * ch) / image_shape > max_area_ratio:
-                continue
-            existing["bbox"] = candidate
-            existing["confidence"] = max(
-                existing.get("confidence", 0), flag.get("confidence", 0),
-            )
-            did_merge = True
-            logger.info(
-                "Merged adjacent flag tiles: %s -> bbox=%s",
-                label, candidate,
-            )
-            break
-        if not did_merge:
-            merged_flags.append(dict(flag))
-
-    if len(merged_flags) < len(flags):
-        logger.info(
-            "Flag tile merge: %d -> %d flag objects",
-            len(flags), len(merged_flags),
-        )
-
-    return non_flags + merged_flags
-
-
-def _nms_dedup_objects(
-    objects: List[Dict[str, Any]],
-    iou_threshold: float = 0.45,
-) -> List[Dict[str, Any]]:
-    """
-    Class-agnostic NMS on scene objects.
-
-    Sorts by confidence descending. For each object, if its bbox overlaps
-    any already-kept object above ``iou_threshold``, suppress it.
-
-    Flags are separated and processed independently: they can be suppressed
-    by non-flag objects but cannot suppress non-flag objects. This prevents
-    false flag detections from removing real person/object detections.
-    """
-    flags = [o for o in objects if str(o.get("semantic_type", "")).lower() == "flag"]
-    non_flags = [o for o in objects if str(o.get("semantic_type", "")).lower() != "flag"]
-    sorted_non_flags = sorted(non_flags, key=lambda o: float(o.get("confidence", 0)), reverse=True)
-    kept: List[Dict[str, Any]] = []
-    suppressed_count = 0
-    for obj in sorted_non_flags:
-        bbox = obj.get("bbox")
-        if not isinstance(bbox, list) or len(bbox) < 4:
-            kept.append(obj)
-            continue
-        overlap = False
-        for existing in kept:
-            ex_bbox = existing.get("bbox")
-            if not isinstance(ex_bbox, list) or len(ex_bbox) < 4:
-                continue
-            if _compute_iou(bbox, ex_bbox) >= iou_threshold:
-                overlap = True
-                break
-        if overlap:
-            suppressed_count += 1
-            logger.info(
-                "NMS suppressed: label=%s conf=%.3f (overlaps higher-confidence detection)",
-                obj.get("label") or obj.get("class_name"),
-                float(obj.get("confidence", 0)),
-            )
-        else:
-            kept.append(obj)
-    kept_flags = []
-    for flag in flags:
-        bbox = flag.get("bbox")
-        if not isinstance(bbox, list) or len(bbox) < 4:
-            kept_flags.append(flag)
-            continue
-        overlap = any(
-            isinstance(ex.get("bbox"), list)
-            and len(ex.get("bbox", [])) >= 4
-            and _compute_iou(bbox, ex["bbox"]) >= iou_threshold
-            for ex in kept
-        )
-        if overlap:
-            suppressed_count += 1
-            logger.info(
-                "NMS suppressed flag: label=%s conf=%.3f (overlaps non-flag detection)",
-                flag.get("label") or flag.get("class_name"),
-                float(flag.get("confidence", 0)),
-            )
-        else:
-            kept_flags.append(flag)
-    result = kept + kept_flags
-    if suppressed_count:
-        logger.info("NMS dedup: %d -> %d objects (%d suppressed)", len(objects), len(result), suppressed_count)
-    return result
-
-
-def _compute_iou(box_a: List, box_b: List) -> float:
-    ax1, ay1, ax2, ay2 = [float(v) for v in box_a[:4]]
-    bx1, by1, bx2, by2 = [float(v) for v in box_b[:4]]
-    inter_x1, inter_y1 = max(ax1, bx1), max(ay1, by1)
-    inter_x2, inter_y2 = min(ax2, bx2), min(ay2, by2)
-    inter_area = max(0.0, inter_x2 - inter_x1) * max(0.0, inter_y2 - inter_y1)
-    if inter_area <= 0:
-        return 0.0
-    area_a = max(0.0, (ax2 - ax1) * (ay2 - ay1))
-    area_b = max(0.0, (bx2 - bx1) * (by2 - by1))
-    denom = area_a + area_b - inter_area
-    return float(inter_area / denom) if denom > 0 else 0.0
-
-
-def _is_infographic_mode(scene_graph: Dict[str, Any]) -> bool:
-    mode_cfg = get_policy("infographic_mode")
-    if not isinstance(mode_cfg, dict):
-        mode_cfg = {}
-    min_confidence = float(mode_cfg.get("min_confidence", 0.5))
-    min_text_count = int(mode_cfg.get("min_text_count", 6))
-    min_icon_clusters = int(mode_cfg.get("min_icon_cluster_count", 3))
-    image_info = scene_graph.get("image_type") if isinstance(scene_graph.get("image_type"), dict) else {}
-    image_type = ((image_info or {}).get("type") or "").lower()
-    confidence = float((image_info or {}).get("confidence", 1.0) if "confidence" in (image_info or {}) else 1.0)
-    quality_flags = set((image_info or {}).get("quality_flags") or [])
-    extracted = ((scene_graph.get("text") or {}).get("extracted") or [])
-    text_count = len(extracted) if isinstance(extracted, list) else 0
-    analysis = scene_graph.get("infographic_analysis") or {}
-    icon_cluster_count = int(analysis.get("icon_cluster_count", 0) or 0)
-    # Keep strict safeguards for true infographic/document layouts.
-    # Posters frequently contain natural-image objects and should stay transformable
-    # unless stronger infographic signals are present.
-    if image_type == "infographic":
-        return (
-            confidence >= min_confidence
-            or text_count >= min_text_count
-            or icon_cluster_count >= min_icon_clusters
-        )
-    if image_type == "document":
-        return text_count >= min_text_count and "low_confidence_image_type" not in quality_flags
-    if image_type == "ui":
-        return True
-    if analysis.get("enabled") and icon_cluster_count >= min_icon_clusters:
-        return True
-    return text_count >= min_text_count
-
-
-def _is_ambiguous_person_in_infographic(
-    infographic_mode: bool, obj_label: str, obj: Dict[str, Any], scene_context: str
-) -> bool:
-    if not infographic_mode:
-        return False
-    person_labels = {_normalize_key(v) for v in get_policy_list("detector_person_labels")}
-    person_labels.update({"people", "man", "woman", "child"})
-    if _normalize_key(obj_label) not in person_labels:
-        return False
-    mode_cfg = get_policy("infographic_mode")
-    if not isinstance(mode_cfg, dict):
-        mode_cfg = {}
-    confidence = float(obj.get("confidence", 0.0) or 0.0)
-    min_conf = float(mode_cfg.get("person_min_confidence", 0.72))
-    context_tokens = [
-        str(t).strip().lower()
-        for t in (mode_cfg.get("person_context_tokens") or [])
-        if str(t).strip()
-    ]
-    has_context = any(token in scene_context.lower() for token in context_tokens)
-    return confidence < min_conf or not has_context
-
-
-def _should_preserve_non_text_in_infographic(
-    infographic_mode: bool, obj_type: str, obj: Dict[str, Any]
-) -> bool:
-    """
-    In infographic mode, preserve unknown/non-cultural objects to avoid semantic drift,
-    but allow high-confidence, culturally meaningful icon-like objects.
-    """
-    if not infographic_mode:
-        return False
-
-    obj_type_upper = (obj_type or "").upper()
-    if obj_type_upper in {"TEXT", "SYMBOL", "ART"}:
-        return False
-
-    mode_cfg = get_policy("infographic_mode")
-    if not isinstance(mode_cfg, dict):
-        mode_cfg = {}
-    semantic_preserve = {
-        str(t).strip().lower()
-        for t in (mode_cfg.get("semantic_preserve_types") or [])
-        if str(t).strip()
-    }
-    semantic_type = (obj.get("semantic_type") or "").lower()
-    confidence = float(obj.get("confidence", 0.0) or 0.0)
-    has_icon_anchor = semantic_type in semantic_preserve or obj.get("icon_cluster_id") is not None
-    label_text = str(obj.get("label") or obj.get("class_name") or "").lower()
-    has_cultural_cue = any(token in label_text for token in _infographic_cultural_cue_tokens())
-
-    if has_cultural_cue:
-        return False
-
-    preserve_min_conf = float(mode_cfg.get("preserve_min_confidence_with_icon", 0.65))
-    if obj_type_upper in {"FOOD", "SPORT", "CLOTHING"} and has_icon_anchor and confidence >= preserve_min_conf:
-        return False
-
-    return True
-
-
 class CulturalReasoningEngine:
     """
     Stage 2: Cultural Reasoning with a grounded knowledge base.
@@ -1875,10 +1151,29 @@ class CulturalReasoningEngine:
                 if nodes:
                     candidate_sources.append("culture_type_fallback")
             candidate_labels = [c.label for c in nodes]
-        preferred = self.kg_loader.get_preferred_substitution(obj_label, target_culture)
-        if preferred and preferred in candidate_labels:
-            candidate_labels = [preferred] + [c for c in candidate_labels if c != preferred]
-            candidate_sources.append("preferred_substitution")
+        if _reasoning_strategy() == "kg_first":
+            include_approved = _kg_first_approved_mapping_mode() == "candidate_boost"
+            preferred = self.kg_loader.get_preferred_substitution(
+                obj_label,
+                target_culture,
+                include_approved=include_approved,
+                include_demo_hints=_kg_first_policy_bool("use_demo_preferred_hints", False),
+            )
+            if preferred:
+                if preferred not in candidate_labels:
+                    candidate_labels = [preferred] + candidate_labels
+                    candidate_sources.append("preferred_hint")
+                else:
+                    candidate_labels = [preferred] + [
+                        c for c in candidate_labels if c != preferred
+                    ]
+                    candidate_sources.append("preferred_substitution")
+            candidate_labels = _expand_kg_first_candidate_pool(
+                candidate_labels,
+                kg_loader=self.kg_loader,
+                obj_type=obj_type,
+                target_culture=target_culture,
+            )
         source_properties = self.kg_loader.infer_source_properties(
             obj_label, obj_type, scene_context=scene_context
         )
@@ -1960,8 +1255,12 @@ class CulturalReasoningEngine:
         target_culture: str,
         scene_context: str,
         is_person_region: bool = False,
+        scene_graph: Optional[Dict[str, Any]] = None,
     ) -> Optional[Dict[str, Any]]:
         """Return a transform reasoning result when an approved mapping applies."""
+        if scene_graph and is_flag_dominant_scene(scene_graph, self.kg_loader):
+            if str(obj_type or "").upper() != "FLAG":
+                return None
         approved = self.kg_loader.find_approved_mapping(
             source_obj_label or obj_label,
             target_culture,
@@ -2054,17 +1353,20 @@ class CulturalReasoningEngine:
         style_priors: Optional[StylePriors],
         sensitivity_notes: List[str],
         is_person_region: bool = False,
+        scene_graph: Optional[Dict[str, Any]] = None,
     ) -> Tuple[Optional[Dict[str, Any]], List[str], List[str]]:
-        approved_result = self._resolve_approved_mapping_transform(
-            obj_label=obj_label,
-            source_obj_label=source_obj_label,
-            obj_type=obj_type,
-            target_culture=target_culture,
-            scene_context=scene_context,
-            is_person_region=is_person_region,
-        )
-        if approved_result:
-            return approved_result, [approved_result["target_object"]], []
+        if _kg_first_approved_mapping_mode() == "short_circuit":
+            approved_result = self._resolve_approved_mapping_transform(
+                obj_label=obj_label,
+                source_obj_label=source_obj_label,
+                obj_type=obj_type,
+                target_culture=target_culture,
+                scene_context=scene_context,
+                is_person_region=is_person_region,
+                scene_graph=scene_graph,
+            )
+            if approved_result:
+                return approved_result, [approved_result["target_object"]], []
 
         candidate_labels, notes = self._collect_kb_candidate_pool(
             target_culture=target_culture,
@@ -2138,11 +1440,20 @@ class CulturalReasoningEngine:
             used_targets=used_targets,
         )
         if self.strict_mode:
-            _enforce_candidate_constrained_target(
-                action=str(reasoning_result.get("action", "")),
-                target=str(reasoning_result.get("target_object", "")),
-                candidate_names=candidate_labels,
-            )
+            if _kg_first_policy_bool("strict_candidate_pool", True):
+                _enforce_candidate_constrained_target(
+                    action=str(reasoning_result.get("action", "")),
+                    target=str(reasoning_result.get("target_object", "")),
+                    candidate_names=candidate_labels,
+                )
+            else:
+                _enforce_catalog_grounded_target(
+                    action=str(reasoning_result.get("action", "")),
+                    target=str(reasoning_result.get("target_object", "")),
+                    kg_loader=self.kg_loader,
+                    obj_type=obj_type,
+                    target_culture=target_culture,
+                )
         if self.debug_plan:
             self._debug_trace["normalized_plan"].append(
                 {"object": obj_label, "normalized_result": reasoning_result}
@@ -2167,18 +1478,8 @@ class CulturalReasoningEngine:
         style_priors: Optional[StylePriors],
         sensitivity_notes: List[str],
         is_person_region: bool = False,
+        scene_graph: Optional[Dict[str, Any]] = None,
     ) -> Tuple[Optional[Dict[str, Any]], List[str], List[str]]:
-        approved_result = self._resolve_approved_mapping_transform(
-            obj_label=obj_label,
-            source_obj_label=source_obj_label,
-            obj_type=obj_type,
-            target_culture=target_culture,
-            scene_context=scene_context,
-            is_person_region=is_person_region,
-        )
-        if approved_result:
-            return approved_result, [approved_result["target_object"]], []
-
         candidate_labels, notes = self._collect_kb_candidate_pool(
             target_culture=target_culture,
             source_obj_label=source_obj_label,
@@ -2190,7 +1491,11 @@ class CulturalReasoningEngine:
             scene_context=scene_context,
             used_targets=used_targets,
         )
-        if not candidate_labels and (
+        grounding_pool = list(candidate_labels)
+        if not grounding_pool and obj_type and target_culture:
+            nodes = self.kg_loader.get_nodes_by_type_and_culture(obj_type, target_culture)
+            grounding_pool = [node.label for node in nodes]
+        if not grounding_pool and (
             get_policy_bool("strict_kb_grounded_transforms") or not has_local_edit_region
         ):
             logger.info(
@@ -2203,7 +1508,7 @@ class CulturalReasoningEngine:
             obj_type=obj_type,
             source_culture=source_culture,
             target_culture=target_culture,
-            candidates=[],
+            candidates=candidate_labels,
             context=context,
             avoid_list=avoid_list,
             style_priors=style_priors,
@@ -2222,7 +1527,7 @@ class CulturalReasoningEngine:
             grounded = _ground_llm_target_to_kb(
                 llm_target,
                 self.kg_loader,
-                candidate_labels,
+                grounding_pool,
                 rank_query=rank_query,
             )
             if grounded:
@@ -2233,15 +1538,15 @@ class CulturalReasoningEngine:
                     grounded,
                 )
                 raw_result["target_object"] = grounded
-            elif candidate_labels:
-                raw_result["target_object"] = candidate_labels[0]
+            elif grounding_pool:
+                raw_result["target_object"] = grounding_pool[0]
                 note = " KB catalog nearest match applied after LLM suggestion."
                 raw_result["rationale"] = (_normalize_text(raw_result.get("rationale")) or "") + note
                 logger.info(
                     "LLM-first KB fallback: label=%s, llm_target=%s, catalog=%s",
                     obj_label,
                     llm_target,
-                    candidate_labels[0],
+                    grounding_pool[0],
                 )
             else:
                 raw_result["action"] = "preserve"
@@ -2257,12 +1562,21 @@ class CulturalReasoningEngine:
             original_label=obj_label,
             used_targets=used_targets,
         )
-        if self.strict_mode and candidate_labels:
-            _enforce_candidate_constrained_target(
-                action=str(reasoning_result.get("action", "")),
-                target=str(reasoning_result.get("target_object", "")),
-                candidate_names=candidate_labels,
-            )
+        if self.strict_mode:
+            if _llm_first_policy_bool("strict_catalog_only", True):
+                _enforce_catalog_grounded_target(
+                    action=str(reasoning_result.get("action", "")),
+                    target=str(reasoning_result.get("target_object", "")),
+                    kg_loader=self.kg_loader,
+                    obj_type=obj_type,
+                    target_culture=target_culture,
+                )
+            elif candidate_labels:
+                _enforce_candidate_constrained_target(
+                    action=str(reasoning_result.get("action", "")),
+                    target=str(reasoning_result.get("target_object", "")),
+                    candidate_names=candidate_labels,
+                )
         if self.debug_plan:
             self._debug_trace["normalized_plan"].append(
                 {"object": obj_label, "normalized_result": reasoning_result}
@@ -2281,10 +1595,25 @@ class CulturalReasoningEngine:
         transformations: List[Transformation] = []
         preservations: List[Preservation] = []
         avoidance_adherence: List[str] = []
-        infographic_mode = _is_infographic_mode(input_data.scene_graph)
-        scene_context = input_data.scene_graph.get("scene", {}).get("description", "")
+        flag_dominant_scene = is_flag_dominant_scene(input_data.scene_graph, self.kg_loader)
+        infographic_mode = _is_infographic_mode(input_data.scene_graph, self.kg_loader)
+        scene_block = input_data.scene_graph.get("scene", {}) or {}
+        scene_context = str(scene_block.get("description") or "").strip()
+        scene_setting = str(scene_block.get("setting") or "").strip()
+        scene_activity = str(scene_block.get("activity") or "").strip()
+        if scene_setting or scene_activity:
+            scene_context = " ".join(
+                part for part in (scene_context, scene_setting, scene_activity) if part
+            ).strip()
         scene_candidates = self.kg_loader.get_scene_candidates(target_culture)
-        scene_adaptation = select_scene_adaptation(scene_context, scene_candidates)
+        scene_inf = self.kg_loader._scene_inference or {}
+        scene_token_rules = scene_inf.get("scene_token_rules") if isinstance(scene_inf, dict) else None
+        scene_adaptation = select_scene_adaptation(
+            scene_context,
+            scene_candidates,
+            scene_token_rules=scene_token_rules if isinstance(scene_token_rules, list) else None,
+            target_culture=target_culture,
+        )
         if not scene_adaptation and scene_candidates:
             scene_adaptation = scene_candidates[0]
         if not scene_adaptation and self.strict_mode:
@@ -2317,7 +1646,7 @@ class CulturalReasoningEngine:
             strategy,
         )
 
-        if embedding_grounding_enabled:
+        if embedding_grounding_enabled and get_policy_bool("embedding_warmup_enabled"):
             warmup_start = time.monotonic()
             all_labels = self.kg_loader.get_all_labels()
             self.kg_loader.warmup_embeddings(all_labels)
@@ -2332,7 +1661,7 @@ class CulturalReasoningEngine:
         scene_objects = [
             o for o in scene_objects
             if not (
-                str(o.get("detector_backend", "")).lower() == "clip_flag_detector"
+                is_clip_flag_detector_object(o)
                 and "detector_caption_mismatch" in (o.get("quality_flags") or [])
             )
         ]
@@ -2343,10 +1672,16 @@ class CulturalReasoningEngine:
             )
 
         # Phase 0c: Merge adjacent same-country flag objects into single objects
-        scene_objects = _merge_adjacent_flag_objects(scene_objects)
+        scene_objects = _merge_adjacent_flag_objects(scene_objects, self.kg_loader)
 
         # Store merged objects for callers to retrieve via get_merged_objects()
         self._merged_objects = scene_objects
+        input_data.scene_graph["objects"] = scene_objects
+
+        # Phase 0d: Visual edit-region refinement (after dedup/merge; uses image + SAM)
+        refinement_summary = refine_scene_graph_edit_regions(input_data.scene_graph)
+        if refinement_summary.get("enabled"):
+            self._debug_trace["edit_region_refinement"] = refinement_summary
 
         # Phase 1: Prep -- resolve edit context for each object (fast, no LLM)
         llm_tasks: List[Dict[str, Any]] = []
@@ -2355,33 +1690,26 @@ class CulturalReasoningEngine:
             if not source_obj_label:
                 continue
 
-            # Direct flag-to-flag substitution: bypass KB/LLM when
-            # the object is a confirmed flag from clip_flag_detector.
-            if str(obj.get("detector_backend", "")).lower() == "clip_flag_detector":
-                source_flag = obj.get("detector_label") or source_obj_label
-                target_flag_label = f"{target_culture} Flag"
-                logger.info(
-                    "Flag substitution: %s -> %s (direct, no KB needed, bbox=%s)",
-                    source_flag,
-                    target_flag_label,
-                    obj.get("bbox"),
+            if flag_dominant_scene:
+                preserve = try_flag_dominant_preserve(
+                    obj,
+                    input_data.scene_graph,
+                    self.kg_loader,
+                    source_obj_label,
                 )
-                transformations.append(Transformation(
-                    original_object=source_obj_label,
-                    original_type="FLAG",
-                    target_object=target_flag_label,
-                    rationale=(
-                        f"Replace {source_flag} with {target_flag_label} "
-                        f"for {target_culture} cultural adaptation"
-                    ),
-                    confidence=0.95,
-                    visual_attributes={
-                        "shape": "flag waving on pole",
-                        "color": "national colors",
-                        "texture": "fabric",
-                        "context": f"{target_culture} national flag",
-                    },
-                ))
+                if preserve is not None:
+                    preservations.append(preserve)
+                    continue
+
+            flag_transform = try_clip_flag_transformation(
+                obj,
+                input_data.scene_graph,
+                self.kg_loader,
+                target_culture,
+                source_obj_label,
+            )
+            if flag_transform is not None:
+                transformations.append(flag_transform)
                 continue
 
             obj_label = source_obj_label
@@ -2431,7 +1759,9 @@ class CulturalReasoningEngine:
                 logger.info("Reasoning preserve: %s (ambiguous infographic person policy)", obj_label)
                 continue
 
-            if _should_preserve_non_text_in_infographic(infographic_mode, obj_type, obj):
+            if _should_preserve_non_text_in_infographic(
+                infographic_mode, obj_type, obj, self.kg_loader, target_culture
+            ):
                 preservations.append(Preservation(
                     original_object=obj_label,
                     rationale="Infographic mode: preserving COCO-style object to avoid semantic drift.",
@@ -2488,6 +1818,7 @@ class CulturalReasoningEngine:
                 style_priors=style_priors,
                 sensitivity_notes=sensitivity_notes,
                 is_person_region=task["is_human"],
+                scene_graph=input_data.scene_graph,
             )
             return {
                 **task,
@@ -2591,6 +1922,7 @@ class CulturalReasoningEngine:
                         "texture": "natural texture",
                         "context": f"placed in {target_culture} local context",
                     }
+                region_meta = build_transformation_region_meta(obj, input_data.scene_graph)
                 transformations.append(Transformation(
                     original_object=source_obj_label,
                     original_type=obj_type,
@@ -2598,6 +1930,7 @@ class CulturalReasoningEngine:
                     rationale=reasoning_result.get("rationale", "No rationale provided."),
                     confidence=float(reasoning_result.get("confidence", 0.0)),
                     visual_attributes=visual_attributes,
+                    **region_meta,
                 ))
                 used_targets.add(selected_target)
                 logger.info(
@@ -2619,7 +1952,18 @@ class CulturalReasoningEngine:
                             "visual_attributes": visual_attributes,
                         }
                     )
-            elif candidate_labels and (infographic_mode or self.strict_mode):
+            elif candidate_labels and (
+                infographic_mode
+                or (
+                    self.strict_mode
+                    and strategy != "llm_first"
+                )
+                or (
+                    self.strict_mode
+                    and strategy == "llm_first"
+                    and _llm_first_policy_bool("force_transform_on_preserve", False)
+                )
+            ):
                 # Deterministic fallback: if grounded candidates exist but model preserves,
                 # select top grounded candidate so downstream realization has actionable edits.
                 fallback_target = _select_target_with_diversity(
@@ -2639,6 +1983,7 @@ class CulturalReasoningEngine:
                         "texture": "natural texture",
                         "context": f"placed in {target_culture} local context",
                     }
+                region_meta = build_transformation_region_meta(obj, input_data.scene_graph)
                 transformations.append(Transformation(
                     original_object=source_obj_label,
                     original_type=obj_type,
@@ -2646,6 +1991,7 @@ class CulturalReasoningEngine:
                     rationale="Grounded fallback: candidates available in KB; selected top candidate.",
                     confidence=get_policy_float("grounded_fallback_confidence"),
                     visual_attributes=fallback_visual_attributes,
+                    **region_meta,
                 ))
                 used_targets.add(fallback_target)
                 logger.info(
@@ -2681,7 +2027,26 @@ class CulturalReasoningEngine:
         )
         transformations = _dedupe_transformations_by_original(transformations)
         preservations = reconcile_preservations_and_transformations(transformations, preservations)
+        transformations, preservations = coordinate_flag_scene_transformations(
+            transformations,
+            preservations,
+            scene_objects,
+            input_data.scene_graph,
+            self.kg_loader,
+        )
         transformations = _enforce_multi_object_coordination(transformations, scene_adaptation)
+        flag_scene = resolve_flag_scene_adaptation(
+            self.kg_loader,
+            target_culture,
+            transformations,
+            scene_graph=input_data.scene_graph,
+        )
+        if flag_scene:
+            scene_adaptation.update(flag_scene)
+            logger.info(
+                "Flag-only transforms: applied KB flag scene adaptation (scene=%s)",
+                scene_adaptation.get("scene"),
+            )
         min_density = get_policy_int("min_cultural_density")
         dynamic_min_density = min_density if len(scene_objects) > 1 else 1
         density = len(transformations)
@@ -2862,17 +2227,7 @@ class CulturalReasoningEngine:
         src_food = source_food_terms[0]
         if len(source_food_terms) > 1:
             try:
-                template = get_prompt(
-                    "choose_source_food.template",
-                    (
-                        "Select one source food term from OCR text for region-level icon transcreation.\n"
-                        "Target culture: {target_culture}\n"
-                        "Scene context: {scene_context}\n"
-                        "OCR full text: {ocr_text}\n"
-                        "Detected source food terms: {source_food_terms}\n\n"
-                        'Return JSON only: {"source_food":"one_term_from_list"}'
-                    ),
-                )
+                template = require_prompt("choose_source_food.template")
                 prompt = template.format(
                     target_culture=input_data.target_culture,
                     scene_context=((scene_graph.get("scene") or {}).get("description") or ""),
@@ -2893,17 +2248,7 @@ class CulturalReasoningEngine:
         if candidates:
             llm_target = None
             try:
-                template = get_prompt(
-                    "choose_target_food.template",
-                    (
-                        "Choose the best target replacement for region-level icon transcreation.\n"
-                        "Source food term: {src_food}\n"
-                        "Target culture: {target_culture}\n"
-                        "Scene context: {scene_context}\n"
-                        "Grounded candidate targets: {candidates}\n\n"
-                        'Return JSON only: {"target_food":"one_candidate"}'
-                    ),
-                )
+                template = require_prompt("choose_target_food.template")
                 prompt = template.format(
                     src_food=src_food,
                     target_culture=input_data.target_culture,
@@ -2983,41 +2328,29 @@ class CulturalReasoningEngine:
         sensitivity_notes = sensitivity_notes or []
         style_block = ""
         if style_priors:
-            style_block = (
-                "Style priors for %s: palette %s; motifs %s.\n"
-                % (target_culture, style_priors.palette, style_priors.motifs)
+            style_block = get_prompt_fragment(
+                "style_priors_block",
+                target_culture=target_culture,
+                palette=style_priors.palette,
+                motifs=style_priors.motifs,
             )
         sensitivity_block = ""
         if sensitivity_notes:
-            sensitivity_block = "Sensitivity notes (follow these): " + "; ".join(sensitivity_notes) + "\n"
+            sensitivity_block = get_prompt_fragment(
+                "sensitivity_notes_block",
+                notes="; ".join(sensitivity_notes),
+            )
         diversity_block = ""
         if used_targets:
-            diversity_block = (
-                "Already used targets in this image plan (prefer a different candidate when possible): "
-                + ", ".join(sorted(used_targets))
-                + ".\n"
+            diversity_block = get_prompt_fragment(
+                "used_targets_block",
+                used_targets=", ".join(sorted(used_targets)),
             )
-        human_block = ""
-        if is_person_region:
-            human_block = (
-                "Human-subject policy: this region depicts a person. "
-                "Only CLOTHING or wearable accessory substitutes are allowed; "
-                "do not use buildings, landmarks, monuments, or food as target_object. "
-                "Use preserve when no appropriate apparel substitute exists.\n"
-            )
+        human_block = build_human_region_block(is_person_region)
 
         strategy = (reasoning_strategy or _reasoning_strategy()).strip().lower()
         if strategy == "llm_first":
-            template = get_prompt(
-                "object_reasoning_llm_first.template",
-                (
-                    "You are a cultural adaptation expert for {target_culture}. "
-                    "Object: '{obj_label}' (type: {obj_type}). Scene: {context}\n"
-                    "{style_block}{sensitivity_block}{diversity_block}"
-                    "Avoid: {avoid_list}\n"
-                    'Return JSON: {{"action":"transform|preserve","target_object":"...","rationale":"...","confidence":0.0-1.0}}'
-                ),
-            )
+            template = require_prompt("object_reasoning_llm_first.template")
             return template.format(
                 target_culture=target_culture,
                 obj_label=obj_label,
@@ -3028,41 +2361,16 @@ class CulturalReasoningEngine:
                 sensitivity_block=sensitivity_block,
                 diversity_block=diversity_block + human_block,
                 avoid_list=avoid_list,
+                catalog_reference_block=_build_catalog_reference_block(candidates),
             )
 
-        if candidates:
-            candidate_instruction = (
-                "Grounded candidates for substitution (you MUST choose one of these if you transform): %s. "
-                "When candidates are provided, prefer action 'transform' and set target_object to one of them. "
-                "Prefer candidates that match the object type (%s) and are not already used for other regions."
-                % (candidates, obj_type)
-            )
-        else:
-            candidate_instruction = "No grounded candidates in the knowledge base for this type. Use action 'preserve' unless you have a strong reason to suggest a different substitute."
-
-        template = get_prompt(
-            "object_reasoning.template",
-            (
-                "You are a cultural adaptation expert. For an image adapted to {target_culture}, decide for the object '{obj_label}' (type: {obj_type}).\n"
-                "Source culture: {source_culture}\n\n"
-                "Scene: {context}\n"
-                "{style_block}{sensitivity_block}{diversity_block}{candidate_instruction}\n"
-                "Avoid (do not use): {avoid_list}\n"
-                "Decision policy:\n"
-                "- Prefer substitutes that are commonly recognized in {target_culture} for this scene context.\n"
-                "- Reject substitutions that are culturally generic, ambiguous, or not context-plausible.\n"
-                "- Keep non-target elements unchanged and preserve scene realism.\n"
-                "- Keep replacements visually actionable for image editing (concrete object nouns, not abstract concepts).\n\n"
-                "KG-first planning rubric:\n"
-                "1) If grounded candidates exist, rank them by: (a) scene fit, (b) cultural salience, (c) visual editability.\n"
-                "2) Choose the top-ranked grounded candidate for target_object when action is \"transform\".\n"
-                "3) If all grounded candidates are unsuitable, set action to \"preserve\" and explain why.\n"
-                "4) Never invent a new target_object outside grounded candidates when they are provided.\n"
-                "5) Confidence guidance: >=0.75 for strong grounded fit, 0.55-0.74 for usable fit, <0.55 for preserve.\n\n"
-                "Respond with exactly one JSON object, no markdown, no code block, no extra text. Use this structure only:\n"
-                "{{\"action\": \"transform\" or \"preserve\", \"target_object\": \"substitute name or same as original\", \"rationale\": \"one sentence\", \"confidence\": 0.0 to 1.0}}"
-            ),
+        candidate_instruction = build_candidate_instruction(
+            candidates=candidates,
+            obj_type=obj_type,
+            has_candidates=bool(candidates),
         )
+
+        template = require_prompt("object_reasoning.template")
         return template.format(
             target_culture=target_culture,
             obj_label=obj_label,

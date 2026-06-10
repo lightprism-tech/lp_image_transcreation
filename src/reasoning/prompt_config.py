@@ -14,5 +14,13 @@ def get_prompt(path: str, default: str = "") -> str:
     return _get_prompt(_PROMPTS, path, default)
 
 
+def require_prompt(path: str) -> str:
+    """Return a non-empty prompt from reasoning.yaml or raise."""
+    value = get_prompt(path)
+    if not value.strip():
+        raise ValueError(f"Missing required prompt '{path}' in {_PROMPT_FILE}")
+    return value
+
+
 def get_prompt_list(path: str, default: list | None = None) -> list:
     return _get_prompt_list(_PROMPTS, path, default)

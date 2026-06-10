@@ -1,0 +1,682 @@
+{
+  "metadata": {
+    "image_path": "/app/data/input/samples/DataSet/Lifestyle/School.jfif",
+    "image_name": "School.jfif",
+    "timestamp": "2026-05-26T07:32:28.688724",
+    "pipeline_version": "1.0"
+  },
+  "image_type": {
+    "type": "ad",
+    "confidence": 0.7074416875839233,
+    "all_scores": {
+      "ad": 0.7074416875839233,
+      "poster": 0.06975622475147247,
+      "infographic": 0.032364942133426666,
+      "ui": 0.036126915365457535,
+      "product": 0.006235058885067701,
+      "social_media": 0.12613935768604279,
+      "document": 0.002052029361948371,
+      "other": 0.019883785396814346
+    },
+    "quality_flags": []
+  },
+  "scene": {
+    "description": "ly, a student stands in front of a locker",
+    "setting": "a school locker",
+    "mood": "ly",
+    "activity": "a man standing in front of a locker",
+    "confidence": 1.0,
+    "visual_context": {
+      "source": "blip",
+      "generated_fields": {
+        "description": "ly, a student stands in front of a locker",
+        "setting": "a school locker",
+        "mood": "ly",
+        "activity": "a man standing in front of a locker",
+        "style": "ly, a student stands in front of a locker",
+        "salient_elements": "ly, a student stands in front of a locker",
+        "layout": "of the school"
+      },
+      "image_type_hint": "ad",
+      "ocr_text_sample": "",
+      "prompt_context": "ly, a student stands in front of a locker a school locker ly a man standing in front of a locker ly, a student stands in front of a locker ly, a student stands in front of a locker of the school"
+    }
+  },
+  "visual_regions": [
+    {
+      "id": 0,
+      "type": "arafed_male_student",
+      "description": "arafed male student in front of lockers with headphones and books",
+      "semantic_role": "caption-described visual element",
+      "bbox": [
+        895.182373046875,
+        128.61253356933594,
+        1139.838134765625,
+        816.764404296875
+      ],
+      "confidence": 0.5863,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "person",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 1,
+      "type": "someone_holding_yellow",
+      "description": "someone holding a yellow folder with a yellow cover",
+      "semantic_role": "caption-described visual element",
+      "bbox": [
+        1055.1287841796875,
+        418.3568420410156,
+        1119.14794921875,
+        528.0390625
+      ],
+      "confidence": 0.524,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "book",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 2,
+      "type": "many_books",
+      "description": "there are many books on a shelf in a row",
+      "semantic_role": "caption-described visual element",
+      "bbox": [
+        789.4650268554688,
+        209.7130126953125,
+        821.14208984375,
+        315.0790100097656
+      ],
+      "confidence": 0.4828,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "book",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 3,
+      "type": "blurry_person_riding",
+      "description": "there is a blurry photo of a person riding a surfboard",
+      "semantic_role": "caption-described visual element",
+      "bbox": [
+        833.326904296875,
+        210.9838104248047,
+        854.4758911132812,
+        315.1920166015625
+      ],
+      "confidence": 0.443,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "book",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 4,
+      "type": "two_books",
+      "description": "there are two books on a shelf with a blurry background",
+      "semantic_role": "caption-described visual element",
+      "bbox": [
+        811.4888305664062,
+        208.11941528320312,
+        838.4937744140625,
+        315.120361328125
+      ],
+      "confidence": 0.4244,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "book",
+        "caption_first": true
+      }
+    }
+  ],
+  "text_regions": [],
+  "layout": {
+    "structure": "visual region grid",
+    "image_type": "ad",
+    "text_role_counts": {},
+    "visual_region_type_counts": {
+      "arafed_male_student": 1,
+      "someone_holding_yellow": 1,
+      "many_books": 1,
+      "blurry_person_riding": 1,
+      "two_books": 1
+    },
+    "image_shape": [
+      845,
+      1380,
+      3
+    ]
+  },
+  "objects": [
+    {
+      "id": 0,
+      "bbox": [
+        895.182373046875,
+        128.61253356933594,
+        1139.838134765625,
+        816.764404296875
+      ],
+      "class_name": "arafed_male_student",
+      "label": "arafed_male_student",
+      "original_class_name": "person",
+      "detector_label": "person",
+      "detector_backend": "unknown",
+      "confidence": 0.9326319098472595,
+      "fused_confidence": 0.5863,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": null,
+      "semantic_score": null,
+      "icon_cluster_id": -1,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.9722276926040649,
+        "area_px": 79673,
+        "area_ratio": 0.06832432895978047,
+        "polygon": [
+          [
+            1023.0,
+            128.0
+          ],
+          [
+            978.0,
+            159.0
+          ],
+          [
+            990.0,
+            249.0
+          ],
+          [
+            896.0,
+            356.0
+          ],
+          [
+            965.0,
+            391.0
+          ],
+          [
+            944.0,
+            811.0
+          ],
+          [
+            1004.0,
+            778.0
+          ],
+          [
+            1020.0,
+            528.0
+          ],
+          [
+            1026.0,
+            774.0
+          ],
+          [
+            1078.0,
+            795.0
+          ],
+          [
+            1054.0,
+            429.0
+          ],
+          [
+            1091.0,
+            416.0
+          ],
+          [
+            1088.0,
+            358.0
+          ],
+          [
+            1112.0,
+            516.0
+          ],
+          [
+            1137.0,
+            503.0
+          ],
+          [
+            1119.0,
+            296.0
+          ],
+          [
+            1052.0,
+            235.0
+          ]
+        ]
+      },
+      "caption": "arafed male student in front of lockers with headphones and books",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "arafed male student in front of lockers with headphones and books",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to the student's ability to study",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "male"
+      }
+    },
+    {
+      "id": 1,
+      "bbox": [
+        1055.1287841796875,
+        418.3568420410156,
+        1119.14794921875,
+        528.0390625
+      ],
+      "class_name": "someone_holding_yellow",
+      "label": "someone_holding_yellow",
+      "original_class_name": "book",
+      "detector_label": "book",
+      "detector_backend": "unknown",
+      "confidence": 0.8079470992088318,
+      "fused_confidence": 0.524,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": null,
+      "semantic_score": null,
+      "icon_cluster_id": -1,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.9570066928863525,
+        "area_px": 4067,
+        "area_ratio": 0.00348769402281108,
+        "polygon": [
+          [
+            1056.0,
+            428.0
+          ],
+          [
+            1055.0,
+            434.0
+          ],
+          [
+            1084.0,
+            504.0
+          ],
+          [
+            1101.0,
+            525.0
+          ],
+          [
+            1110.0,
+            519.0
+          ],
+          [
+            1111.0,
+            489.0
+          ],
+          [
+            1116.0,
+            476.0
+          ],
+          [
+            1107.0,
+            422.0
+          ],
+          [
+            1087.0,
+            420.0
+          ]
+        ]
+      },
+      "caption": "someone holding a yellow folder with a yellow cover",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "someone holding a yellow folder with a yellow cover",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to describe a book",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [
+          "yellow"
+        ],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      }
+    },
+    {
+      "id": 2,
+      "bbox": [
+        789.4650268554688,
+        209.7130126953125,
+        821.14208984375,
+        315.0790100097656
+      ],
+      "class_name": "many_books",
+      "label": "many_books",
+      "original_class_name": "book",
+      "detector_label": "book",
+      "detector_backend": "unknown",
+      "confidence": 0.7256149649620056,
+      "fused_confidence": 0.4828,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": null,
+      "semantic_score": null,
+      "icon_cluster_id": -1,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.8972089290618896,
+        "area_px": 2047,
+        "area_ratio": 0.0017554240631163709,
+        "polygon": [
+          [
+            793.0,
+            212.0
+          ],
+          [
+            790.0,
+            223.0
+          ],
+          [
+            796.0,
+            224.0
+          ],
+          [
+            800.0,
+            217.0
+          ],
+          [
+            803.0,
+            221.0
+          ],
+          [
+            798.0,
+            310.0
+          ],
+          [
+            815.0,
+            314.0
+          ],
+          [
+            821.0,
+            212.0
+          ]
+        ]
+      },
+      "caption": "there are many books on a shelf in a row",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "there are many books on a shelf in a row",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to the subject of a book",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      }
+    },
+    {
+      "id": 3,
+      "bbox": [
+        833.326904296875,
+        210.9838104248047,
+        854.4758911132812,
+        315.1920166015625
+      ],
+      "class_name": "blurry_person_riding",
+      "label": "blurry_person_riding",
+      "original_class_name": "book",
+      "detector_label": "book",
+      "detector_backend": "unknown",
+      "confidence": 0.6459717154502869,
+      "fused_confidence": 0.443,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": null,
+      "semantic_score": null,
+      "icon_cluster_id": -1,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.9321566820144653,
+        "area_px": 1705,
+        "area_ratio": 0.0014621387531086527,
+        "polygon": [
+          [
+            840.0,
+            211.0
+          ],
+          [
+            833.0,
+            312.0
+          ],
+          [
+            846.0,
+            315.0
+          ],
+          [
+            853.0,
+            213.0
+          ]
+        ]
+      },
+      "caption": "there is a blurry photo of a person riding a surfboard",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "there is a blurry photo of a person riding a surfboard",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to the water",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      }
+    },
+    {
+      "id": 4,
+      "bbox": [
+        811.4888305664062,
+        208.11941528320312,
+        838.4937744140625,
+        315.120361328125
+      ],
+      "class_name": "two_books",
+      "label": "two_books",
+      "original_class_name": "book",
+      "detector_label": "book",
+      "detector_backend": "unknown",
+      "confidence": 0.6088863611221313,
+      "fused_confidence": 0.4244,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": null,
+      "semantic_score": null,
+      "icon_cluster_id": -1,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.9196900129318237,
+        "area_px": 1725,
+        "area_ratio": 0.0014792899408284023,
+        "polygon": [
+          [
+            824.0,
+            209.0
+          ],
+          [
+            821.0,
+            211.0
+          ],
+          [
+            818.0,
+            312.0
+          ],
+          [
+            830.0,
+            314.0
+          ],
+          [
+            838.0,
+            211.0
+          ]
+        ]
+      },
+      "caption": "there are two books on a shelf with a blurry background",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "there are two books on a shelf with a blurry background",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to the subject of the book",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      }
+    }
+  ],
+  "faces": [
+    {
+      "bbox": [
+        980.0,
+        149.0,
+        1052.0,
+        221.0
+      ],
+      "confidence": 1.0
+    }
+  ],
+  "text": {
+    "regions": [],
+    "extracted": [],
+    "full_text": "",
+    "typography": {
+      "font_families": [],
+      "font_weights": {
+        "normal": 0,
+        "bold": 0
+      },
+      "avg_font_size": 0.0,
+      "styled_regions": 0
+    },
+    "object_links": []
+  },
+  "quality_summary": {
+    "object_count": 5,
+    "face_count": 1,
+    "text_region_count": 0,
+    "ocr_text_count": 0,
+    "linked_text_count": 0,
+    "object_avg_confidence": 0.7442,
+    "text_region_avg_confidence": 0.0,
+    "ocr_avg_confidence": 0.0,
+    "sam_enabled": true,
+    "sam_available": true,
+    "sam_reason": "ready",
+    "sam_segmented_object_count": 5,
+    "visual_region_count": 5,
+    "uncertain_visual_region_count": 0
+  },
+  "infographic_analysis": {
+    "enabled": false,
+    "icon_cluster_count": 0
+  }
+}

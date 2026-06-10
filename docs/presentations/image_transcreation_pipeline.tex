@@ -1,0 +1,475 @@
+\documentclass{beamer}
+% Compile with XeLaTeX from docs/presentations/:
+%   xelatex image_transcreation_pipeline.tex
+
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usetikzlibrary{positioning,arrows.meta,shapes.misc}
+\usetheme{Madrid}
+\title[A Structured Pipeline]{A Structured Pipeline for Context-Aware Image Transcreation}
+\setbeamertemplate{footline}{}
+\author{
+  Rohit Singh Rathore \quad (Roll No.: cs23mtech15013)\\
+  Amandeep Singh Bhatia \quad (Roll No.: cs23mtech15004)\\[6pt]
+  \textit{Faculty Advisor: Dr. Maunendra Desarkar}
+}
+\institute{\textbf{IIT Hyderabad}}
+\date{\today}
+
+% Example runs live under data/image-transcreation-outputs/ (repo root)
+\graphicspath{{../../data/image-transcreation-outputs/}}
+
+\begin{document}
+
+%------------------------------------------------------------
+\begin{frame}
+  \titlepage
+\end{frame}
+%------------------------------------------------------------
+
+\begin{frame}{Objective}
+  \begin{itemize}
+    \item Build and evaluate a \textbf{modular image transcreation pipeline} that couples structured perception, culturally grounded reasoning, and controlled visual realization.
+    \item Address limitations of caption-only or LLM-only adaptation (Khanuja et al., 2024): weak spatial control, shallow cultural cues, and poor traceability.
+    \item Deliver \textbf{interpretable JSON artifacts} at every stage so edits are auditable, reproducible, and suitable for human-in-the-loop review.
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Literature Survey: Khanuja et al. (2024)}
+  \textbf{Paper:} \emph{An Image Speaks a Thousand Words, but Can Everyone Listen? On Image Transcreation for Cultural Relevance (arXiv:2404.01247v3)}\\[6pt]
+  \begin{itemize}
+    \item Introduced datasets and benchmarks for evaluating cultural relevance in image editing.
+    \item Explored pipelines such as:
+      \begin{itemize}
+        \item Caption $\rightarrow$ LLM Edit $\rightarrow$ Image Edit
+        \item Caption $\rightarrow$ LLM Edit $\rightarrow$ Image Retrieval
+      \end{itemize}
+    \item Found limited success ($\leq$5\% cultural match on some datasets).
+    \item Highlighted gaps in spatial preservation, cultural sensitivity, and evaluation metrics.
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Limitations of Existing Work}
+  \begin{enumerate}
+    \item \textbf{Lack of structured understanding:} Images treated as flat prompts without object-level semantics or OCR layout.
+    \item \textbf{Poor control:} Full-image regeneration causes layout drift and irrelevant edits.
+    \item \textbf{Cultural bias:} Shallow or stereotypical cues (flags, skin tones) without grounded catalogs.
+    \item \textbf{Low transparency:} No traceability of what was changed or why.
+    \item \textbf{Data scarcity:} Limited culturally diverse supervision for end-to-end models.
+    \item \textbf{Weak evaluation:} FID and CLIP similarity ignore cultural nuance and edit faithfulness.
+  \end{enumerate}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Implemented Pipeline: Overview}
+  \begin{itemize}
+    \item A \textbf{three-stage} pipeline with explicit JSON handoff (unified CLI: \texttt{src/main.py}):
+    \begin{enumerate}
+      \item \textbf{Perception} — object/text/flag detection, scene captioning, OCR
+      \item \textbf{Reasoning} — hybrid LLM + knowledge graph $\rightarrow$ edit plan
+      \item \textbf{Realization} — mask-based inpainting, text rendering, quality gates
+    \end{enumerate}
+    \item Optional \textbf{verification}: run metrics, artifact/text gates, and batch feedback logs.
+    \item Pre-built knowledge base ships with the repo; no graph rebuild required for normal use.
+    \item Target cultures supported via \texttt{countries\_graph.json} (20 countries in current KB).
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Architecture Diagram}
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  >=Latex,
+  box/.style={
+    draw,
+    rounded corners,
+    minimum width=5.2cm,
+    minimum height=0.55cm,
+    align=center,
+    font=\small
+  }
+]
+
+\node[box] (input) {Input Image + Target Culture};
+\node[box, below=of input] (extract) {1. Perception (Stage 1)\\
+{\footnotesize YOLO, CLIP flags, BLIP scene, PaddleOCR, SAM}};
+\node[box, below=of extract] (reason) {2. Reasoning (Stage 2)\\
+{\footnotesize LLM + KG grounding $\rightarrow$ \texttt{edit\_plan} JSON}};
+\node[box, below=of reason] (visual) {3. Realization (Stage 3)\\
+{\footnotesize Bbox masks, inpaint backends, text gates}};
+\node[box, below=of visual] (verify) {4. Verification (optional)\\
+{\footnotesize Metrics JSON, feedback outcomes, human review}};
+
+\draw[->, thick] (input) -- (extract);
+\draw[->, thick] (extract) -- (reason);
+\draw[->, thick] (reason) -- (visual);
+\draw[->, thick] (visual) -- (verify);
+
+\end{tikzpicture}
+
+\vspace{0.25cm}
+\scriptsize Implemented modular architecture (Perception $\rightarrow$ Reasoning $\rightarrow$ Realization)
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Stage 1: Perception (Context Extraction)}
+\small
+\textbf{Purpose:} Convert pixels into a structured scene JSON consumed by Stages 2 and 3.
+
+\begin{columns}[T]
+  \column{0.52\textwidth}
+  \textbf{Outputs}
+  \begin{itemize}
+    \item \texttt{image\_type}, \texttt{scene}, \texttt{visual\_regions}
+    \item Object labels, confidence, bounding boxes
+    \item OCR text regions + typography/style hints
+    \item Infographic signals for chart/icon-heavy layouts
+    \item CLIP-confirmed national flags (\texttt{clip\_flag\_detector})
+  \end{itemize}
+
+  \column{0.46\textwidth}
+  \textbf{Models}
+  \begin{itemize}
+    \item YOLOv8x / OWL-ViT detection
+    \item CLIP zero-shot flag detection
+    \item BLIP scene captioning
+    \item PaddleOCR text extraction
+    \item SAM box-prompted segmentation (refinement)
+  \end{itemize}
+\end{columns}
+
+\vspace{0.2cm}
+\footnotesize Artifact: \texttt{*\_stage1\_perception.json}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Stage 2: Cultural Reasoning}
+\small
+\textbf{Hybrid strategy (\texttt{llm\_first} default):}
+\begin{enumerate}
+  \item LLM proposes \texttt{action}, \texttt{target\_object}, \texttt{rationale}, \texttt{confidence} from scene + object context.
+  \item Knowledge graph \textbf{grounds} the proposal to a catalog label and attaches \texttt{visual\_attributes} for Stage 3.
+  \item \textbf{Flag fast path:} CLIP-confirmed flags skip per-object LLM; substitution resolved from \texttt{cultural\_mappings.json}.
+  \item Edit-region refiner (SAM/GrabCut) tightens bboxes when source image is available.
+\end{enumerate}
+
+\textbf{Alternative:} \texttt{kg\_first} constrains the LLM to a hybrid-ranked candidate shortlist for maximum catalog safety.
+
+\vspace{0.15cm}
+\footnotesize Artifact: \texttt{*\_stage2\_reasoning.json} (includes embedded \texttt{edit\_plan})
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Knowledge Base: Purpose and Design}
+\small
+\textbf{Motivation:}
+\begin{itemize}
+  \item LLMs may hallucinate culturally incorrect or stereotypical substitutions.
+  \item A curated \textbf{hybrid knowledge graph} supplies catalog labels, avoid lists, and visual attributes.
+\end{itemize}
+
+\textbf{Artifacts (\texttt{data/knowledge\_base/}):}
+\begin{itemize}
+  \item \texttt{countries\_graph.json} — countries, culture scopes, typed concept nodes (\texttt{FOOD}, \texttt{LANDMARK}, \texttt{FLAG}, \ldots)
+  \item \texttt{cultural\_mappings.json} — label-to-type rules, substitution policy, flag mappings, visual-attribute sidecar
+  \item \texttt{flag\_clip\_prompts.json} — Stage-1 CLIP prompts for national flags
+\end{itemize}
+
+\textbf{Role:}
+\begin{enumerate}
+  \item Ground LLM proposals to auditable catalog nodes.
+  \item Encode culturally sensitive avoid lists and style priors.
+  \item Provide \texttt{visual\_attributes} (shape, color, texture, context) for inpaint prompts.
+\end{enumerate}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}[fragile]{Knowledge Graph: Concept Node Example}
+\tiny
+\textbf{Example: \texttt{Vada Pav} node in \texttt{countries\_graph.json} (India, type \texttt{FOOD})}
+
+\begin{verbatim}
+{
+  "id": "F_VADA_PAV",
+  "label": "Vada Pav",
+  "type": "FOOD",
+  "transcreation_properties": {
+    "category": "Food",
+    "sub_category": "StreetFood",
+    "format": "Handheld",
+    "contexts": ["street_food", "casual_meal", "youth_ad"],
+    "visual_features": ["pav", "filling", "round", "handheld"],
+    "sensitivity_level": "low"
+  },
+  "embedding_text": "Indian Maharashtra street food vada pav..."
+}
+\end{verbatim}
+
+\textbf{Properties:}
+\begin{itemize}
+  \item Static, human-curated, regenerable via \texttt{scripts/knowledge\_graph/generator.py}
+  \item Reusable across all images targeting the same culture
+  \item Embedding views support nearest-neighbor grounding when labels do not exact-match
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Edit Plan JSON: Purpose and Role}
+\small
+\textbf{Motivation:} Prior pipelines lack explicit control over what changes and what must be preserved.
+
+\textbf{Definition:}
+\begin{itemize}
+  \item A \textbf{dynamic, per-image} JSON section inside Stage-2 output (\texttt{edit\_plan}).
+  \item Specifies \texttt{transformations}, \texttt{preservations}, \texttt{edit\_text}, and optional \texttt{region\_replace}.
+  \item Each transformation carries grounded \texttt{visual\_attributes} for Stage 3 inpainting.
+\end{itemize}
+
+\textbf{Why it is essential:}
+\begin{itemize}
+  \item Deterministic, bbox-localized control over edits
+  \item Full transparency: rationale and confidence logged per object
+  \item Enables automated verification (artifact gates, OCR alignment, batch feedback)
+\end{itemize}
+
+\textbf{Produced by:} Reasoning engine (LLM + KG), conditioned on Stage-1 scene graph and target culture.
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}[fragile]{Edit Plan JSON: Repo Example (Food)}
+\tiny
+\textbf{Hamburger $\rightarrow$ Vada Pav} (\texttt{burger\_stage2\_reasoning.json}, target: India)
+
+\begin{verbatim}
+"edit_plan": {
+  "target_culture": "India",
+  "transformations": [
+    {
+      "original_object": "hamburger",
+      "original_type": "FOOD",
+      "target_object": "Vada Pav",
+      "rationale": "Commonly recognized Indian street food...",
+      "confidence": 0.85,
+      "visual_attributes": {
+        "shape": "elongated handheld",
+        "color": "multicolor",
+        "texture": "fresh cooked texture",
+        "context": "placed naturally in a India cultural setting"
+      }
+    }
+  ],
+  "preservations": [],
+  "edit_text": [],
+  "region_replace": []
+}
+\end{verbatim}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Interaction Between Knowledge Base and Edit Plan}
+\small
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.5cm,
+  >=Latex,
+  box/.style={
+    draw,
+    rounded corners,
+    minimum width=0.6cm,
+    minimum height=0.4cm,
+    align=center,
+    font=\tiny
+  }
+]
+
+\node[box] (sg) {Stage-1 Scene JSON \\ (objects, OCR, flags)};
+\node[box, right=of sg] (kb) {Knowledge Graph \\ (\texttt{countries\_graph} + mappings)};
+\node[box, below=of sg, text width=5cm] (llm) {Reasoning Engine \\ (\texttt{llm\_first} or \texttt{kg\_first})};
+\node[box, below=of llm, text width=5cm] (editjson) {Edit Plan JSON \\ (per-image \texttt{edit\_plan})};
+\node[box, below=of editjson, text width=5cm] (vr) {Stage-3 Realization \\ (mask inpaint + text render)};
+
+\draw[->, thick] (sg) -- (llm);
+\draw[->, thick] (kb) -- (llm);
+\draw[->, thick] (llm) -- (editjson);
+\draw[->, thick] (editjson) -- (vr);
+
+\end{tikzpicture}
+\end{center}
+
+\textbf{Key insight:}
+\begin{itemize}
+  \item KB provides grounded catalog labels and \texttt{visual\_attributes}; LLM supplies contextual judgment.
+  \item Flags use a deterministic KB fast path (no per-object LLM).
+  \item Edit plan drives localized, audit-ready regeneration rather than a single global caption.
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Stage 3: Visual Realization}
+\begin{itemize}
+  \item Applies Stage-2 \texttt{edit\_plan} with \textbf{mask-based inpainting} inside SAM/refined bounding boxes.
+  \item Backends: Azure \texttt{gpt-image}, FLUX, or local diffusers; optional LLM prompt refinement.
+  \item \textbf{Parallel execution} for non-overlapping replace actions (\texttt{REALIZATION\_MAX\_WORKERS}).
+  \item \textbf{Text replacement:} OCR bbox + style metadata (font, color, weight).
+  \item \textbf{Quality gates:} artifact gate (blank/unchanged crops); text gate (occupancy, contrast, retry).
+  \item Dedicated \textbf{flag prompt template} for fabric-only flag substitution.
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Comparison: Prior Work vs.\ Implemented Pipeline}
+\scriptsize
+\centering
+\begin{tabular}{@{}p{2.6cm}p{4.1cm}p{4.1cm}@{}}
+\toprule
+\textbf{Aspect} & \textbf{Khanuja et al. (2024)} & \textbf{This Pipeline} \\
+\midrule
+Context input & Image caption & Structured Stage-1 JSON (objects, OCR, flags) \\
+\addlinespace
+Reasoning & LLM prompt only & Hybrid LLM + knowledge graph grounding \\
+\addlinespace
+Edit specification & Implicit diffusion prompt & Explicit \texttt{edit\_plan} with bboxes \\
+\addlinespace
+Scope of change & Full image from caption & Localized inpaint + optional text edits \\
+\addlinespace
+Flag handling & Generic prompt & CLIP detect + KB \texttt{flag\_substitution} fast path \\
+\addlinespace
+Traceability & None & Per-stage JSON + run metrics \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Case Study: Landmark Transcreation}
+  \textbf{Statue of Liberty $\rightarrow$ Tirupati Balaji idol} (target: India)\\[4pt]
+  \begin{columns}[c]
+    \column{0.48\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{status_of_liberty/input/statue_of_liberty.jpg}\\[-2pt]
+      {\scriptsize Source}
+    \column{0.48\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{status_of_liberty/images/statue_of_liberty_stage3_realized.png}\\[-2pt]
+      {\scriptsize Stage 3 output}
+  \end{columns}
+  \vspace{0.15cm}
+  \footnotesize
+  Stage 2 grounded substitution: \texttt{arafed\_statue\_liberty} $\rightarrow$ \textbf{Tirupati Balaji idol} with catalog \texttt{visual\_attributes}.
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Case Study: Food and Flag Substitution}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \textbf{Food: burger $\rightarrow$ Vada Pav}
+      \begin{columns}[c]
+        \column{0.48\textwidth}
+          \includegraphics[width=\textwidth]{food/input/burger.jpg}
+        \column{0.48\textwidth}
+          \includegraphics[width=\textwidth]{food/images/burger_stage3_realized.png}
+      \end{columns}
+      {\tiny Left: source \quad Right: Stage 3}
+
+    \column{0.48\textwidth}
+      \textbf{Flag: US $\rightarrow$ India Flag}
+      \begin{columns}[c]
+        \column{0.48\textwidth}
+          \includegraphics[width=\textwidth]{flag/input/flag.png}
+        \column{0.48\textwidth}
+          \includegraphics[width=\textwidth]{flag/images/flag_stage3_realized.png}
+      \end{columns}
+      {\tiny KB fast path; confidence 0.95 per flag region}
+  \end{columns}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Case Study: Lifestyle and Clothing}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \textbf{School scene $\rightarrow$ Kurta, Qutub Minar, Hindi textbooks}
+      \begin{columns}[c]
+        \column{0.48\textwidth}
+          \includegraphics[width=\textwidth]{school/input/School.png}
+        \column{0.48\textwidth}
+          \includegraphics[width=\textwidth]{school/images/School_stage3_realized.png}
+      \end{columns}
+
+    \column{0.48\textwidth}
+      \textbf{Kimono scene $\rightarrow$ Saree / Sherwani}
+      \begin{columns}[c]
+        \column{0.48\textwidth}
+          \includegraphics[width=\textwidth]{clothing/input/japan.png}
+        \column{0.48\textwidth}
+          \includegraphics[width=\textwidth]{clothing/images/japan_stage3_realized.png}
+      \end{columns}
+  \end{columns}
+  \vspace{0.1cm}
+  \footnotesize Multiple object types (\texttt{CLOTHING}, \texttt{LANDMARK}, \texttt{LANGUAGE}) grounded via \texttt{llm\_first} + KG.
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Representative Substitutions (Target: India)}
+\scriptsize
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Domain} & \textbf{Source cue} & \textbf{Grounded target} \\
+\midrule
+Landmark & Statue of Liberty & Tirupati Balaji idol \\
+Food & Hamburger & Vada Pav \\
+Flag & United States flag & India Flag \\
+Clothing & Kimono / student attire & Saree, Sherwani, Kurta \\
+Wedding & Bride \& groom & Sherwani (+ scene: Fort) \\
+Infographic & Japanese building, ninja, origami & Hindu temple, kalaripayattu, diya lamp \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.25cm}
+\normalsize
+Each row is backed by a committed run under \texttt{data/image-transcreation-outputs/}.
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Auditability and Verification}
+\small
+\textbf{Per-run artifacts:}
+\begin{itemize}
+  \item \texttt{*\_stage1\_perception.json} — detections, OCR, scene
+  \item \texttt{*\_stage2\_reasoning.json} — full edit plan + rationales
+  \item \texttt{*\_stage3\_realized.png} — final image
+  \item \texttt{*\_run\_metrics.json} — planned vs.\ succeeded replace actions, gate outcomes
+  \item \texttt{feedback\_outcomes.json} — batch evaluation selections (e.g., flag runs)
+\end{itemize}
+
+\textbf{Design principle:} Localized, context-aware edits rather than opaque full-image regeneration from a single caption.
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{Outcomes and Current Status}
+  \begin{itemize}
+    \item End-to-end pipeline implemented with Docker and local CLI; batch runner for dataset evaluation.
+    \item Structured edit tracking across perception, reasoning, and realization stages.
+    \item Demonstrated substitutions across landmarks, food, flags, clothing, weddings, and infographics.
+    \item Hybrid KG + LLM grounding reduces free-text drift while preserving scene-driven choices.
+    \item Ongoing: richer human evaluation vs.\ Khanuja benchmarks, expanded culture coverage, and stronger text/OCR transcreation.
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------------------
+\begin{frame}{References}
+  \tiny
+  \begin{thebibliography}{99}
+    \bibitem{khanuja2024} Khanuja, S. et al. (2024). \textit{An Image Speaks a Thousand Words, but Can Everyone Listen? On Image Transcreation for Cultural Relevance.} arXiv:2404.01247v3.
+    \bibitem{yourwork} Kadadi, P. (2025). \textit{A Structured Context-Aware Image Transcreation Pipeline.} Proposal Draft.
+    \bibitem{clip} Radford, A. et al. (2021). \textit{Learning Transferable Visual Models from Natural Language Supervision.} ICML.
+    \bibitem{blip2} Li, J. et al. (2023). \textit{BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models.}
+    \bibitem{yolo} Redmon, J. et al. / Ultralytics YOLOv8 object detection.
+    \bibitem{sam} Kirillov, A. et al. (2023). \textit{Segment Anything.} ICCV.
+  \end{thebibliography}
+\end{frame}
+
+\end{document}

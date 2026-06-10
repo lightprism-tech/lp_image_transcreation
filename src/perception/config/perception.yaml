@@ -33,6 +33,12 @@ prompts:
       - decorative
       - photo_object
   scene_summarizer:
+    default_max_new_tokens: 32
+    invalid_generation_terms:
+      - answer briefly
+      - describe this scene
+      - what is the
+      - main activity
     fields:
       description:
         max_new_tokens: 100
@@ -127,6 +133,12 @@ prompts:
     caption_consistency_partial: 0.7
     caption_consistency_missing: 0.4
     ocr_overlap_weight_threshold: 0.05
+    caption_derive_max_words: 3
+    layout_visual_region_grid_min: 2
+    confidence_fusion:
+      detector_weight: 0.5
+      caption_weight: 0.3
+      layout_weight: 0.2
     caption_name_stopwords:
       - a
       - an

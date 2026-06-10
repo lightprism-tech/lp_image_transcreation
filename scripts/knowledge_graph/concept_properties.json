@@ -137,6 +137,122 @@
       "visual_features": ["round", "steamed", "white"],
       "sensitivity_level": "low"
     },
+    "Masala Dosa": {
+      "category": "Food",
+      "sub_category": "StreetFood",
+      "format": "Flatbread",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["breakfast", "casual_meal", "street_food"],
+      "visual_features": ["crepe", "golden", "crispy", "plate"],
+      "sensitivity_level": "low",
+      "embedding_text": "South Indian masala dosa breakfast crepe with potato filling on plate, crispy golden brown"
+    },
+    "Uttapam": {
+      "category": "Food",
+      "sub_category": "StreetFood",
+      "format": "Flatbread",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["breakfast", "brunch", "casual_meal"],
+      "visual_features": ["round", "thick", "toppings", "plate"],
+      "sensitivity_level": "low",
+      "embedding_text": "South Indian uttapam thick rice pancake with vegetable toppings, breakfast plate"
+    },
+    "Poha": {
+      "category": "Food",
+      "sub_category": "HomeMeal",
+      "format": "Plate",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["breakfast", "home_meal", "casual_meal"],
+      "visual_features": ["flattened rice", "yellow", "peanuts", "plate"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian poha breakfast plate, flattened rice with peas peanuts and spices"
+    },
+    "Upma": {
+      "category": "Food",
+      "sub_category": "HomeMeal",
+      "format": "Bowl",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["breakfast", "home_meal"],
+      "visual_features": ["semolina", "bowl", "savory"],
+      "sensitivity_level": "low"
+    },
+    "Medu Vada": {
+      "category": "Food",
+      "sub_category": "StreetFood",
+      "format": "SmallPortion",
+      "meal_role": "StandaloneSnackMeal",
+      "serving_style": "Individual",
+      "contexts": ["breakfast", "street_food", "casual_meal"],
+      "visual_features": ["round", "fried", "donut shape", "golden"],
+      "sensitivity_level": "low",
+      "embedding_text": "South Indian medu vada fried lentil donut, breakfast side with chutney sambar"
+    },
+    "Aloo Paratha": {
+      "category": "Food",
+      "sub_category": "HomeMeal",
+      "format": "Flatbread",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["breakfast", "home_meal", "brunch"],
+      "visual_features": ["stuffed", "flatbread", "golden", "plate"],
+      "sensitivity_level": "low",
+      "embedding_text": "North Indian aloo paratha stuffed potato flatbread breakfast plate with curd"
+    },
+    "Filter Coffee": {
+      "category": "Food",
+      "sub_category": "Beverage",
+      "format": "Cup",
+      "meal_role": "MealComponent",
+      "serving_style": "Individual",
+      "contexts": ["breakfast", "casual_meal", "cafe"],
+      "visual_features": ["steel tumbler", "davara", "frothy", "dark"],
+      "sensitivity_level": "low",
+      "embedding_text": "South Indian filter coffee in steel tumbler davara, breakfast beverage"
+    },
+    "Masala Chai": {
+      "category": "Food",
+      "sub_category": "Beverage",
+      "format": "Cup",
+      "meal_role": "MealComponent",
+      "serving_style": "Individual",
+      "contexts": ["breakfast", "street_food", "casual_meal"],
+      "visual_features": ["cup", "steam", "milky tea"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian masala chai tea cup, roadside breakfast or snack beverage"
+    },
+    "Pancakes": {
+      "category": "Food",
+      "sub_category": "Breakfast",
+      "format": "Plate",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["breakfast", "brunch", "casual_meal"],
+      "visual_features": ["stack", "round", "syrup", "plate"],
+      "sensitivity_level": "low"
+    },
+    "Hamburger": {
+      "category": "Food",
+      "sub_category": "FastFood",
+      "format": "Handheld",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["casual_meal", "fast_food", "youth_ad"],
+      "visual_features": ["bun", "patty", "lettuce", "handheld"],
+      "sensitivity_level": "low"
+    },
+    "Indian Breakfast Dhaba": {
+      "category": "Architecture",
+      "sub_category": "FoodVenue",
+      "format": "Interior",
+      "contexts": ["breakfast", "street_food", "casual_meal", "food"],
+      "visual_features": ["counter", "plates", "kitchen", "morning"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian breakfast dhaba food counter with plates morning meal kitchen setting"
+    },
     "Kimono": {
       "category": "Clothing",
       "sub_category": "Traditional",
@@ -265,6 +381,151 @@
       "contexts": ["casual_meal", "street_food"],
       "visual_features": ["noodles", "broth", "bowl"],
       "sensitivity_level": "low"
+    },
+    "Indian Flag": {
+      "category": "Symbol",
+      "sub_category": "NationalFlag",
+      "format": "FabricBanner",
+      "contexts": ["civic", "parade", "handheld", "outdoor"],
+      "visual_features": ["tricolor", "chakra", "horizontal stripes", "fabric folds"],
+      "sensitivity_level": "high",
+      "embedding_text": "Indian national flag tricolor saffron white green Ashoka Chakra, handheld or on pole outdoors"
+    },
+    "American Flag": {
+      "category": "Symbol",
+      "sub_category": "NationalFlag",
+      "format": "FabricBanner",
+      "contexts": ["civic", "parade", "handheld", "outdoor"],
+      "visual_features": ["stars", "stripes", "red white blue", "fabric folds"],
+      "sensitivity_level": "high",
+      "embedding_text": "United States national flag stars and stripes, waving fabric on pole or in hand"
+    },
+    "Japanese Flag": {
+      "category": "Symbol",
+      "sub_category": "NationalFlag",
+      "format": "FabricBanner",
+      "contexts": ["civic", "parade", "handheld", "outdoor"],
+      "visual_features": ["white field", "red disc", "hinomaru", "fabric folds"],
+      "sensitivity_level": "high",
+      "embedding_text": "Japanese Hinomaru national flag white field red circle, handheld or pole outdoors"
+    },
+    "Tirupati Balaji Idol": {
+      "category": "Landmark",
+      "sub_category": "ReligiousMonument",
+      "format": "Statue",
+      "contexts": ["landmark", "travel", "devotional", "monument"],
+      "visual_features": ["deity figure", "crown", "raised arms", "stone or bronze"],
+      "sensitivity_level": "high",
+      "embedding_text": "Tirupati Balaji idol landmark monument, South Indian devotional statue replacing western colossus"
+    },
+    "Kalaripayattu": {
+      "category": "Sport",
+      "sub_category": "MartialArts",
+      "format": "Figure",
+      "contexts": ["sport", "culture", "infographic", "festival"],
+      "visual_features": ["martial stance", "silhouette", "dynamic pose", "dhoti"],
+      "sensitivity_level": "low",
+      "embedding_text": "Kalaripayattu Kerala martial arts practitioner stance, infographic silhouette"
+    },
+    "Kurta": {
+      "category": "Clothing",
+      "sub_category": "CasualWear",
+      "format": "Garment",
+      "contexts": ["school", "youth", "casual", "street"],
+      "visual_features": ["tunic", "cotton", "knee length", "solid or patterned"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian kurta casual tunic for school student or youth lifestyle scenes"
+    },
+    "Temple": {
+      "category": "Architecture",
+      "sub_category": "ReligiousBuilding",
+      "format": "Building",
+      "contexts": ["wedding", "festival", "travel", "infographic"],
+      "visual_features": ["gopuram", "tower", "courtyard", "ornate facade"],
+      "sensitivity_level": "medium",
+      "embedding_text": "Indian Hindu temple gopuram architecture, courtyard and ornate entrance"
+    },
+    "Naan": {
+      "category": "Food",
+      "sub_category": "Flatbread",
+      "format": "Flatbread",
+      "meal_role": "MealComponent",
+      "serving_style": "SharedOrPlateBased",
+      "contexts": ["casual_meal", "restaurant", "fast_food"],
+      "visual_features": ["oval", "flat", "golden", "tandoor"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian naan flatbread tandoor baked, casual meal bread replacing pizza slice"
+    },
+    "Pani Puri": {
+      "category": "Food",
+      "sub_category": "StreetFood",
+      "format": "SmallPortion",
+      "meal_role": "StandaloneSnackMeal",
+      "serving_style": "Individual",
+      "contexts": ["street_food", "snack", "casual_meal"],
+      "visual_features": ["crisp sphere", "chutney", "handheld"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian pani puri gol gappa street snack, crisp shells with tangy water"
+    },
+    "Chole Bhature": {
+      "category": "Food",
+      "sub_category": "PlateMeal",
+      "format": "Plate",
+      "meal_role": "StandaloneMeal",
+      "serving_style": "Individual",
+      "contexts": ["casual_meal", "breakfast", "street_food"],
+      "visual_features": ["fried bread", "chickpea curry", "plate"],
+      "sensitivity_level": "low",
+      "embedding_text": "North Indian chole bhature plate, fluffy bread with spiced chickpea curry"
+    },
+    "Gulab Jamun": {
+      "category": "Food",
+      "sub_category": "Dessert",
+      "format": "SmallPortion",
+      "meal_role": "Dessert",
+      "serving_style": "Individual",
+      "contexts": ["festival", "celebration", "dessert"],
+      "visual_features": ["round", "syrup", "brown"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian gulab jamun milk sweet spheres in syrup, festive dessert"
+    },
+    "Samosa": {
+      "category": "Food",
+      "sub_category": "StreetFood",
+      "format": "Handheld",
+      "meal_role": "StandaloneSnackMeal",
+      "serving_style": "Individual",
+      "contexts": ["street_food", "snack", "casual_meal"],
+      "visual_features": ["triangular", "fried", "golden"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian samosa fried triangular snack with spiced potato filling"
+    },
+    "Rangoli": {
+      "category": "Art",
+      "sub_category": "FloorArt",
+      "format": "Pattern",
+      "contexts": ["festival", "decoration", "home", "diwali"],
+      "visual_features": ["colored powder", "geometric", "floral"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian rangoli floor art colored powder pattern festival decoration"
+    },
+    "Kabaddi": {
+      "category": "Sport",
+      "sub_category": "TeamSport",
+      "format": "Activity",
+      "contexts": ["sport", "rural", "festival", "youth"],
+      "visual_features": ["team", "contact", "ground"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian kabaddi contact team sport on dusty ground"
+    },
+    "Saree": {
+      "category": "Clothing",
+      "sub_category": "TraditionalWear",
+      "format": "Garment",
+      "contexts": ["wedding", "festival", "formal", "family"],
+      "visual_features": ["draped", "silk", "pallu", "blouse"],
+      "sensitivity_level": "low",
+      "embedding_text": "Indian saree draped traditional garment for women festival and wedding"
     }
   }
 }

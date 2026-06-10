@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from datetime import datetime
 
-from perception.config import settings
+from perception.config.policy_config import cfg_float, cfg_int, nested_cfg, output_cfg, semantic_region_cfg
 
 
 class SceneJSONBuilder:
@@ -16,7 +16,8 @@ class SceneJSONBuilder:
     
     def __init__(self):
         """Initialize JSON builder"""
-        self.semantic_cfg = getattr(settings, "SEMANTIC_REGION_CONFIG", {})
+        self.semantic_cfg = semantic_region_cfg()
+        self.output_cfg = output_cfg()
     
     def build(
         self,
@@ -66,7 +67,7 @@ class SceneJSONBuilder:
                 'image_path': str(image_path),
                 'image_name': Path(image_path).name,
                 'timestamp': datetime.now().isoformat(),
-                'pipeline_version': '1.0'
+                'pipeline_version': self.output_cfg['pipeline_version']
             },
             'image_type': image_type,
             'scene': scene_description,
@@ -116,6 +117,7 @@ class SceneJSONBuilder:
             obj = {
                 'id': i,
                 'bbox': bbox_info.get('bbox', []),
+                'detector_bbox': bbox_info.get('detector_bbox', bbox_info.get('bbox', [])),
                 'class_name': class_name,
                 'label': class_name,
                 'original_class_name': original_class_name,
@@ -223,7 +225,10 @@ class SceneJSONBuilder:
         if role_counts.get("title"):
             structure_parts.append("title")
         if visual_regions:
-            structure_parts.append("visual region grid" if len(visual_regions) > 2 else "visual regions")
+            grid_min = cfg_int(self.semantic_cfg, "layout_visual_region_grid_min")
+            structure_parts.append(
+                "visual region grid" if len(visual_regions) > grid_min else "visual regions"
+            )
         if role_counts.get("heading"):
             structure_parts.append("headings")
         if role_counts.get("body") or role_counts.get("text_block"):
@@ -251,30 +256,36 @@ class SceneJSONBuilder:
             for word in re.findall(r"[a-z][a-z0-9_-]*", text)
             if word not in stopwords
         ]
-        return "_".join(words[:3])
+        max_words = cfg_int(self.semantic_cfg, "caption_derive_max_words")
+        return "_".join(words[:max_words])
 
     def _fuse_confidence(self, bbox_info: dict, caption: str, extracted_text: list) -> float:
+        fusion_cfg = nested_cfg(self.semantic_cfg, "confidence_fusion")
         detector_score = float(bbox_info.get("confidence", 0.0) or 0.0)
         caption_score = self._caption_consistency_score(bbox_info.get("class_name", ""), caption)
         layout_score = self._ocr_layout_score(bbox_info.get("bbox", []), extracted_text)
-        fused = (0.5 * detector_score) + (0.3 * caption_score) + (0.2 * layout_score)
+        fused = (
+            cfg_float(fusion_cfg, "detector_weight") * detector_score
+            + cfg_float(fusion_cfg, "caption_weight") * caption_score
+            + cfg_float(fusion_cfg, "layout_weight") * layout_score
+        )
         return round(max(0.0, min(1.0, fused)), 4)
 
     def _caption_consistency_score(self, detector_label: str, caption: str) -> float:
         if not caption:
-            return float(self.semantic_cfg.get("caption_consistency_missing", 0.4))
+            return cfg_float(self.semantic_cfg, "caption_consistency_missing")
         label_tokens = set(re.findall(r"[a-z][a-z0-9_-]*", str(detector_label).lower()))
         caption_tokens = set(re.findall(r"[a-z][a-z0-9_-]*", str(caption).lower()))
         if label_tokens and label_tokens.issubset(caption_tokens):
-            return float(self.semantic_cfg.get("caption_consistency_match", 1.0))
+            return cfg_float(self.semantic_cfg, "caption_consistency_match")
         if label_tokens and label_tokens.intersection(caption_tokens):
-            return float(self.semantic_cfg.get("caption_consistency_partial", 0.7))
-        return float(self.semantic_cfg.get("caption_consistency_missing", 0.4))
+            return cfg_float(self.semantic_cfg, "caption_consistency_partial")
+        return cfg_float(self.semantic_cfg, "caption_consistency_missing")
 
     def _ocr_layout_score(self, bbox: list, extracted_text: list) -> float:
         if len(bbox) < 4 or not extracted_text:
             return 0.0
-        threshold = float(self.semantic_cfg.get("ocr_overlap_weight_threshold", 0.05))
+        threshold = cfg_float(self.semantic_cfg, "ocr_overlap_weight_threshold")
         best_iou = 0.0
         for item in extracted_text:
             text_bbox = item.get("bbox") or []
@@ -292,7 +303,7 @@ class SceneJSONBuilder:
         caption_derived: bool,
     ) -> list:
         flags = []
-        min_fused = float(self.semantic_cfg.get("min_fused_confidence", 0.45))
+        min_fused = cfg_float(self.semantic_cfg, "min_fused_confidence")
         if not class_name:
             flags.append("missing_caption_label")
         if fused_confidence < min_fused and not caption_derived:
@@ -307,18 +318,18 @@ class SceneJSONBuilder:
         return flags
 
     def _infer_text_role(self, text: str, bbox: list, avg_height: float) -> str:
-        cfg = self.semantic_cfg.get("text_roles", {})
+        role_cfg = nested_cfg(self.semantic_cfg, "text_roles")
         word_count = len(str(text or "").split())
         height = 0.0
         if len(bbox) >= 4:
             height = max(0.0, float(bbox[3]) - float(bbox[1]))
         if avg_height > 0:
             relative_height = height / avg_height
-            if relative_height >= float(cfg.get("title_min_relative_height", 1.35)):
+            if relative_height >= cfg_float(role_cfg, "title_min_relative_height"):
                 return "title"
-            if relative_height >= float(cfg.get("heading_min_relative_height", 1.1)):
+            if relative_height >= cfg_float(role_cfg, "heading_min_relative_height"):
                 return "heading"
-        if word_count <= int(cfg.get("short_text_max_words", 5)):
+        if word_count <= cfg_int(role_cfg, "short_text_max_words"):
             return "label"
         return "body"
 
@@ -342,7 +353,7 @@ class SceneJSONBuilder:
         return out
 
     def _unknown_label(self) -> str:
-        return str(self.semantic_cfg.get("unknown_label", "unknown_visual_region"))
+        return str(self.semantic_cfg["unknown_label"])
 
     @staticmethod
     def _bbox_iou(box_a: list, box_b: list) -> float:
