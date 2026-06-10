@@ -136,6 +136,7 @@ models/
 cache/
 .cache/
 __pypackages__/
+docs/presentations/
 
 # HuggingFace / PyTorch / Paddle caches (Docker bind-mounts usually use ./cache/)
 .huggingface/
