@@ -1,0 +1,37 @@
+{
+  "description": "Source config for generating data/knowledge_base/flag_clip_prompts.json",
+  "presence_prompts": [
+    "a national country flag",
+    "food on a table without any flags"
+  ],
+  "region_presence_prompts": [
+    "a national flag on a pole or attached to a surface",
+    "a random object that is not a flag"
+  ],
+  "country_prompt_template": "the flag of {country_label} national flag {flag_label}",
+  "country_prompt_overrides": {
+    "United States": "the flag of the United States of America with stars and stripes",
+    "India": "the flag of India with saffron white green and Ashoka Chakra",
+    "Japan": "the flag of Japan with a red circle on white",
+    "France": "the flag of France blue white red vertical stripes",
+    "Italy": "the flag of Italy green white red vertical stripes",
+    "Brazil": "the flag of Brazil green with yellow diamond and blue globe",
+    "China": "the flag of China red with yellow stars",
+    "Germany": "the flag of Germany black red gold horizontal stripes",
+    "Australia": "the flag of Australia blue with Union Jack and Southern Cross stars",
+    "Egypt": "the flag of Egypt red white black horizontal with golden eagle",
+    "Canada": "the flag of Canada red and white with maple leaf",
+    "Russia": "the flag of Russia white blue red horizontal stripes",
+    "South Africa": "the flag of South Africa with Y-shaped green band",
+    "Mexico": "the flag of Mexico green white red vertical with eagle emblem",
+    "Argentina": "the flag of Argentina light blue white with sun emblem",
+    "Spain": "the flag of Spain red yellow red horizontal with coat of arms",
+    "Turkey": "the flag of Turkey red with white crescent and star",
+    "Thailand": "the flag of Thailand red white blue horizontal stripes",
+    "South Korea": "the flag of South Korea white with red blue yin yang",
+    "Greece": "the flag of Greece blue white horizontal stripes with cross",
+    "Nigeria": "the flag of Nigeria green white green vertical stripes",
+    "Portugal": "the flag of Portugal green red vertical with coat of arms",
+    "United Kingdom": "the Union Jack flag of the United Kingdom"
+  }
+}

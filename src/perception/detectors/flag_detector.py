@@ -16,48 +16,10 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from perception.config import settings
+from perception.config.flag_prompts import FlagClipPrompts, load_flag_clip_prompts
+from perception.config.policy_config import cfg_bool, cfg_float, cfg_int, flag_detector_cfg
 
 logger = logging.getLogger(__name__)
-
-_FLAG_PRESENCE_PROMPTS = [
-    "a national country flag",
-    "food on a table without any flags",
-]
-
-_FLAG_REGION_PRESENCE_PROMPTS = [
-    "a national flag on a pole or attached to a surface",
-    "a random object that is not a flag",
-]
-
-_COUNTRY_FLAG_PROMPTS: Dict[str, str] = {
-    "United States": "the flag of the United States of America with stars and stripes",
-    "India": "the flag of India with saffron white green and Ashoka Chakra",
-    "Japan": "the flag of Japan with a red circle on white",
-    "France": "the flag of France blue white red vertical stripes",
-    "Italy": "the flag of Italy green white red vertical stripes",
-    "Brazil": "the flag of Brazil green with yellow diamond and blue globe",
-    "China": "the flag of China red with yellow stars",
-    "Germany": "the flag of Germany black red gold horizontal stripes",
-    "Australia": "the flag of Australia blue with Union Jack and Southern Cross stars",
-    "Egypt": "the flag of Egypt red white black horizontal with golden eagle",
-    "Canada": "the flag of Canada red and white with maple leaf",
-    "Russia": "the flag of Russia white blue red horizontal stripes",
-    "South Africa": "the flag of South Africa with Y-shaped green band",
-    "Mexico": "the flag of Mexico green white red vertical with eagle emblem",
-    "Argentina": "the flag of Argentina light blue white with sun emblem",
-    "Spain": "the flag of Spain red yellow red horizontal with coat of arms",
-    "Turkey": "the flag of Turkey red with white crescent and star",
-    "Thailand": "the flag of Thailand red white blue horizontal stripes",
-    "South Korea": "the flag of South Korea white with red blue yin yang",
-    "Greece": "the flag of Greece blue white horizontal stripes with cross",
-    "Nigeria": "the flag of Nigeria green white green vertical stripes",
-    "Portugal": "the flag of Portugal green red vertical with coat of arms",
-    "United Kingdom": "the Union Jack flag of the United Kingdom",
-}
-
-_DEFAULT_MAX_FLAGS = 3
-_DEFAULT_GRID_TILES = 4
-
 
 class FlagDetector:
     """Detects national flags in images using CLIP zero-shot classification."""
@@ -67,25 +29,20 @@ class FlagDetector:
         self._model = None
         self._processor = None
         self._device = None
-        cfg = self._load_config()
-        self._enabled = cfg.get("enabled", True)
-        self._presence_threshold = float(cfg.get("presence_threshold", 0.72))
-        self._country_threshold = float(cfg.get("country_threshold", 0.25))
-        self._image_threshold = float(cfg.get("image_level_threshold", 0.55))
-        self._max_flags = int(cfg.get("max_flags", _DEFAULT_MAX_FLAGS))
-        self._grid_enabled = cfg.get("grid_scan_enabled", True)
-        self._grid_tiles = int(cfg.get("grid_tiles", _DEFAULT_GRID_TILES))
-        self._grid_min_tile_px = int(cfg.get("grid_min_tile_px", 120))
-        self._merge_iou = float(cfg.get("merge_iou", 0.3))
+        cfg = flag_detector_cfg()
+        self._clip_prompts: FlagClipPrompts = load_flag_clip_prompts(cfg)
+        self._enabled = cfg_bool(cfg, "enabled")
+        self._presence_threshold = cfg_float(cfg, "presence_threshold")
+        self._presence_relaxed_ratio = cfg_float(cfg, "presence_relaxed_ratio")
+        self._country_threshold = cfg_float(cfg, "country_threshold")
+        self._image_threshold = cfg_float(cfg, "image_level_threshold")
+        self._max_flags = cfg_int(cfg, "max_flags")
+        self._grid_enabled = cfg_bool(cfg, "grid_scan_enabled")
+        self._grid_tiles = cfg_int(cfg, "grid_tiles")
+        self._grid_min_tile_px = cfg_int(cfg, "grid_min_tile_px")
+        self._merge_iou = cfg_float(cfg, "merge_iou")
         if self._enabled:
             self._load_clip()
-
-    @staticmethod
-    def _load_config() -> Dict[str, Any]:
-        flag_cfg = getattr(settings, "FLAG_DETECTOR_CONFIG", None)
-        if isinstance(flag_cfg, dict):
-            return flag_cfg
-        return {}
 
     def _load_clip(self) -> None:
         try:
@@ -130,19 +87,19 @@ class FlagDetector:
 
     def _image_has_flags(self, image: np.ndarray) -> bool:
         """Quick full-image check to skip detailed scanning when no flag is present."""
-        probs = self._clip_classify(image, _FLAG_PRESENCE_PROMPTS)
+        probs = self._clip_classify(image, self._clip_prompts.presence_prompts)
         flag_prob = probs[0] if probs else 0.0
         logger.info("Flag pre-check: image-level flag score=%.3f (threshold=%.2f)", flag_prob, self._image_threshold)
         return flag_prob >= self._image_threshold
 
     def _is_flag_region(self, crop: np.ndarray) -> Tuple[bool, float]:
-        probs = self._clip_classify(crop, _FLAG_PRESENCE_PROMPTS)
+        probs = self._clip_classify(crop, self._clip_prompts.presence_prompts)
         flag_prob = probs[0] if probs else 0.0
         return flag_prob >= self._presence_threshold, flag_prob
 
     def _identify_country(self, crop: np.ndarray) -> Tuple[str, float]:
-        country_names = list(_COUNTRY_FLAG_PROMPTS.keys())
-        prompts = list(_COUNTRY_FLAG_PROMPTS.values())
+        country_names = list(self._clip_prompts.country_prompts.keys())
+        prompts = list(self._clip_prompts.country_prompts.values())
         probs = self._clip_classify(crop, prompts)
         if not probs:
             return "", 0.0
@@ -183,9 +140,9 @@ class FlagDetector:
 
     def _is_flag_region_relaxed(self, crop: np.ndarray) -> Tuple[bool, float]:
         """Region-level flag check with relaxed prompts for fallback scanning."""
-        probs = self._clip_classify(crop, _FLAG_REGION_PRESENCE_PROMPTS)
+        probs = self._clip_classify(crop, self._clip_prompts.region_presence_prompts)
         flag_prob = probs[0] if probs else 0.0
-        relaxed_threshold = self._presence_threshold * 0.85
+        relaxed_threshold = self._presence_threshold * self._presence_relaxed_ratio
         return flag_prob >= relaxed_threshold, flag_prob
 
     def detect(

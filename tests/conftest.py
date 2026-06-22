@@ -37,3 +37,18 @@ def temp_output_dir(tmp_path):
     output_dir = tmp_path / "outputs"
     output_dir.mkdir()
     return output_dir
+
+
+def configure_kg_loader_hybrid_mocks(kg_loader) -> None:
+    """Align MagicMock KG loaders with hybrid ranking helpers used by the engine."""
+    kg_loader.get_transcreation_candidates.return_value = []
+    kg_loader.infer_source_properties.return_value = {}
+    kg_loader.filter_candidates_by_properties.side_effect = (
+        lambda labels, *args, **kwargs: list(labels)
+    )
+    kg_loader.rank_candidates_hybrid.side_effect = (
+        lambda _query, labels, *args, **kwargs: list(labels)
+    )
+
+
+REALIZATION_TEST_CONFIG = {"use_inpainting": True}

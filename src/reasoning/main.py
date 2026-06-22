@@ -50,6 +50,11 @@ def main():
     parser.add_argument("--output-dir", default="data/output", help="Base output directory when --output is not provided.")
     parser.add_argument("--run-name", default="", help="Optional run folder name under --output-dir (e.g. run_check).")
     parser.add_argument("--avoid", nargs="*", default=[], help="List of items to avoid")
+    parser.add_argument(
+        "--image",
+        default=None,
+        help="Source image path for visual edit-region refinement (defaults to metadata.image_path)",
+    )
 
     args = parser.parse_args()
 
@@ -76,6 +81,10 @@ def main():
 
     # 4. Run Analysis (LLM-backed reasoning using the knowledge graph)
     logger.info("Running Cultural Reasoning for target: %s...", args.target)
+    if args.image:
+        scene_graph.setdefault("metadata", {})
+        if isinstance(scene_graph["metadata"], dict):
+            scene_graph["metadata"]["image_path"] = args.image
     plan = engine.analyze_image(reasoning_input)
     edit_text = engine.build_text_edits(reasoning_input)
     region_replace = list(plan.region_replace or [])

@@ -4,6 +4,15 @@ Stage 2 turns Stage-1 perception JSON plus a target culture into an **edit plan*
 
 It uses a **hybrid LLM + knowledge graph (KG)** design: the LLM supplies contextual judgment; the KG supplies a catalog of culturally valid substitutes, avoid lists, style priors, and visual attributes for Stage 3.
 
+### Repo examples (target: India)
+
+| Input | Stage 2 JSON (after a full run) | Notable `edit_plan` substitution |
+|-------|----------------------------------|----------------------------------|
+| `data/input/samples/statue_of_liberty.jpg` | `data/output/image-transcreation-outputs/my_run/json/statue_of_liberty_stage2_reasoning.json` | `arafed_statue_liberty` → **Tirupati Balaji idol** |
+| `data/input/samples/DataSet/Lifestyle/School.png` | `data/output/image-transcreation-outputs/School/json/School_stage2_reasoning.json` | Student region → **Kurta** (among other transforms) |
+
+Commands and before/after images: [README.md#examples](../README.md#examples) · thumbnails in [`assets/examples/`](../assets/examples/).
+
 ---
 
 ## End-to-end flow
@@ -17,13 +26,20 @@ sequenceDiagram
   participant S3 as Stage 3 Realization
 
   S1->>R: Scene graph (objects, OCR, bboxes)
-  R->>R: Infer object type (label cues, KB tokens)
-  R->>LLM: Scene + object context
-  LLM->>R: transform/preserve + suggested target
-  R->>KG: Ground target to catalog node
-  KG->>R: Valid label + visual_attributes
+  R->>R: NMS dedup + type inference (label cues, KB tokens)
+  alt CLIP-confirmed flag
+    R->>KG: Flag fast path (no LLM)
+    KG->>R: target flag + visual_attributes
+  else other objects
+    R->>LLM: Scene + object context
+    LLM->>R: transform/preserve + suggested target
+    R->>KG: Ground target to catalog node
+    KG->>R: Valid label + visual_attributes
+  end
   R->>S3: edit_plan JSON
 ```
+
+**Flag fast path:** Objects tagged `clip_flag_detector` in Stage 1 skip per-object LLM reasoning. Stage 2 resolves substitution from `reasoning_knowledge.flag_substitution` in `cultural_mappings.json` via `flag_reasoning.py`. Details: [FLAG_TRANSCREATION.md](FLAG_TRANSCREATION.md).
 
 ---
 
@@ -33,32 +49,40 @@ Controlled by `policy.reasoning_strategy` in `src/reasoning/config/reasoning.yam
 
 ### `llm_first` (default)
 
-1. **LLM** reads scene context and the perception label/caption and proposes `action`, `target_object`, `rationale`, and `confidence` **without** being limited to a pre-built candidate list.
-2. **KG** maps the LLM target to a catalog label (exact match, fuzzy match, or embedding nearest neighbor within `type + target_culture`).
-3. Stage 3 receives a **grounded** label plus `visual_attributes` from the graph.
+1. **LLM** reads scene context and the perception label/caption and proposes `action`, `target_object`, `rationale`, and `confidence` without being limited to a pre-ranked candidate list.
+2. The prompt includes a **non-binding KB catalog reference** (top-ranked labels for the object type and target culture).
+3. **KG** maps the LLM target to a catalog label (exact match, fuzzy match, or embedding nearest neighbor within `type + target_culture`).
+4. Stage 3 receives a **grounded** label plus `visual_attributes` from the graph.
 
-**When to use:** Infographics, noisy detector labels, or when you want scene-driven choices (e.g. building → landmark, not a random food item from a bad type guess).
+**When to use:** Default behavior — scene-driven choices with KB grounding (e.g. building → landmark, not a random food item from a bad type guess).
 
 **Logs:**
 
 ```text
-Reasoning strategy: llm_first for label=illustration_japanese_building
-LLM-first KB grounding: label=..., llm_target=Taj Mahal, grounded=Taj Mahal
-LLM reasoning result (llm_first): label=..., action=transform, target=Taj Mahal
+Embedding label grounding: enabled, top_k=8, strategy=llm_first
+LLM-first KB grounding: label=... llm_target=... grounded=...
 ```
 
-### `kg_first` (legacy)
+### `kg_first` (optional)
 
-1. **KG** builds the candidate list for `target_culture` + object type (plus avoid-list filtering and embedding re-rank).
-2. **LLM** must pick from that list (prompt includes "you MUST choose one of these if you transform").
-3. Normalization snaps free-text LLM output back to a KB candidate.
+1. **KG** builds the candidate list for `target_culture` + object type (avoid-list filtering, **hybrid property + embedding ranking**).
+2. **Approved mappings** promote targets to the top of the pool by default (`kg_first.approved_mapping_mode: candidate_boost`); the LLM still chooses from the list.
+3. Thin pools are expanded with type+culture catalog fallbacks (`kg_first.min_candidate_pool`).
+4. Normalization snaps free-text LLM output back to a KB candidate.
 
-**When to use:** Maximum catalog safety; smallest risk of LLM inventing off-catalog names (at the cost of weaker scene reasoning when type inference is wrong).
+**When to use:** Maximum catalog safety and explainable ranking when you want the LLM constrained to a pre-ranked shortlist.
 
 Set in `.env`:
 
 ```env
 REASONING_POLICY_REASONING_STRATEGY=kg_first
+REASONING_POLICY_KG_FIRST_APPROVED_MAPPING_MODE=candidate_boost
+```
+
+Legacy short-circuit (skip LLM when an approved mapping matches):
+
+```env
+REASONING_POLICY_KG_FIRST_APPROVED_MAPPING_MODE=short_circuit
 ```
 
 ---
@@ -133,7 +157,7 @@ Disable embedding pass: `use_embedding_label_grounding: false` in policy.
 | **region_replace** | Infographic rows inferred from OCR geometry when object detection is sparse |
 | **Avoid lists** | KB + `cultural_mappings.culture_avoid` + CLI `--avoid`; candidates filtered before LLM/grounding |
 | **Target diversity** | `used_targets` deprioritizes repeating the same substitute on multiple regions |
-| **Strict mode** | CLI `--strict`; enforces KB-grounded targets and minimum transform density |
+| **Strict mode** | Enabled by default in `src/main.py` and `src/reasoning/main.py` (`strict_mode=True`); enforces KB-grounded targets and minimum transform density |
 | **Embedding cache** | KB label embeddings cached on disk for faster repeated grounding |
 
 ---
@@ -147,6 +171,9 @@ Disable embedding pass: `use_embedding_label_grounding: false` in policy.
 | Key | Default | Purpose |
 |-----|---------|---------|
 | `reasoning_strategy` | `llm_first` | `llm_first` or `kg_first` |
+| `hybrid_candidate_ranking.enabled` | `true` | Property + embedding hybrid rank for KB candidates |
+| `hybrid_candidate_ranking.log_detail` | `true` | INFO logs for pool, filter, and ranked top-N scores |
+| `hybrid_candidate_ranking.log_top_n` | `5` | How many ranked candidates to print per object |
 | `type_inference_stopwords` | list | Tokens ignored in type/grounding match |
 | `type_label_cues` | map | Keyword → `FOOD` / `LANDMARK` / `SYMBOL` / … |
 | `grounding_min_label_token_overlap` | 1 | Token pass for grounding hints |
@@ -165,6 +192,7 @@ Prefix: `REASONING_POLICY_` + key in UPPER_SNAKE (see `.env.example`).
 
 ```env
 REASONING_POLICY_REASONING_STRATEGY=llm_first
+REASONING_POLICY_HYBRID_CANDIDATE_RANKING_ENABLED=true
 REASONING_POLICY_GROUNDING_MIN_LABEL_TOKEN_OVERLAP=1
 REASONING_POLICY_GROUNDING_MIN_EMBEDDING_TOKEN_OVERLAP=2
 REASONING_POLICY_TYPE_INFERENCE_MIN_TOKEN_OVERLAP=1
@@ -189,9 +217,11 @@ Regenerate the graph after editing mappings used at generation time: [knowledge_
 
 ```env
 LLM_PROVIDER=groq
-GROQ_API_KEY=your_key
+LLM_API_KEY=your_groq_api_key_here
 LLM_MODEL=llama-3.3-70b-versatile
 ```
+
+(`GROQ_API_KEY` is also accepted as an alias for `LLM_API_KEY`.)
 
 Stage 2 does not load vision weights; it runs in the same Docker service as Stages 1 and 3 for path and `.env` consistency.
 
@@ -201,11 +231,14 @@ Stage 2 does not load vision weights; it runs in the same Docker service as Stag
 
 ```bash
 python src/reasoning/main.py \
-  --input data/output/my_run/json/japan_stage1_perception.json \
+  --input data/output/my_run/json/statue_of_liberty_stage1_perception.json \
   --target India \
   --kg data/knowledge_base/countries_graph.json \
-  --output data/output/my_run/json/japan_stage2_reasoning.json
+  --image data/input/samples/statue_of_liberty.jpg \
+  --output data/output/my_run/json/statue_of_liberty_stage2_reasoning.json
 ```
+
+Pass `--image` (or ensure `metadata.image_path` resolves) so edit-region refinement can load source pixels.
 
 Optional: `--avoid item1 item2`, `--output-dir`, `--run-name`.
 
@@ -213,7 +246,7 @@ Full pipeline (recommended):
 
 ```bash
 docker-compose run --rm pipeline python src/main.py \
-  --img /app/data/input/samples/japan.jpg \
+  --img /app/data/input/samples/statue_of_liberty.jpg \
   --target India \
   --no-cache \
   --run-name my_run
@@ -244,7 +277,7 @@ Each transformation retains `original_object` = **perception label** (e.g. `illu
 | LLM target ignored | Grounding failed, fell back to catalog[0] | Check logs for `LLM-first KB grounding`; widen KB or fix type |
 | Stale plan after code change | Stage 2 cache | Delete `*_stage2_reasoning.json` or use `--no-cache` |
 | `preserve` for all objects | Empty KB pool for type+culture | Regenerate graph; check `obj_type` in logs |
-| Stage 3 replaces with wrong visual | Good plan, bad inpaint | See [realization README](../src/realization/README.md) and `realization_config.json` |
+| Stage 3 replaces with wrong visual | Good plan, bad inpaint | See [realization README](../src/realization/README.md) and `data/config/realization_config.json` |
 
 ---
 
@@ -252,13 +285,22 @@ Each transformation retains `original_object` = **perception label** (e.g. `illu
 
 | File | Role |
 |------|------|
-| `engine.py` | Policy, NMS dedup, parallel LLM loops, LLM-first / KG-first, plan assembly |
+| `engine.py` | Orchestration: parallel LLM loops, LLM-first / KG-first, plan assembly |
+| `flag_reasoning.py` | CLIP-flag fast path (KB substitution without LLM) |
+| `text_edits.py` | OCR text-region rewrite planning |
+| `scene_override.py` | Full-frame scene override for posters/infographics |
+| `infographic_mode.py` | Infographic mode, food terms, row-label bboxes |
+| `nms_dedup.py` | Scene-object NMS and flag-tile merge |
+| `kg_reasoning_support.py` | KB flag rules, heuristic tokens, YAML prompt fragments |
 | `signal_resolver.py` | Dynamic type inference, substitution fitness, person-region routing |
+| `compound_label.py` | Compound label token resolution (clothing vs noise) |
+| `edit_region_refiner.py` / `edit_region_meta.py` | Edit-region bbox/polygon metadata |
 | `knowledge_loader.py` | Graph load, cultural_mappings, candidates, embeddings, avoid/style/sensitivity |
 | `llm_client.py` | Provider calls, JSON parsing, Retry-After handling |
+| `engine_utils.py` | Shared text normalization helpers |
 | `policy_config.py` | Load `reasoning.yaml` + env overrides |
-| `prompt_config.py` | Prompt templates |
+| `prompt_config.py` | Prompt templates from YAML |
 | `config/reasoning.yaml` | Policy + prompts |
 | `schemas.py` | Pydantic I/O models |
 
-**Related:** [Knowledge graph](knowledge_graph.md) · [AI architecture](AI.md) · [Quick start](QUICKSTART.md)
+**Related:** [Flag transcreation](FLAG_TRANSCREATION.md) · [Knowledge graph](knowledge_graph.md) · [AI architecture](AI.md) · [Quick start](QUICKSTART.md)

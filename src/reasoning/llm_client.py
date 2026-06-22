@@ -7,21 +7,32 @@ import requests
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 from dotenv import load_dotenv
-from src.reasoning.prompt_config import get_prompt
+from src.reasoning.prompt_config import require_prompt
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+REASONING_CONFIG_FILE = Path(__file__).resolve().parent / "config" / "reasoning.yaml"
 load_dotenv(PROJECT_ROOT / ".env")
 logger = logging.getLogger(__name__)
 
+
+def _llm_default_model(provider_key: str, fallback: str) -> str:
+    try:
+        import yaml
+
+        with open(REASONING_CONFIG_FILE, "r", encoding="utf-8") as handle:
+            data = yaml.safe_load(handle) or {}
+        models = (data.get("llm_client") or {}).get("default_models") or {}
+        if isinstance(models, dict):
+            value = str(models.get(provider_key) or "").strip()
+            if value:
+                return value
+    except Exception as exc:
+        logger.debug("Could not load llm_client.default_models from reasoning.yaml: %s", exc)
+    return fallback
+
 _FALLBACK_RESPONSE = {"action": "preserve", "rationale": "LLM returned invalid or empty JSON", "confidence": 0.0}
-_SYSTEM_PROMPT = get_prompt(
-    "llm_system.cultural_reasoning",
-    "You are a Cultural Reasoning assistant. You help adapt images from one culture to another. Return ONLY valid JSON.",
-)
-_SYSTEM_PROMPT_STRICT = get_prompt(
-    "llm_system.cultural_reasoning_strict_json",
-    "You are a Cultural Reasoning assistant. You help adapt images from one culture to another. Return ONLY valid JSON, no other text.",
-)
+_SYSTEM_PROMPT = require_prompt("llm_system.cultural_reasoning")
+_SYSTEM_PROMPT_STRICT = require_prompt("llm_system.cultural_reasoning_strict_json")
 
 
 def _parse_llm_json(content: Optional[str]) -> Dict[str, Any]:
@@ -128,7 +139,10 @@ class LLMClient:
             self.api_key = _env_str("GROQ_API_KEY") or _env_str("LLM_API_KEY") or _env_str("API_KEY") or None
         self.model = _env_str(
             "LLM_MODEL",
-            default="gpt-4o" if self.provider == "openai" else "llama-3.1-8b-instant",
+            default=_llm_default_model(
+                "openai" if self.provider == "openai" else "groq",
+                "gpt-4o" if self.provider == "openai" else "llama-3.1-8b-instant",
+            ),
         )
         if self.provider == "azure":
             self.model = self.azure_deployment or self.model
@@ -151,7 +165,11 @@ class LLMClient:
         groq_key = _env_str("GROQ_API_KEY") or _env_str("LLM_API_KEY")
         if not groq_key:
             return None
-        groq_model = _env_str("GROQ_MODEL") or _env_str("LLM_GROQ_MODEL") or "llama-3.3-70b-versatile"
+        groq_model = (
+            _env_str("GROQ_MODEL")
+            or _env_str("LLM_GROQ_MODEL")
+            or _llm_default_model("groq_fallback", "llama-3.3-70b-versatile")
+        )
         headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {groq_key}",
@@ -206,19 +224,7 @@ class LLMClient:
         Used only when KB has no candidates.
         """
         avoid_list = avoid_list or []
-        template = get_prompt(
-            "generate_candidates.template",
-            (
-                "Suggest culturally appropriate substitution candidates.\n"
-                "Target culture: {target_culture}\n"
-                "Object label: {obj_label}\n"
-                "Object type: {obj_type}\n"
-                "Scene context: {context}\n"
-                "Avoid list: {avoid_list}\n\n"
-                'Return exactly one JSON object with this structure only:\n{"candidates": ["candidate1", "candidate2", "candidate3"]}\n'
-                "Rules: keep candidates short noun phrases, do not include avoided terms."
-            ),
-        )
+        template = require_prompt("generate_candidates.template")
         prompt = template.format(
             target_culture=target_culture,
             obj_label=obj_label,

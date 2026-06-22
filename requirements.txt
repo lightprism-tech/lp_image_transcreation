@@ -52,6 +52,8 @@ jsonschema>=4.17.0,<5.0.0      # JSON validation
 requests>=2.31.0,<3.0.0        # HTTP client for LLM
 python-dotenv>=1.0.0,<2.0.0    # Environment variables
 datasets>=2.19.0,<4.0.0        # Hugging Face datasets loader
+sentence-transformers>=2.2.0,<3.0.0  # Hybrid KG semantic ranking (Stage 2)
+scikit-learn>=1.0.0,<2.0.0     # Cosine similarity for embedding rank
 
 # ============================================================================
 # Stage 3 inpainting (object/clothing replacement)

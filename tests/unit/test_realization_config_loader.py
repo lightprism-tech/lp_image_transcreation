@@ -12,7 +12,7 @@ def test_load_realization_config_merges_user_overrides(monkeypatch):
     )
     assert config["artifact_gate"]["min_mean_abs_change"] == 9.0
     assert config["artifact_gate"]["min_p95_channel_change"] == 10.0
-    assert config["inpaint_mask_pad_pct"] == 0.05
+    assert config["inpaint_mask_pad_pct"] == 0.08
 
 
 def test_section_value_reads_required_key():

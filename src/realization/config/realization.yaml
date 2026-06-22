@@ -50,15 +50,59 @@ prompts:
       object geometry, shadows, and fine details.
       If the target is an infographic/icon region, preserve grid alignment,
       panel spacing, and typography blocks outside the mask.
+      Respect mask placement and relative size when bbox instructions are present.
+      If original object pixels extend beyond the tight bbox, remove those remnants and
+      complete the full target surface; do not leave hybrid source/target artifacts.
       {bbox_instruction}
       Output must remain strictly photorealistic and naturally blended.
+
+    flag_prompt_template: >
+      Replace only the fabric flag within {source_label} with an accurate {new_label}
+      for {target_culture}. Match shape {shape}, colors {color}, texture {texture},
+      and context {context}. Preserve the flagpole, hand, sky, and background unchanged.
+      Do not leave source-flag stripes, canton, or hybrid patterns. Keep the same scale,
+      folds, and viewing angle as the original flag fabric. {bbox_instruction}
+      Output must remain photorealistic with seamless fabric edges.
+
+    bbox_instruction_template: >
+      Localized edit region bbox [{x1}, {y1}, {x2}, {y2}].
+      When a segmentation mask is provided, follow the mask shape, not only the rectangle.
+      Replace the full visible {source_label}, including edges, folds, and corners.
+      If any part of the original {source_label} is still visible just outside the bbox
+      or mask (fabric bleed, stripes, canton, or corner remnants), edit those pixels too
+      so no hybrid or leftover source-object pixels remain.
+      Do not produce a flat square sticker, hard rectangular cutout, or drop-shadow panel.
+      Blend the replacement naturally into pole, hands, sky, and nearby geometry.
+      Keep pixels outside the target object unchanged.
+
+    flag_bbox_addendum: >
+      For flags: replace the entire fabric panel with natural cloth—not a pasted square image.
+      Remove all leftover source-flag stripes or canton visible at corners or behind the edit.
+      No rectangular overlay, black border, or floating-card artifact on the flag fabric.
+
+    context_default: "{target_culture} local context"
+    scene_default: "{target_culture} everyday setting"
+    scene_elements_default:
+      - local props
+      - cultural markers
+    visual_defaults:
+      shape: authentic form
+      color: locally appropriate colors
+      texture: natural texture
+      lighting: natural lighting
+      style: realistic
+      target_object_fallback: target object
+    infographic_scene_region_suffix: >
+      Keep infographic layout, panel geometry, icon placement, and non-target text blocks stable
 
     negative_template: >
       residual parts of {original_label}, culturally incorrect representation,
       generic or low-detail object, hallucinated elements, excessive props,
       visible seams, mask boundary artifacts, lighting mismatch,
       shadow inconsistency, scale errors, perspective distortion,
-      blur, oversharpening, duplication, stylization, cartoon effects
+      blur, oversharpening, duplication, stylization, cartoon effects,
+      square sticker overlay, rectangular cutout, leftover source-flag stripes at corners,
+      hybrid flag patterns, black drop-shadow border around flag
 
   prompt_refiner:
     request_template: |
@@ -85,14 +129,34 @@ prompts:
       8) If any input is uncertain, infer minimally from context without hallucination.
       9) Avoid stereotypes or exaggerated cultural elements.
       10) Maintain strict photorealism with natural texture and lighting continuity.
-      11) Treat edit as bbox-localized; avoid instructions that imply full-frame regeneration.
-      12) Keep wording concise and deterministic so repeated retries remain stable.
-      13) Output exactly one sentence.
+      11) Treat edit as mask-localized; if original object pixels bleed outside the bbox,
+      instruct the model to remove those remnants and complete the full object surface.
+      12) Avoid square sticker overlays, hard rectangular cutouts, and hybrid source/target patterns.
+      13) Keep wording concise and deterministic so repeated retries remain stable.
+      14) Output exactly one sentence.
 
       Return ONLY:
       {{"inpaint_prompt":"..."}}
+    placeholder_inputs:
+      scene_name: existing scene context
+      shape: context-inferred shape
+      color: context-inferred color palette
+      texture: context-inferred texture
+    validation:
+      min_word_count: 8
+      cultural_signal_tokens:
+        - cultural
+        - local
+        - regional
+        - traditional
+      banned_tokens:
+        - unknown
+        - n/a
+        - generic object
+        - same as original
 
   inpaint:
+    default_target_culture: target
     label_groups:
       person:
         - person
@@ -104,6 +168,15 @@ prompts:
         - cloth
         - shirt
         - dress
+      flag:
+        - flag
+        - banner
+        - ensign
+        - pennant
+
+    flag_template: >
+      national flag of {target_culture} as {new_label}, same pose and angle as the
+      original flag fabric, natural cloth folds, vivid national colors, photorealistic
 
     person_template: >
       person wearing {new_label} adapted to {target_culture} with realistic fabric,

@@ -7,6 +7,16 @@ import argparse
 from pathlib import Path
 
 from perception.config import settings
+from perception.config.policy_config import (
+    cfg_float,
+    cfg_int,
+    cfg_list,
+    cfg_str,
+    flag_detector_cfg,
+    nested_cfg,
+    pipeline_cfg,
+    sam_bbox_sync_cfg,
+)
 from perception.utils.image_loader import load_image
 from perception.utils.logger import setup_logger
 from perception.utils.drawing_utils import DebugVisualizer
@@ -25,6 +35,7 @@ from perception.ocr.ocr_engine import OCREngine
 from perception.ocr.text_postprocess import TextPostProcessor
 from perception.builders.scene_json_builder import SceneJSONBuilder
 from perception.utils.infographic import calibrate_text_region_confidence, compute_infographic_analysis
+from perception.utils.segmentation_bbox import sync_objects_bbox_from_segmentation
 
 
 def _bbox_iou(box_a: list, box_b: list) -> float:
@@ -50,7 +61,7 @@ def _bbox_iou(box_a: list, box_b: list) -> float:
 
 def _cross_class_nms(
     detections: list,
-    iou_threshold: float = 0.50,
+    iou_threshold: float | None = None,
 ) -> list:
     """
     Class-agnostic NMS: remove overlapping detections regardless of class name.
@@ -60,6 +71,8 @@ def _cross_class_nms(
     Flags (semantic_type == "flag") are excluded from suppression since they
     have their own deduplication.
     """
+    if iou_threshold is None:
+        iou_threshold = cfg_float(pipeline_cfg(), "cross_class_nms_iou")
     flags = [d for d in detections if str(d.get("semantic_type", "")).lower() == "flag"]
     non_flags = [d for d in detections if str(d.get("semantic_type", "")).lower() != "flag"]
     sorted_dets = sorted(non_flags, key=lambda d: float(d.get("confidence", 0)), reverse=True)
@@ -99,13 +112,14 @@ def _suppress_flags_on_persons(
     flag_detections: list,
     object_detections: list,
     logger,
-    iou_threshold: float = 0.40,
-    containment_threshold: float = 0.50,
+    iou_threshold: float | None = None,
+    containment_threshold: float | None = None,
 ) -> list:
     """
     Remove flag detections whose bbox heavily overlaps a detected person/object.
 
     Colorful clothing patterns (e.g. kimonos) can fool CLIP flag detection.
+    Thresholds come from pipeline.flag_on_person in settings.yaml.
     A flag is suppressed if:
     - Its bbox IoU with any object bbox exceeds ``iou_threshold``, OR
     - More than ``containment_threshold`` of its area falls inside any object bbox
@@ -114,6 +128,11 @@ def _suppress_flags_on_persons(
     """
     if not flag_detections or not object_detections:
         return flag_detections
+    flag_cfg = nested_cfg(pipeline_cfg(), "flag_on_person")
+    if iou_threshold is None:
+        iou_threshold = cfg_float(flag_cfg, "iou_threshold")
+    if containment_threshold is None:
+        containment_threshold = cfg_float(flag_cfg, "containment_threshold")
     person_bboxes = []
     for obj in object_detections:
         bbox = obj.get("bbox", [])
@@ -145,10 +164,13 @@ def _suppress_flags_on_persons(
     return kept
 
 
-_FLAG_CAPTION_KEYWORDS = frozenset({
-    "flag", "flags", "banner", "banners", "emblem", "pennant",
-    "ensign", "national", "patriotic", "stripes",
-})
+def _flag_caption_keywords() -> frozenset:
+    validation_cfg = nested_cfg(pipeline_cfg(), "flag_caption_validation")
+    return frozenset(
+        str(word).strip().lower()
+        for word in cfg_list(validation_cfg, "keywords")
+        if str(word).strip()
+    )
 
 
 def _validate_flags_by_caption(
@@ -167,9 +189,12 @@ def _validate_flags_by_caption(
 
     This is scene-agnostic: it works for landscapes, architecture, people, etc.
     """
+    validation_cfg = nested_cfg(pipeline_cfg(), "flag_caption_validation")
+    log_preview_chars = cfg_int(validation_cfg, "log_preview_chars")
+    flag_keywords = _flag_caption_keywords()
     keep_indices: list = []
     for idx, bbox_entry in enumerate(bounding_boxes):
-        if bbox_entry.get("detector_backend") != "clip_flag_detector":
+        if bbox_entry.get("detector_backend") != cfg_str(flag_detector_cfg(), "detector_backend"):
             keep_indices.append(idx)
             continue
         caption_obj = object_captions[idx] if idx < len(object_captions) else {}
@@ -183,14 +208,14 @@ def _validate_flags_by_caption(
                     all_text_parts.append(cand["caption"])
         combined = " ".join(all_text_parts).lower()
         tokens = set(combined.split())
-        if tokens & _FLAG_CAPTION_KEYWORDS:
+        if tokens & flag_keywords:
             keep_indices.append(idx)
         else:
             logger.info(
                 "Caption cross-check: suppressed flag '%s' "
                 "(BLIP saw '%s', no flag-related terms)",
                 bbox_entry.get("label", "?"),
-                combined[:120],
+                combined[:log_preview_chars],
             )
     return keep_indices
 
@@ -201,7 +226,7 @@ def _build_object_text_links(
     min_iou: float | None = None,
 ) -> list:
     if min_iou is None:
-        min_iou = float(getattr(settings, "OBJECT_TEXT_LINK_MIN_IOU", 0.05))
+        min_iou = float(settings.OBJECT_TEXT_LINK_MIN_IOU)
     """Link OCR regions to most-overlapping detected object."""
     links = []
     for t_idx, text_item in enumerate(extracted_text or []):
@@ -355,6 +380,21 @@ def main(image_path: str, output_path: str = None):
         if 0 <= idx < len(bounding_boxes):
             bounding_boxes[idx]["segmentation"] = segmentation
 
+    img_h, img_w = image.shape[:2]
+    sam_sync_policy = sam_bbox_sync_cfg()
+    sam_synced = sync_objects_bbox_from_segmentation(
+        bounding_boxes,
+        image_width=img_w,
+        image_height=img_h,
+        policy=sam_sync_policy,
+    )
+    if sam_synced:
+        logger.info(
+            "  - SAM bbox sync updated %d object boxes (coverage=%s)",
+            sam_synced,
+            cfg_str(sam_sync_policy, "coverage_mode"),
+        )
+
     # Step 2.7: Flag detection (CLIP zero-shot)
     flag_detections = []
     if settings.ENABLE_FLAG_DETECTION:
@@ -370,7 +410,7 @@ def main(image_path: str, output_path: str = None):
                 "label": flag["label"],
                 "original_class_name": flag["label"],
                 "detector_label": "flag",
-                "detector_backend": "clip_flag_detector",
+                "detector_backend": cfg_str(flag_detector_cfg(), "detector_backend"),
                 "confidence": flag["confidence"],
                 "fused_confidence": flag["confidence"],
                 "quality_flags": [],
@@ -386,7 +426,7 @@ def main(image_path: str, output_path: str = None):
         logger.info("  - Detected %d flags", len(flag_detections))
 
     pre_nms_count = len(bounding_boxes)
-    bounding_boxes = _cross_class_nms(bounding_boxes, iou_threshold=0.50)
+    bounding_boxes = _cross_class_nms(bounding_boxes)
     if pre_nms_count != len(bounding_boxes):
         logger.info(
             "  - Cross-class NMS: %d -> %d objects (removed %d overlapping)",

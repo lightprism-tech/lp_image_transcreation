@@ -1,0 +1,24 @@
+{
+  "run_context": {
+    "image_path": "/app/data/input/samples/statue_of_liberty.jpg",
+    "target_culture": "India",
+    "reasoning_output": "data/output/my_run/json/statue_of_liberty_stage2_reasoning.json",
+    "final_image_output": "data/output/my_run/images/statue_of_liberty_stage3_realized.png"
+  },
+  "stage2": {},
+  "stage3": {
+    "edits_executed": true,
+    "replace_actions": 1,
+    "replace_actions_planned": 1,
+    "replace_actions_attempted": 1,
+    "replace_actions_succeeded": 1,
+    "replace_actions_failed": 0,
+    "replace_actions_skipped": 0,
+    "edit_text_actions": 0,
+    "adjust_style_applied": false,
+    "output_image_path": "/tmp/tmpob89m7e8.png",
+    "quality_gate_passed": null,
+    "quality_failures": [],
+    "quality_validation_disabled": true
+  }
+}

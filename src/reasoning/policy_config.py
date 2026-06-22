@@ -92,3 +92,37 @@ def get_policy_dict(path: str) -> dict:
         if key_text and value_text:
             parsed[key_text] = value_text
     return parsed
+
+
+def get_policy_float_dict(path: str) -> dict:
+    """Return a mapping of string keys to float values from policy YAML."""
+    val = get_policy(path)
+    if not isinstance(val, dict):
+        raise TypeError(f"policy.{path} must be a mapping")
+    parsed: dict = {}
+    for key, value in val.items():
+        key_text = str(key or "").strip().lower()
+        if not key_text:
+            continue
+        try:
+            parsed[key_text] = float(value)
+        except (TypeError, ValueError):
+            continue
+    return parsed
+
+
+def get_hybrid_logging_config() -> dict:
+    """Logging knobs for hybrid KG candidate ranking (see reasoning.yaml)."""
+    defaults = {
+        "log_detail": True,
+        "log_top_n": 5,
+        "log_query_max_chars": 120,
+    }
+    try:
+        return {
+            "log_detail": get_policy_bool("hybrid_candidate_ranking.log_detail"),
+            "log_top_n": get_policy_int("hybrid_candidate_ranking.log_top_n"),
+            "log_query_max_chars": get_policy_int("hybrid_candidate_ranking.log_query_max_chars"),
+        }
+    except KeyError:
+        return defaults

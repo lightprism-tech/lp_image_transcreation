@@ -132,21 +132,35 @@ models/
 *.bin
 *.h5
 
-# Cache directories
+# Cache directories (models download here; do not commit)
 cache/
 .cache/
 __pypackages__/
+docs/presentations/
 
-# HuggingFace cache
+# HuggingFace / PyTorch / Paddle caches (Docker bind-mounts usually use ./cache/)
 .huggingface/
 transformers_cache/
 
 # ============================================
 # Project Specific - Data & Outputs
 # ============================================
-# Output directories
+# Output directories (pipeline artifacts, debug overlays, run metrics — not used in README image URLs)
 data/output/
 data/temp/
+
+# README / docs screenshots (tracked so github.com can render README.md)
+# Paths: assets/examples/readme/*.jpg
+!assets/
+!assets/**
+
+# Generated knowledge-base artifacts (regenerate: python scripts/knowledge_graph/generator.py)
+# Keep tracked: countries_graph.json, cultural_mappings.json
+data/knowledge_base/embedding_profiles.json
+data/knowledge_base/countries_graph.pkl
+data/knowledge_base/countries_graph_embeddings.npz
+data/knowledge_base/countries_graph_embeddings.meta.json
+data/knowledge_base/countries_graph.jsonl
 outputs/
 results/
 

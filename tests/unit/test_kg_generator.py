@@ -63,6 +63,26 @@ def test_generated_graph_includes_supplement_nodes(project_root, tmp_path, monke
     assert data.get("label_to_type")
     mandap_node = next(n for n in data["nodes"] if n.get("label") == "Mandap")
     assert mandap_node.get("visual_attributes")
+    vada_node = next((n for n in data["nodes"] if n.get("label") == "Vada Pav"), None)
+    if vada_node is not None:
+        props = vada_node.get("transcreation_properties") or {}
+        assert props.get("format") == "Handheld"
+        assert "street_food" in (props.get("contexts") or [])
+        assert vada_node.get("embedding_text")
+    burger_node = next((n for n in data["nodes"] if n.get("label") == "Burger"), None)
+    if burger_node is not None:
+        assert burger_node.get("embedding_text")
+    emb = data.get("embeddings") or {}
+    assert emb.get("schema") == "node_embedding_v2_multiview"
+    if emb.get("node_count", 0) > 0:
+        assert emb.get("storage") == "sidecar"
+        npz_path = out_dir / "countries_graph_embeddings.npz"
+        assert npz_path.is_file()
+    if burger_node is not None:
+        assert burger_node.get("embedding_views_text")
+        assert not burger_node.get("embedding_views"), "vectors should live in sidecar only"
+    arch_node = next((n for n in data["nodes"] if n.get("label") == "Decorative Festival Arch"), None)
+    assert arch_node is not None
 
 
 def test_generated_graph_has_multistage_topology(project_root, tmp_path, monkeypatch):

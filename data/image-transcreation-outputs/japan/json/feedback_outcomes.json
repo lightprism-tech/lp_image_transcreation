@@ -1,0 +1,33 @@
+[
+  {
+    "input": "Japan.jpg",
+    "selected": [
+      "India Fort cultural infographic with Fort details, India local context"
+    ],
+    "score": 0.0
+  },
+  {
+    "input": "Japan.jpg",
+    "selected": [
+      "Hindu temple",
+      "kalaripayattu practitioner",
+      "diya lamp",
+      "person_sari_standing",
+      "diya lamp",
+      "thali dish"
+    ],
+    "edits_executed": true
+  },
+  {
+    "input": "Japan.jpg",
+    "selected": [
+      "Hindu temple",
+      "kalaripayattu practitioner",
+      "diya lamp",
+      "person_sari_standing",
+      "diya lamp",
+      "thali dish"
+    ],
+    "score": 0.0
+  }
+]

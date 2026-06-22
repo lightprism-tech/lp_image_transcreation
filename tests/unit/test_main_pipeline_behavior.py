@@ -99,7 +99,7 @@ def test_edit_plan_has_actions_ignores_preserve_only_plan():
     assert not _edit_plan_has_actions(plan)
 
 
-def test_generate_with_strict_quality_retries_then_selects_best_effort(tmp_path):
+def test_generate_with_strict_quality_returns_first_generation(tmp_path):
     output1 = tmp_path / "generated1.png"
     output2 = tmp_path / "generated2.png"
     output1.write_bytes(b"fake1")
@@ -129,6 +129,6 @@ def test_generate_with_strict_quality_retries_then_selects_best_effort(tmp_path)
         },
     )
 
-    assert selected == str(output2)
-    assert engine.generate.call_count == 2
-    assert engine._run_metrics["selected_best_effort"] is True
+    assert selected == str(output1)
+    assert engine.generate.call_count == 1
+    assert engine._run_metrics["quality_validation_disabled"] is True

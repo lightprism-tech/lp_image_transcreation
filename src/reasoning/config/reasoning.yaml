@@ -1,7 +1,61 @@
 policy:
-  # llm_first: LLM decides substitute from scene context, then KB grounds the target.
-  # kg_first: KB builds candidate list first, then LLM picks from that list.
+  # When true, heuristic token sets and type_label_cues are built from cultural_mappings / graph first.
+  use_kg_heuristic_tokens: true
+  # Default: llm_first — LLM decides substitute from scene context, then KB grounds to catalog.
+  # kg_first: KB builds candidate list first, then LLM picks from that list (catalog-safe ranking).
   reasoning_strategy: llm_first
+  llm_first:
+    # When true, strict_mode requires catalog membership, not pre-ranked candidate pool membership.
+    strict_catalog_only: true
+    # When false, strict_mode may force a top KB candidate when the LLM chose preserve.
+    force_transform_on_preserve: false
+    # Max catalog labels shown as non-binding reference in the LLM-first prompt.
+    catalog_reference_top_k: 8
+  kg_first:
+    # short_circuit: approved mappings skip the LLM (legacy).
+    # candidate_boost: approved targets are promoted to the top of the ranked pool; LLM still chooses.
+    approved_mapping_mode: candidate_boost
+    # When the ranked pool is smaller than this, append type+culture catalog fallbacks.
+    min_candidate_pool: 5
+    # Promote demo_preferred_substitutions as soft ranking hints (not short-circuit).
+    use_demo_preferred_hints: false
+    # When true, strict_mode requires the LLM pick to stay in the ranked candidate pool.
+    strict_candidate_pool: true
+  hybrid_candidate_ranking:
+    enabled: true
+    property_hard_filter_enabled: true
+    log_detail: true
+    log_top_n: 5
+    log_query_max_chars: 120
+    weights:
+      category_match: 0.20
+      context_match: 0.25
+      format_match: 0.20
+      visual_similarity: 0.15
+      cultural_relevance: 0.10
+      embedding_similarity: 0.10
+    embedding_view_weights:
+      semantic: 0.45
+      visual: 0.35
+      functional: 0.20
+    property_scoring:
+      neutral_score: 0.5
+      empty_overlap_score: 0.5
+      context_scene_match_boost: 0.85
+      context_token_match_boost: 0.8
+      cultural_relevance_with_props: 1.0
+      cultural_relevance_without_props: 0.6
+    meal_role_filter:
+      standalone_roles:
+        - standalonemeal
+        - standalonesnackmeal
+      component_roles:
+        - mealcomponent
+        - fullplatemeal
+      block_handheld_flatbread_component: true
+  approved_mapping:
+    enabled: true
+    require_review_for_high_risk: true
   scope_excluded_types:
     - COUNTRY
     - CULTURE
@@ -27,6 +81,10 @@ policy:
   fitness_caption_bonus_weight: 0.15
   person_region_target_type: CLOTHING
   use_embedding_label_grounding: true
+  # When true (default), warmup only copies sidecar vectors; SentenceTransformer loads on demand.
+  embedding_lazy_model_load: true
+  # Set false to run full-label warmup with runtime encoding for labels missing from the sidecar.
+  embedding_warmup_enabled: true
   type_inference_stopwords:
     - a
     - an
@@ -110,43 +168,8 @@ policy:
       - FESTIVAL
       - FLAG
   rationale_target_min_token_overlap: 1
-  type_label_cues:
-    building: LANDMARK
-    temple: LANDMARK
-    fort: LANDMARK
-    gate: LANDMARK
-    tower: LANDMARK
-    palace: LANDMARK
-    monument: LANDMARK
-    bride: CLOTHING
-    groom: CLOTHING
-    cowboy: CLOTHING
-    costume: CLOTHING
-    hat: CLOTHING
-    jeans: CLOTHING
-    wedding: FESTIVAL
-    ghost: SYMBOL
-    bear: SYMBOL
-    inflatable: SYMBOL
-    ninja: SYMBOL
-    origami: SYMBOL
-    fan: SYMBOL
-    plant: SYMBOL
-    silhouette: SYMBOL
-    flag: FLAG
-    national flag: FLAG
-    sushi: FOOD
-    ramen: FOOD
-    burger: FOOD
-    hotdog: FOOD
-    hot dog: FOOD
-    kebab: FOOD
-    gyro: FOOD
-    sausage: FOOD
-    chicken: FOOD
-    beef: FOOD
-    pancake: FOOD
-    kimono: CLOTHING
+  # Type cues live in data/knowledge_base/cultural_mappings.json (reasoning_knowledge.type_label_cues).
+  type_label_cues: {}
   strict_kb_grounded_transforms: false
   min_cultural_density: 2
   allow_cross_type_forced_fallback: false
@@ -162,6 +185,13 @@ policy:
   scene_override_confidence: 0.6
   default_canvas_width: 1024
   default_canvas_height: 1024
+  edit_region_meta:
+    placement_left_threshold: 0.33
+    placement_right_threshold: 0.66
+    placement_top_threshold: 0.33
+    placement_bottom_threshold: 0.66
+    size_small_max_ratio: 0.05
+    size_medium_max_ratio: 0.15
   scene_override_object_id: 900000
   region_replace_object_id_base: 100000
   grounding_embedding_top_k: 8
@@ -188,6 +218,9 @@ policy:
     - document
     - poster
   western_context_token: western
+  clip_flag_detector_backend: clip_flag_detector
+  flag_substitution_rationale_template: "Replace {source_flag} with {target_flag} for {target_culture} cultural adaptation."
+  flag_target_label_template: "{target_culture} Flag"
   scene_override_tokens_use_prompt_list: true
   text_edits:
     max_per_image: 8
@@ -220,6 +253,11 @@ policy:
     min_confidence: 0.5
     min_text_count: 6
     min_icon_cluster_count: 3
+    photo_like_image_types:
+      - social_media
+      - ad
+      - product
+      - other
     person_min_confidence: 0.72
     preserve_min_confidence_with_icon: 0.65
     person_context_tokens:
@@ -238,6 +276,54 @@ policy:
       row_gap_px: 8
       min_row_width: 24
       min_row_height_bbox: 12
+  flag_object_merge:
+    gap_px: 12
+    min_iou: 0.15
+    max_area_ratio: 0.22
+  flag_transform:
+    min_actionable_area_ratio: 0.012
+  edit_region_refinement:
+    enabled: true
+    min_sam_score: 0.3
+    sam_bbox_pad_ratio: 0.02
+    grabcut_enabled: true
+    grabcut_iters: 3
+    min_visual_area_ratio: 0.12
+    max_visual_shrink_ratio: 0.72
+    loose_detector_frame_ratio: 0.45
+    max_shrink_ratio_loose_detector: 0.95
+    text_trim_enabled: true
+    text_ink_threshold: 12
+    text_min_margin_px: 2
+    min_bbox_delta_px: 3
+    min_area_delta_ratio: 0.0005
+    prefer_visual_over_detector: true
+    prefer_visual_over_ocr: true
+    overlap_text_object_iou: 0.35
+    grabcut_score: 0.55
+    text_trim_score: 0.7
+    sam_material_iou_high: 0.92
+    sam_material_area_high: 0.98
+    sam_material_confidence: 0.8
+    grabcut_margin_ratio: 0.08
+    text_object_overlap_min_iou: 0.2
+    min_text_region_width_px: 6
+    min_text_region_height_px: 6
+    flag_color_refinement_enabled: true
+    flag_saturation_threshold: 40
+    flag_value_min_threshold: 35
+    flag_color_min_pixels: 64
+    flag_color_pad_ratio: 0.04
+    flag_color_min_area_ratio: 0.08
+    flag_color_refinement_score: 0.6
+    flag_color_selection_bonus: 0.2
+    prefer_tighter_flag_bbox: true
+    preserve_stage1_sam_polygon: true
+    text_preview_max_chars: 40
+    text_overlap_min_iou: 0.2
+    text_min_width_px: 6
+    text_min_height_px: 6
+    flag_selection_score_floor_delta: 0.05
   scene_override:
     max_elements_in_target: 3
     original_label: scene region
@@ -251,17 +337,37 @@ policy:
       texture: environment-level realistic texture
       context_palette: culturally consistent palette
 
+llm_client:
+  default_models:
+    openai: gpt-4o
+    groq: llama-3.1-8b-instant
+    groq_fallback: llama-3.3-70b-versatile
+
 prompts:
+  fragments:
+    human_region_policy: |
+      Human-subject policy: this region depicts a person.
+      Only CLOTHING or wearable accessory substitutes are allowed;
+      do not use buildings, landmarks, monuments, or food as target_object.
+      Use preserve when no appropriate apparel substitute exists.
+    kg_first_with_candidates: |
+      Grounded candidates for substitution (you MUST choose one of these if you transform): {candidates}.
+      When candidates are provided, prefer action "transform" and set target_object to one of them.
+      Prefer candidates that match the object type ({obj_type}) and are not already used for other regions.
+    kg_first_no_candidates: |
+      No grounded candidates in the knowledge base for this type.
+      Use action "preserve" unless you have a strong reason to suggest a different substitute.
+    style_priors_block: |
+      Style priors for {target_culture}: palette {palette}; motifs {motifs}.
+    sensitivity_notes_block: |
+      Sensitivity notes (follow these): {notes}
+    used_targets_block: |
+      Already used targets in this image plan (prefer a different candidate when possible): {used_targets}.
+    catalog_reference_block: |
+      Knowledge-base catalog reference (common options for this type and culture; use as inspiration — you may propose a better scene fit that maps to the catalog):
+      {candidates}
+  # Heuristic token lists live in cultural_mappings.json (reasoning_knowledge.prompt_tokens).
   tokens:
-    scene_override:
-      - burger
-      - pizza
-      - hot dog
-      - sandwich
-      - fries
-      - western
-      - european
-      - american
     placeholder_text:
       - lorem
       - ipsum
@@ -282,13 +388,6 @@ prompts:
       - occaecat
       - cupidatat
       - proident
-    infographic_cultural_cues:
-      - sushi
-      - kimono
-      - origami
-      - ninja
-      - japan
-      - japanese
   llm_system:
     cultural_reasoning: "You are a Cultural Reasoning assistant for image transcreation. Make culturally grounded, context-aware decisions and return ONLY valid JSON."
     cultural_reasoning_strict_json: "You are a Cultural Reasoning assistant for image transcreation. Return ONLY valid JSON with no markdown, commentary, or extra text."
@@ -373,6 +472,7 @@ prompts:
       Scene: {context}
       {style_block}{sensitivity_block}{diversity_block}
       Avoid (do not use): {avoid_list}
+      {catalog_reference_block}
 
       LLM-first decision policy:
       - Use scene context and cultural knowledge to choose the best substitute for {target_culture}.

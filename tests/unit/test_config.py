@@ -79,3 +79,9 @@ def test_sam_and_pipeline_feature_toggles_present():
     assert hasattr(settings, "ENABLE_FACE_DETECTION")
     assert hasattr(settings, "ENABLE_TYPOGRAPHY_SUMMARY")
     assert hasattr(settings, "ENABLE_MODEL_WARMUP")
+    assert hasattr(settings, "PIPELINE_CONFIG")
+    assert hasattr(settings, "SAM_BBOX_SYNC_CONFIG")
+    assert hasattr(settings, "SAM_SEGMENTATION_CONFIG")
+    assert hasattr(settings, "OUTPUT_CONFIG")
+    assert "cross_class_nms_iou" in settings.PIPELINE_CONFIG
+    assert "pipeline_version" in settings.OUTPUT_CONFIG

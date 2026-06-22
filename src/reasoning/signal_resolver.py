@@ -362,6 +362,17 @@ def resolve_object_edit_context(
         default_person_type = str(get_policy("person_region_target_type")).strip().upper()
         obj_type = default_person_type if default_person_type else "CLOTHING"
 
+    from src.reasoning.compound_label import infer_obj_type_override
+
+    type_override = infer_obj_type_override(
+        primary_tokens.union(label_tokens),
+        is_person_region=person_region,
+        current_type=obj_type,
+        kg_loader=kg_loader,
+    )
+    if type_override:
+        obj_type = type_override
+
     source_culture = str(get_policy("default_source_culture"))
     source_node = kg_loader.find_node(source_label)
     if source_node:
@@ -648,9 +659,29 @@ def validate_reasoning_for_object(
     return result
 
 
+def _scene_token_rules_for_culture(
+    scene_token_rules: Optional[List[Dict[str, Any]]],
+    target_culture: str,
+) -> List[Dict[str, Any]]:
+    if not scene_token_rules or not target_culture:
+        return []
+    culture_key = _normalize_key(target_culture)
+    matched: List[Dict[str, Any]] = []
+    for rule in scene_token_rules:
+        if not isinstance(rule, dict):
+            continue
+        rule_culture = _normalize_key(str(rule.get("target_culture") or ""))
+        if rule_culture and rule_culture != culture_key:
+            continue
+        matched.append(rule)
+    return matched
+
+
 def select_scene_adaptation(
     scene_context: str,
     scene_candidates: List[Dict[str, Any]],
+    scene_token_rules: Optional[List[Dict[str, Any]]] = None,
+    target_culture: str = "",
 ) -> Dict[str, Any]:
     if not scene_candidates:
         return {}
@@ -658,20 +689,53 @@ def select_scene_adaptation(
     if not context_key:
         return dict(scene_candidates[0])
 
+    context_tokens = set(context_key.split())
+    active_rules = _scene_token_rules_for_culture(scene_token_rules, target_culture)
+    preferred_scenes: Set[str] = set()
+    blocked_scenes: Set[str] = set()
+    rule_bonus = 0
+    for rule in active_rules:
+        source_tokens = {
+            _normalize_key(str(token))
+            for token in (rule.get("source_tokens") or [])
+            if str(token).strip()
+        }
+        if source_tokens and not context_tokens.intersection(source_tokens):
+            continue
+        try:
+            rule_bonus = max(rule_bonus, int(rule.get("match_bonus", 3)))
+        except (TypeError, ValueError):
+            rule_bonus = max(rule_bonus, 3)
+        preferred_scenes.update(
+            _normalize_key(str(name))
+            for name in (rule.get("preferred_scenes") or [])
+            if str(name).strip()
+        )
+        blocked_scenes.update(
+            _normalize_key(str(name))
+            for name in (rule.get("blocked_scenes") or [])
+            if str(name).strip()
+        )
+
     best = scene_candidates[0]
     best_score = -1
-    context_tokens = set(context_key.split())
     for candidate in scene_candidates:
         scene_name = _normalize_key(candidate.get("name"))
+        if blocked_scenes and scene_name in blocked_scenes:
+            continue
         element_text = " ".join(
             _normalize_key(value) for value in (candidate.get("elements") or []) if value
         )
         scene_tokens = set(scene_name.split())
         scene_tokens.update(element_text.split())
         score = len(context_tokens.intersection(scene_tokens))
+        if scene_name in preferred_scenes:
+            score += rule_bonus
         if score > best_score:
             best_score = score
             best = candidate
+    if best_score < 0:
+        return dict(scene_candidates[0])
     return dict(best)
 
 

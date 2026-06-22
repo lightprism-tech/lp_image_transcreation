@@ -1,0 +1,472 @@
+{
+  "metadata": {
+    "image_path": "/app/data/input/samples/DataSet/other/flag.png",
+    "image_name": "flag.png",
+    "timestamp": "2026-05-26T13:50:27.075935",
+    "pipeline_version": "1.0"
+  },
+  "image_type": {
+    "type": "social_media",
+    "confidence": 0.573864221572876,
+    "all_scores": {
+      "ad": 0.017057621851563454,
+      "poster": 0.16562047600746155,
+      "infographic": 0.03999493271112442,
+      "ui": 0.05397990345954895,
+      "product": 0.004112616181373596,
+      "social_media": 0.573864221572876,
+      "document": 0.1263890266418457,
+      "other": 0.01898113824427128
+    },
+    "quality_flags": [
+      "low_confidence_image_type"
+    ]
+  },
+  "scene": {
+    "description": "the american flag is waving",
+    "setting": "a flag",
+    "mood": "of a hand holding a flag",
+    "activity": "a hand holding a flag and waving it",
+    "confidence": 1.0,
+    "visual_context": {
+      "source": "blip",
+      "generated_fields": {
+        "description": "the american flag is waving",
+        "setting": "a flag",
+        "mood": "of a hand holding a flag",
+        "activity": "a hand holding a flag and waving it",
+        "style": "the american flag is waving",
+        "salient_elements": "are the american flag",
+        "layout": "of the united states"
+      },
+      "image_type_hint": "social_media",
+      "ocr_text_sample": "",
+      "prompt_context": "the american flag is waving a flag of a hand holding a flag a hand holding a flag and waving it the american flag is waving are the american flag of the united states"
+    }
+  },
+  "visual_regions": [
+    {
+      "id": 0,
+      "type": "icon",
+      "description": "someone holding a toothbrush in their hand with a flag in the background",
+      "semantic_role": "icon visual element",
+      "bbox": [
+        19.764888763427734,
+        278.318359375,
+        537.1895141601562,
+        540.8396606445312
+      ],
+      "confidence": 0.4218,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "person",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 1,
+      "type": "icon",
+      "description": "flag of the united states of america",
+      "semantic_role": "icon visual element",
+      "bbox": [
+        494,
+        0,
+        741,
+        162
+      ],
+      "confidence": 0.7811,
+      "quality_flags": [],
+      "source": {
+        "detector_backend": "clip_flag_detector",
+        "detector_label": "United States Flag",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 2,
+      "type": "icon",
+      "description": "someone holding a flag in their hand with a white background",
+      "semantic_role": "icon visual element",
+      "bbox": [
+        494,
+        162,
+        741,
+        324
+      ],
+      "confidence": 0.6904,
+      "quality_flags": [],
+      "source": {
+        "detector_backend": "clip_flag_detector",
+        "detector_label": "United States Flag",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 3,
+      "type": "icon",
+      "description": "an image of a large american flag is shown in this image",
+      "semantic_role": "icon visual element",
+      "bbox": [
+        0,
+        486,
+        247,
+        648
+      ],
+      "confidence": 0.6903,
+      "quality_flags": [],
+      "source": {
+        "detector_backend": "clip_flag_detector",
+        "detector_label": "United States Flag",
+        "caption_first": true
+      }
+    }
+  ],
+  "text_regions": [],
+  "layout": {
+    "structure": "visual region grid",
+    "image_type": "social_media",
+    "text_role_counts": {},
+    "visual_region_type_counts": {
+      "icon": 4
+    },
+    "image_shape": [
+      651,
+      989,
+      3
+    ]
+  },
+  "objects": [
+    {
+      "id": 0,
+      "bbox": [
+        19.764888763427734,
+        278.318359375,
+        537.1895141601562,
+        540.8396606445312
+      ],
+      "class_name": "someone_holding_toothbrush",
+      "label": "someone_holding_toothbrush",
+      "original_class_name": "person",
+      "detector_label": "person",
+      "detector_backend": "unknown",
+      "confidence": 0.6035879254341125,
+      "fused_confidence": 0.4218,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": "icon",
+      "semantic_score": 0.5530144572257996,
+      "icon_cluster_id": 0,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 1.0061463117599487,
+        "area_px": 90820,
+        "area_ratio": 0.14106010974793387,
+        "polygon": [
+          [
+            539.0,
+            334.0
+          ],
+          [
+            489.0,
+            282.0
+          ],
+          [
+            468.0,
+            323.0
+          ],
+          [
+            465.0,
+            283.0
+          ],
+          [
+            413.0,
+            288.0
+          ],
+          [
+            292.0,
+            350.0
+          ],
+          [
+            0.0,
+            289.0
+          ],
+          [
+            0.0,
+            463.0
+          ],
+          [
+            252.0,
+            479.0
+          ],
+          [
+            430.0,
+            535.0
+          ],
+          [
+            515.0,
+            429.0
+          ]
+        ]
+      },
+      "caption": "someone holding a toothbrush in their hand with a flag in the background",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "someone holding a toothbrush in their hand with a flag in the background",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to the united states",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      }
+    },
+    {
+      "id": 1,
+      "bbox": [
+        494.0,
+        0.0,
+        741.0,
+        324.0
+      ],
+      "class_name": "India Flag",
+      "label": "India Flag",
+      "original_class_name": "flag_united_states",
+      "detector_label": "United States Flag",
+      "detector_backend": "clip_flag_detector",
+      "confidence": 0.9622,
+      "fused_confidence": 0.7811,
+      "quality_flags": [],
+      "semantic_type": "icon",
+      "semantic_score": 0.7364389896392822,
+      "icon_cluster_id": 1,
+      "segmentation": {
+        "enabled": false,
+        "source": "sam"
+      },
+      "caption": "flag of the united states of america",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "flag of the united states of america",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to the united states",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      },
+      "visual_attributes": {
+        "shape": "flag waving on pole",
+        "color": "national colors",
+        "texture": "fabric",
+        "context": "India national flag"
+      }
+    },
+    {
+      "id": 3,
+      "bbox": [
+        0,
+        486,
+        247,
+        648
+      ],
+      "class_name": "India Flag",
+      "label": "India Flag",
+      "original_class_name": "large_american_flag",
+      "detector_label": "United States Flag",
+      "detector_backend": "clip_flag_detector",
+      "confidence": 0.9606,
+      "fused_confidence": 0.6903,
+      "quality_flags": [],
+      "semantic_type": "icon",
+      "semantic_score": 0.8619090914726257,
+      "icon_cluster_id": 3,
+      "segmentation": {
+        "enabled": false,
+        "source": "sam"
+      },
+      "caption": "an image of a large american flag is shown in this image",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "an image of a large american flag is shown in this image",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to the american flag",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      },
+      "visual_attributes": {
+        "shape": "flag waving on pole",
+        "color": "national colors",
+        "texture": "fabric",
+        "context": "India national flag"
+      }
+    }
+  ],
+  "faces": [],
+  "text": {
+    "regions": [],
+    "extracted": [],
+    "full_text": "",
+    "typography": {
+      "font_families": [],
+      "font_weights": {
+        "normal": 0,
+        "bold": 0
+      },
+      "avg_font_size": 0.0,
+      "styled_regions": 0
+    },
+    "object_links": []
+  },
+  "quality_summary": {
+    "object_count": 4,
+    "face_count": 0,
+    "text_region_count": 0,
+    "ocr_text_count": 0,
+    "linked_text_count": 0,
+    "object_avg_confidence": 0.8718,
+    "text_region_avg_confidence": 0.0,
+    "ocr_avg_confidence": 0.0,
+    "sam_enabled": true,
+    "sam_available": true,
+    "sam_reason": "ready",
+    "sam_segmented_object_count": 1,
+    "flag_count": 3,
+    "visual_region_count": 4,
+    "uncertain_visual_region_count": 0
+  },
+  "infographic_analysis": {
+    "enabled": true,
+    "mode": "infographic",
+    "icon_cluster_count": 4,
+    "text_region_count": 0,
+    "semantic_focus": "mixed"
+  },
+  "edit_plan": {
+    "target_culture": "India",
+    "transformations": [
+      {
+        "original_object": "flag_united_states",
+        "original_type": "FLAG",
+        "target_object": "India Flag",
+        "rationale": "Replace United States Flag with India Flag for India cultural adaptation",
+        "confidence": 0.95,
+        "visual_attributes": {
+          "shape": "flag waving on pole",
+          "color": "national colors",
+          "texture": "fabric",
+          "context": "India national flag"
+        }
+      },
+      {
+        "original_object": "large_american_flag",
+        "original_type": "FLAG",
+        "target_object": "India Flag",
+        "rationale": "Replace United States Flag with India Flag for India cultural adaptation",
+        "confidence": 0.95,
+        "visual_attributes": {
+          "shape": "flag waving on pole",
+          "color": "national colors",
+          "texture": "fabric",
+          "context": "India national flag"
+        }
+      }
+    ],
+    "preservations": [
+      {
+        "original_object": "someone_holding_toothbrush",
+        "rationale": "Infographic mode: preserving COCO-style object to avoid semantic drift."
+      }
+    ],
+    "edit_text": [],
+    "region_replace": [],
+    "scene_adaptation": {
+      "scene": "Mandap",
+      "elements": [
+        "Mandap details",
+        "India local context"
+      ],
+      "lighting": "natural",
+      "style": "vibrant",
+      "override_mode": "none",
+      "override_reason": "localized_object_transforms_present",
+      "consistency_graph": {
+        "nodes": [
+          {
+            "id": "obj:india flag",
+            "label": "India Flag",
+            "culture": "India",
+            "category": "FLAG"
+          },
+          {
+            "id": "obj:india flag",
+            "label": "India Flag",
+            "culture": "India",
+            "category": "FLAG"
+          }
+        ],
+        "edges": [
+          {
+            "source": "obj:india flag",
+            "target": "obj:india flag",
+            "relation": "same_target_culture"
+          }
+        ]
+      }
+    }
+  }
+}

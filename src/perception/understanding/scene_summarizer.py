@@ -15,29 +15,6 @@ from perception.understanding.blip_model_manager import BLIPModelManager
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_SCENE_PROMPTS = {
-    "description": {
-        "prompts": [
-            "Describe this scene in one detailed sentence.",
-            "A detailed visual description of this image is",
-        ],
-        "max_new_tokens": 100,
-        "allow_unprompted": True,
-    },
-    "setting": {
-        "prompts": ["Setting:", "The location type is"],
-        "max_new_tokens": 24,
-    },
-    "mood": {
-        "prompts": ["Mood:", "The visual atmosphere is"],
-        "max_new_tokens": 24,
-    },
-    "activity": {
-        "prompts": ["Main activity:", "The main visible action is"],
-        "max_new_tokens": 24,
-    },
-}
-
 
 class SceneSummarizer:
     """Generates global scene descriptions using BLIP"""
@@ -111,31 +88,41 @@ class SceneSummarizer:
 
     def _load_prompt_config(self) -> dict:
         configured = getattr(settings, "PERCEPTION_PROMPTS", {}).get("scene_summarizer", {})
-        field_cfg = configured.get("fields") if isinstance(configured, dict) else {}
+        if not isinstance(configured, dict):
+            raise ValueError("scene_summarizer config must be a mapping in perception.yaml")
+
+        field_cfg = configured.get("fields")
+        if not isinstance(field_cfg, dict) or not field_cfg:
+            raise ValueError("scene_summarizer.fields must be configured in perception.yaml")
+
+        default_max_new_tokens = int(configured.get("default_max_new_tokens", 32))
         fields = {}
-        for field_name, defaults in _DEFAULT_SCENE_PROMPTS.items():
-            cfg = field_cfg.get(field_name, {}) if isinstance(field_cfg, dict) else {}
-            prompts = cfg.get("prompts", defaults["prompts"])
+        for field_name, cfg in field_cfg.items():
+            if not isinstance(cfg, dict):
+                continue
+            prompts = [str(prompt) for prompt in cfg.get("prompts", []) if str(prompt).strip()]
+            if not prompts:
+                raise ValueError(
+                    f"scene_summarizer.fields.{field_name}.prompts must be a non-empty list"
+                )
             fields[field_name] = {
-                "prompts": [str(prompt) for prompt in prompts if str(prompt).strip()],
-                "max_new_tokens": int(cfg.get("max_new_tokens", defaults["max_new_tokens"])),
-                "allow_unprompted": bool(cfg.get("allow_unprompted", defaults.get("allow_unprompted", False))),
+                "prompts": prompts,
+                "max_new_tokens": int(cfg.get("max_new_tokens", default_max_new_tokens)),
+                "allow_unprompted": bool(cfg.get("allow_unprompted", False)),
             }
-        if isinstance(field_cfg, dict):
-            for field_name, cfg in field_cfg.items():
-                if field_name in fields or not isinstance(cfg, dict):
-                    continue
-                prompts = [str(prompt) for prompt in cfg.get("prompts", []) if str(prompt).strip()]
-                if not prompts:
-                    continue
-                fields[field_name] = {
-                    "prompts": prompts,
-                    "max_new_tokens": int(cfg.get("max_new_tokens", 32)),
-                    "allow_unprompted": bool(cfg.get("allow_unprompted", False)),
-                }
+
+        if not fields:
+            raise ValueError("scene_summarizer.fields has no valid field definitions")
+
+        invalid_terms = [
+            str(term).strip().lower()
+            for term in (configured.get("invalid_generation_terms") or [])
+            if str(term).strip()
+        ]
         visual_context_fields = configured.get("visual_context_fields", list(fields.keys()))
         return {
             "fields": fields,
+            "invalid_generation_terms": invalid_terms,
             "visual_context_fields": [
                 str(field) for field in visual_context_fields if str(field).strip()
             ],
@@ -239,5 +226,5 @@ class SceneSummarizer:
             prompt_normalized = re.sub(r"\W+", " ", prompt).strip().lower()
             if normalized == prompt_normalized or prompt_normalized in normalized:
                 return False
-        prompt_terms = ("answer briefly", "describe this scene", "what is the", "main activity")
-        return not any(term in normalized for term in prompt_terms)
+        invalid_terms = self.prompt_config.get("invalid_generation_terms") or []
+        return not any(term in normalized for term in invalid_terms if term)

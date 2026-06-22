@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 
 from perception.config import settings
+from perception.config.policy_config import cfg_float, cfg_int, sam_segmentation_cfg
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +20,7 @@ class SAMSegmenter:
     """Segments objects with Segment Anything Model (SAM)."""
 
     def __init__(self, model_type: str = None, checkpoint_path: Path = None):
+        self._sam_cfg = sam_segmentation_cfg()
         self.enabled = bool(getattr(settings, "ENABLE_SAM_SEGMENTATION", True))
         self.model_type = model_type or settings.SAM_MODEL_TYPE
         self.checkpoint_path = Path(checkpoint_path or settings.SAM_CHECKPOINT_PATH)
@@ -127,14 +129,16 @@ class SAMSegmenter:
 
         return results
 
-    @staticmethod
-    def _mask_to_polygon(mask: np.ndarray) -> List[List[float]]:
+    def _mask_to_polygon(self, mask: np.ndarray) -> List[List[float]]:
         """Extract a simplified polygon from binary mask."""
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         if not contours:
             return []
         largest = max(contours, key=cv2.contourArea)
-        epsilon = max(1.0, 0.01 * cv2.arcLength(largest, True))
+        epsilon = max(
+            cfg_float(self._sam_cfg, "polygon_epsilon_min_px"),
+            cfg_float(self._sam_cfg, "polygon_epsilon_ratio") * cv2.arcLength(largest, True),
+        )
         approx = cv2.approxPolyDP(largest, epsilon, True)
         return [[float(pt[0][0]), float(pt[0][1])] for pt in approx]
 
@@ -155,9 +159,11 @@ class SAMSegmenter:
         if not self.available or self.predictor is None:
             return False
         try:
-            tiny = np.zeros((32, 32, 3), dtype=np.uint8)
+            size_px = cfg_int(self._sam_cfg, "warmup_image_size_px")
+            warmup_box = [float(v) for v in self._sam_cfg["warmup_box"]]
+            tiny = np.zeros((size_px, size_px, 3), dtype=np.uint8)
             self.predictor.set_image(tiny)
-            box = np.array([2.0, 2.0, 28.0, 28.0], dtype=np.float32)
+            box = np.array(warmup_box, dtype=np.float32)
             _ = self.predictor.predict(box=box, multimask_output=False)
             logger.info("SAM warmup complete")
             return True

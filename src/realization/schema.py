@@ -1,5 +1,6 @@
 import json
 from src.realization.models import EditPlan
+from src.reasoning.edit_region_meta import resolve_effective_edit_bbox, resolve_edit_region_constraints
 
 
 def _norm_label(value: str) -> str:
@@ -54,12 +55,26 @@ def adapt_plan_to_edit_format(plan_data: dict) -> dict:
         transformations = edit_plan.get("transformations", [])
         tr_by_original, tr_by_object_id = _build_transformation_maps(transformations)
         visual_by_original = {}
+        region_by_original = {}
+        type_by_original = {}
+        region_by_object_id = {}
         for t in transformations:
             if not isinstance(t, dict):
                 continue
             key = _norm_label(t.get("original_object"))
             if key:
                 visual_by_original[key] = t.get("visual_attributes")
+                region_by_original[key] = {
+                    "placement": t.get("placement"),
+                    "size": t.get("size"),
+                }
+                type_by_original[key] = t.get("original_type")
+            oid = t.get("object_id")
+            if oid is not None:
+                region_by_object_id[str(oid)] = {
+                    "placement": t.get("placement"),
+                    "size": t.get("size"),
+                }
         replace_list = []
         for obj in objects if isinstance(objects, list) else []:
             if not isinstance(obj, dict):
@@ -99,24 +114,43 @@ def adapt_plan_to_edit_format(plan_data: dict) -> dict:
                 and not has_original_marker
             ):
                 continue
-            bbox = obj.get("bbox")
+            bbox = resolve_effective_edit_bbox(obj)
             visual_attributes = visual_by_original.get(_norm_label(original))
             if not visual_attributes:
                 visual_attributes = visual_by_original.get(_norm_label(current))
+            region_meta = region_by_object_id.get(str(oid)) or region_by_original.get(
+                _norm_label(original)
+            ) or region_by_original.get(_norm_label(current)) or {}
+            object_type = type_by_original.get(_norm_label(original)) or type_by_original.get(
+                _norm_label(current)
+            )
+            region_constraints = resolve_edit_region_constraints(obj)
+            region_constraints.update(
+                {
+                    "visual_attributes": visual_attributes,
+                    "placement": region_meta.get("placement"),
+                    "size": region_meta.get("size"),
+                    "object_type": object_type,
+                    "scene_adaptation": edit_plan.get("scene_adaptation"),
+                }
+            )
+            transform_polygon = None
+            for t in transformations or []:
+                if not isinstance(t, dict):
+                    continue
+                if t.get("object_id") == oid or _norm_label(t.get("original_object")) == _norm_label(
+                    original
+                ):
+                    transform_polygon = t.get("polygon")
+                    break
+            if transform_polygon and "polygon" not in region_constraints:
+                region_constraints["polygon"] = transform_polygon
             replace_list.append({
                 "object_id": oid,
                 "original": original,
                 "new": new_label,
                 "bbox": bbox if isinstance(bbox, list) and len(bbox) >= 4 else None,
-                "constraints": {
-                    "visual_attributes": visual_attributes,
-                    "scene_adaptation": edit_plan.get("scene_adaptation"),
-                    "polygon": (
-                        (obj.get("segmentation") or {}).get("polygon")
-                        if isinstance(obj.get("segmentation"), dict)
-                        else obj.get("polygon")
-                    ),
-                },
+                "constraints": region_constraints,
             })
 
         # Optional region-level replacements for infographic/document rows when

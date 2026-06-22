@@ -1,0 +1,18 @@
+{
+  "run_context": {
+    "stage2_json": "/app/data/output/my_run/json/Japan_stage2_reasoning.json",
+    "resolved_image": "/app/data/input/samples/Japan.jpg",
+    "final_image_output": "/app/data/output/my_run/images/Japan_stage3_realized.png"
+  },
+  "stage2": {},
+  "stage3": {
+    "edits_executed": true,
+    "replace_actions": 6,
+    "edit_text_actions": 1,
+    "adjust_style_applied": false,
+    "output_image_path": "/tmp/tmpklmhxcfi.png",
+    "quality_gate_passed": null,
+    "quality_failures": [],
+    "quality_validation_disabled": true
+  }
+}

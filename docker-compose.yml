@@ -1,5 +1,8 @@
 # Image Transcreation Pipeline - Docker Compose
-# Usage: docker-compose build --no-cache && docker-compose run --rm pipeline python -m perception /data/input/samples/testing_image.jpg --output /app/data/output/json/demo.json
+# Usage:
+#   docker compose build pipeline          # rebuild after requirements.txt changes
+#   docker compose run --rm pipeline python scripts/knowledge_graph/generator.py
+#   docker compose run --rm pipeline python src/main.py --img /app/data/input/samples/burger.jpg --target India
 #
 # Environment: env_file loads the project root .env into the container. The
 # `environment` block below sets paths that must match volume mounts (models, data, cache).
@@ -32,6 +35,7 @@ services:
       - ./cache:/app/cache
       # Mount code so changes on host show in container without rebuilding
       - ./src:/app/src
+      - ./scripts:/app/scripts:ro
       - ./pyproject.toml:/app/pyproject.toml
 
     environment:
@@ -66,6 +70,12 @@ services:
       - FORCE_COLOR=1
       - TERM=xterm-256color
       - TRANSFORMERS_VERBOSITY=error
+      - TOKENIZERS_PARALLELISM=false
+      - KG_SKIP_EMBEDDINGS=0
+      - KG_EMBEDDINGS_REQUIRED=1
+      - KG_EMBEDDINGS_INLINE_JSON=0
+      - KG_EMBEDDING_BATCH_SIZE=64
+      - PYTHONPATH=/app/src:/app
       - OMP_NUM_THREADS=1
       - FLAGS_use_mkldnn=false
       - PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK=True

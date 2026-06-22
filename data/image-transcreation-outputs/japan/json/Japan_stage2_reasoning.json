@@ -1,0 +1,6535 @@
+{
+  "metadata": {
+    "image_path": "/app/data/input/samples/Japan.jpg",
+    "image_name": "Japan.jpg",
+    "timestamp": "2026-04-29T13:07:42.963016",
+    "pipeline_version": "1.0"
+  },
+  "image_type": {
+    "type": "infographic",
+    "confidence": 0.9935727119445801,
+    "all_scores": {
+      "ad": 3.0258848710218444e-05,
+      "poster": 0.002242556307464838,
+      "infographic": 0.9935727119445801,
+      "ui": 0.00020018836949020624,
+      "product": 1.3411681720754132e-05,
+      "social_media": 0.0012185871601104736,
+      "document": 0.0025962209329009056,
+      "other": 0.00012604030780494213
+    },
+    "quality_flags": []
+  },
+  "scene": {
+    "description": "ly, japan infographics elements",
+    "setting": "infographics elements",
+    "mood": "ly",
+    "activity": "ly",
+    "confidence": 1.0,
+    "visual_context": {
+      "source": "blip",
+      "generated_fields": {
+        "description": "ly, japan infographics elements",
+        "setting": "infographics elements",
+        "mood": "ly",
+        "activity": "ly",
+        "style": "ly",
+        "salient_elements": "ly, japan infographics elements",
+        "layout": "ly"
+      },
+      "image_type_hint": "infographic",
+      "ocr_text_sample": "JAPAN INFOGRAPHICS ELEMENTS: CONSECTETUR ADIPIS DOLOR IPSUM CONSECTETUR ADIPIS DOLOR IPSUM Duis aute'irure dolor in reprehenderit Duis aute irure dolor in reprehenderit Duis aute irure dolor in reprehenderit Duis aute irure dolor in reprehenderit voluptate velit esse cillum dolore eu",
+      "prompt_context": "ly, japan infographics elements infographics elements ly ly ly ly, japan infographics elements ly"
+    }
+  },
+  "visual_regions": [
+    {
+      "id": 0,
+      "type": "symbol",
+      "description": "illustration of a japanese building with a tree and a tree in front of it",
+      "semantic_role": "symbol visual element",
+      "bbox": [
+        704.1105346679688,
+        950.0692138671875,
+        1714.135498046875,
+        1643.708740234375
+      ],
+      "confidence": 0.5269,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "bench",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 1,
+      "type": "symbol",
+      "description": "a silhouette of a man in a ninja costume holding a bat",
+      "semantic_role": "symbol visual element",
+      "bbox": [
+        2541.957275390625,
+        2207.225830078125,
+        2944.626708984375,
+        2820.46826171875
+      ],
+      "confidence": 0.523,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "person",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 2,
+      "type": "icon",
+      "description": "there is a man holding a red stick in his hand",
+      "semantic_role": "icon visual element",
+      "bbox": [
+        2641.416748046875,
+        2115.867919921875,
+        3078.982177734375,
+        2340.945556640625
+      ],
+      "confidence": 0.5226,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "kite",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 3,
+      "type": "decorative",
+      "description": "a close up of a red fan with gold flowers on it",
+      "semantic_role": "decorative visual element",
+      "bbox": [
+        1234.55029296875,
+        3549.393798828125,
+        2229.3818359375,
+        4106.0478515625
+      ],
+      "confidence": 0.5186,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "umbrella",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 4,
+      "type": "chart_element",
+      "description": "there is a potted plant with a bird on top",
+      "semantic_role": "chart_element visual element",
+      "bbox": [
+        306.051025390625,
+        3945.46337890625,
+        914.2877197265625,
+        4140.119140625
+      ],
+      "confidence": 0.4755,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "bench",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 5,
+      "type": "symbol",
+      "description": "there is a red origami bird that is on display",
+      "semantic_role": "symbol visual element",
+      "bbox": [
+        3466.36962890625,
+        3451.29541015625,
+        4194.953125,
+        4137.10107421875
+      ],
+      "confidence": 0.4684,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "umbrella",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 6,
+      "type": "icon",
+      "description": "a close up of a person in a kimono standing in front of a flag",
+      "semantic_role": "icon visual element",
+      "bbox": [
+        2231.69482421875,
+        1186.0059814453125,
+        2414.030029296875,
+        1695.612060546875
+      ],
+      "confidence": 0.5813,
+      "quality_flags": [],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "person",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 7,
+      "type": "symbol",
+      "description": "there is a red origami bird that is on display",
+      "semantic_role": "symbol visual element",
+      "bbox": [
+        3466.074462890625,
+        3452.541748046875,
+        4194.7724609375,
+        4137.68212890625
+      ],
+      "confidence": 0.3928,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "airplane",
+        "caption_first": true
+      }
+    },
+    {
+      "id": 8,
+      "type": "icon",
+      "description": "there is a plate of sushi with a bowl of sauce on it",
+      "semantic_role": "icon visual element",
+      "bbox": [
+        2594.720458984375,
+        3568.452880859375,
+        2940.757568359375,
+        3688.370361328125
+      ],
+      "confidence": 0.3258,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "source": {
+        "detector_backend": "unknown",
+        "detector_label": "umbrella",
+        "caption_first": true
+      }
+    }
+  ],
+  "text_regions": [
+    {
+      "id": 0,
+      "role": "title",
+      "text": "JAPAN",
+      "bbox": [
+        2683.0,
+        264.0,
+        4179.0,
+        539.0
+      ],
+      "confidence": 0.902060329914093,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 206,
+        "text_color": [
+          193,
+          65,
+          51
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 5
+      }
+    },
+    {
+      "id": 1,
+      "role": "title",
+      "text": "INFOGRAPHICS ELEMENTS:",
+      "bbox": [
+        523.0,
+        1816.0,
+        3999.0,
+        1971.0
+      ],
+      "confidence": 0.9127508401870728,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 116,
+        "text_color": [
+          78,
+          95,
+          91
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 22
+      }
+    },
+    {
+      "id": 2,
+      "role": "title",
+      "text": "CONSECTETUR ADIPIS",
+      "bbox": [
+        225.0,
+        2865.0,
+        1131.0,
+        2979.0
+      ],
+      "confidence": 0.9903438091278076,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 85,
+        "text_color": [
+          190,
+          3,
+          24
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 18
+      }
+    },
+    {
+      "id": 3,
+      "role": "title",
+      "text": "DOLOR IPSUM",
+      "bbox": [
+        1266.0,
+        2865.0,
+        1862.0,
+        2979.0
+      ],
+      "confidence": 0.9911207556724548,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 85,
+        "text_color": [
+          78,
+          76,
+          69
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 11
+      }
+    },
+    {
+      "id": 4,
+      "role": "title",
+      "text": "CONSECTETUR ADIPIS",
+      "bbox": [
+        2318.0,
+        2865.0,
+        3223.0,
+        2979.0
+      ],
+      "confidence": 0.9931806921958923,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 85,
+        "text_color": [
+          190,
+          3,
+          24
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 18
+      }
+    },
+    {
+      "id": 5,
+      "role": "title",
+      "text": "DOLOR IPSUM",
+      "bbox": [
+        3375.0,
+        2865.0,
+        3966.0,
+        2979.0
+      ],
+      "confidence": 0.9914602041244507,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 85,
+        "text_color": [
+          78,
+          76,
+          69
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 11
+      }
+    },
+    {
+      "id": 6,
+      "role": "label",
+      "text": "Duis aute'irure dolor in reprehenderit",
+      "bbox": [
+        219.0,
+        3036.0,
+        1131.0,
+        3111.0
+      ],
+      "confidence": 0.9614137411117554,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 56,
+        "text_color": [
+          99,
+          97,
+          89
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 38
+      }
+    },
+    {
+      "id": 7,
+      "role": "body",
+      "text": "Duis aute irure dolor in reprehenderit",
+      "bbox": [
+        1266.0,
+        3036.0,
+        2177.0,
+        3111.0
+      ],
+      "confidence": 0.9975448250770569,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 56,
+        "text_color": [
+          100,
+          97,
+          90
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 38
+      }
+    },
+    {
+      "id": 8,
+      "role": "body",
+      "text": "Duis aute irure dolor in reprehenderit",
+      "bbox": [
+        2312.0,
+        3036.0,
+        3218.0,
+        3111.0
+      ],
+      "confidence": 0.990066647529602,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 56,
+        "text_color": [
+          99,
+          96,
+          89
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 38
+      }
+    },
+    {
+      "id": 9,
+      "role": "body",
+      "text": "Duis aute irure dolor in reprehenderit",
+      "bbox": [
+        3369.0,
+        3036.0,
+        4286.0,
+        3111.0
+      ],
+      "confidence": 0.9922407865524292,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 56,
+        "text_color": [
+          99,
+          97,
+          90
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 38
+      }
+    },
+    {
+      "id": 10,
+      "role": "body",
+      "text": "voluptate velit esse cillum dolore eu",
+      "bbox": [
+        219.0,
+        3122.0,
+        1097.0,
+        3180.0
+      ],
+      "confidence": 0.9704267978668213,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 43,
+        "text_color": [
+          81,
+          78,
+          71
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 37
+      }
+    },
+    {
+      "id": 11,
+      "role": "body",
+      "text": "voluptate velit esse cillum dolore eu",
+      "bbox": [
+        1271.0,
+        3122.0,
+        2149.0,
+        3180.0
+      ],
+      "confidence": 0.9666865468025208,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 43,
+        "text_color": [
+          82,
+          79,
+          72
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 37
+      }
+    },
+    {
+      "id": 12,
+      "role": "body",
+      "text": "voluptate velit esse cillum dolore eu",
+      "bbox": [
+        2312.0,
+        3122.0,
+        3189.0,
+        3180.0
+      ],
+      "confidence": 0.9807775616645813,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 43,
+        "text_color": [
+          81,
+          78,
+          71
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 37
+      }
+    },
+    {
+      "id": 13,
+      "role": "body",
+      "text": "voluptate velit esse cillum dolore eu",
+      "bbox": [
+        3375.0,
+        3122.0,
+        4258.0,
+        3180.0
+      ],
+      "confidence": 0.9742292165756226,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 43,
+        "text_color": [
+          82,
+          79,
+          72
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 37
+      }
+    },
+    {
+      "id": 14,
+      "role": "label",
+      "text": "fugiat nulla pariatur sint occaecat",
+      "bbox": [
+        219.0,
+        3197.0,
+        1052.0,
+        3254.0
+      ],
+      "confidence": 0.9913904666900635,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 42,
+        "text_color": [
+          81,
+          78,
+          71
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 35
+      }
+    },
+    {
+      "id": 15,
+      "role": "label",
+      "text": "fugiat nulla pariatur sint occaecat",
+      "bbox": [
+        1271.0,
+        3197.0,
+        2104.0,
+        3254.0
+      ],
+      "confidence": 0.9981502890586853,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 42,
+        "text_color": [
+          81,
+          78,
+          71
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 35
+      }
+    },
+    {
+      "id": 16,
+      "role": "label",
+      "text": "fugiat nulla pariatur sint occaecat",
+      "bbox": [
+        2312.0,
+        3197.0,
+        3144.0,
+        3254.0
+      ],
+      "confidence": 0.996676504611969,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 42,
+        "text_color": [
+          81,
+          78,
+          71
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 35
+      }
+    },
+    {
+      "id": 17,
+      "role": "label",
+      "text": "fugiat nulla pariatur sint occaecat",
+      "bbox": [
+        3375.0,
+        3197.0,
+        4213.0,
+        3254.0
+      ],
+      "confidence": 0.9690119028091431,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 42,
+        "text_color": [
+          81,
+          78,
+          71
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 35
+      }
+    },
+    {
+      "id": 18,
+      "role": "label",
+      "text": "cupidatat non proident",
+      "bbox": [
+        214.0,
+        3266.0,
+        787.0,
+        3340.0
+      ],
+      "confidence": 0.9996413588523865,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 55,
+        "text_color": [
+          99,
+          96,
+          89
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 22
+      }
+    },
+    {
+      "id": 19,
+      "role": "label",
+      "text": "cupidatat non proident",
+      "bbox": [
+        1266.0,
+        3266.0,
+        1839.0,
+        3340.0
+      ],
+      "confidence": 0.9844938516616821,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 55,
+        "text_color": [
+          98,
+          95,
+          88
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 22
+      }
+    },
+    {
+      "id": 20,
+      "role": "label",
+      "text": "cupidatat non proident",
+      "bbox": [
+        2306.0,
+        3266.0,
+        2880.0,
+        3340.0
+      ],
+      "confidence": 0.9996843338012695,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 55,
+        "text_color": [
+          99,
+          97,
+          90
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 22
+      }
+    },
+    {
+      "id": 21,
+      "role": "label",
+      "text": "cupidatat non proident, sunt",
+      "bbox": [
+        3375.0,
+        3271.0,
+        4072.0,
+        3329.0
+      ],
+      "confidence": 0.9989153742790222,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 43,
+        "text_color": [
+          81,
+          78,
+          71
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 28
+      }
+    },
+    {
+      "id": 22,
+      "role": "label",
+      "text": "XXX",
+      "bbox": [
+        1844.0,
+        3665.0,
+        2004.0,
+        3720.0
+      ],
+      "confidence": 0.6443594098091125,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 41,
+        "text_color": [
+          197,
+          3,
+          18
+        ],
+        "background_color": [
+          233,
+          166,
+          83
+        ],
+        "estimated_chars": 3
+      }
+    },
+    {
+      "id": 23,
+      "role": "title",
+      "text": "DOLOR IPSUM",
+      "bbox": [
+        214.0,
+        4240.0,
+        810.0,
+        4354.0
+      ],
+      "confidence": 0.986454427242279,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 85,
+        "text_color": [
+          78,
+          76,
+          69
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 11
+      }
+    },
+    {
+      "id": 24,
+      "role": "title",
+      "text": "CONSECTETUR ADIPIS",
+      "bbox": [
+        1282.0,
+        4240.0,
+        2177.0,
+        4354.0
+      ],
+      "confidence": 0.9961346387863159,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 85,
+        "text_color": [
+          190,
+          3,
+          24
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 18
+      }
+    },
+    {
+      "id": 25,
+      "role": "title",
+      "text": "DOLOR IPSUM",
+      "bbox": [
+        2318.0,
+        4240.0,
+        2908.0,
+        4354.0
+      ],
+      "confidence": 0.9944283962249756,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 85,
+        "text_color": [
+          78,
+          76,
+          69
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 11
+      }
+    },
+    {
+      "id": 26,
+      "role": "title",
+      "text": "CONSECTETUR ADIPIS",
+      "bbox": [
+        3369.0,
+        4240.0,
+        4269.0,
+        4354.0
+      ],
+      "confidence": 0.9963001608848572,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 85,
+        "text_color": [
+          190,
+          3,
+          24
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 18
+      }
+    },
+    {
+      "id": 27,
+      "role": "body",
+      "text": "Duis aute irure dolor in reprehenderit",
+      "bbox": [
+        214.0,
+        4411.0,
+        1131.0,
+        4486.0
+      ],
+      "confidence": 0.9995189309120178,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 56,
+        "text_color": [
+          98,
+          95,
+          88
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 38
+      }
+    },
+    {
+      "id": 28,
+      "role": "body",
+      "text": "Duis aute irure dolor in reprehenderit",
+      "bbox": [
+        1271.0,
+        4411.0,
+        2177.0,
+        4486.0
+      ],
+      "confidence": 0.9869425892829895,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 56,
+        "text_color": [
+          98,
+          95,
+          89
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 38
+      }
+    },
+    {
+      "id": 29,
+      "role": "body",
+      "text": "Duis aute irure dolor in reprehenderit",
+      "bbox": [
+        2318.0,
+        4411.0,
+        3229.0,
+        4486.0
+      ],
+      "confidence": 0.9932840466499329,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 56,
+        "text_color": [
+          98,
+          95,
+          89
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 38
+      }
+    },
+    {
+      "id": 30,
+      "role": "body",
+      "text": "Duis aute irure dolor in reprehenderit",
+      "bbox": [
+        3358.0,
+        4411.0,
+        4269.0,
+        4486.0
+      ],
+      "confidence": 0.9994648098945618,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 56,
+        "text_color": [
+          98,
+          95,
+          89
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 38
+      }
+    },
+    {
+      "id": 31,
+      "role": "body",
+      "text": "voluptate velit esse cillum dolore eu",
+      "bbox": [
+        214.0,
+        4486.0,
+        1102.0,
+        4560.0
+      ],
+      "confidence": 0.9995328783988953,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 55,
+        "text_color": [
+          98,
+          96,
+          89
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 37
+      }
+    },
+    {
+      "id": 32,
+      "role": "body",
+      "text": "voluptate velit esse cillum dolore eu",
+      "bbox": [
+        3364.0,
+        4486.0,
+        4247.0,
+        4560.0
+      ],
+      "confidence": 0.9989368319511414,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 55,
+        "text_color": [
+          99,
+          96,
+          90
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 37
+      }
+    },
+    {
+      "id": 33,
+      "role": "body",
+      "text": "voluptate velit esse cillum dolore eu",
+      "bbox": [
+        1277.0,
+        4497.0,
+        2143.0,
+        4555.0
+      ],
+      "confidence": 0.9937810301780701,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 43,
+        "text_color": [
+          82,
+          79,
+          72
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 37
+      }
+    },
+    {
+      "id": 34,
+      "role": "body",
+      "text": "voluptate velit esse cillum dolore eu",
+      "bbox": [
+        2323.0,
+        4497.0,
+        3201.0,
+        4555.0
+      ],
+      "confidence": 0.9818752408027649,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 43,
+        "text_color": [
+          82,
+          79,
+          72
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 37
+      }
+    },
+    {
+      "id": 35,
+      "role": "label",
+      "text": "fugiat nulla pariatur sint occaecat",
+      "bbox": [
+        214.0,
+        4560.0,
+        1058.0,
+        4635.0
+      ],
+      "confidence": 0.998871386051178,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 56,
+        "text_color": [
+          100,
+          98,
+          91
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 35
+      }
+    },
+    {
+      "id": 36,
+      "role": "label",
+      "text": "fugiat nulla pariatur sint occaecat",
+      "bbox": [
+        2311.0,
+        4554.0,
+        3162.0,
+        4641.0
+      ],
+      "confidence": 0.9688862562179565,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 65,
+        "text_color": [
+          100,
+          98,
+          91
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 35
+      }
+    },
+    {
+      "id": 37,
+      "role": "label",
+      "text": "fugiat nulla pariatur sint occaecat",
+      "bbox": [
+        3369.0,
+        4572.0,
+        4196.0,
+        4629.0
+      ],
+      "confidence": 0.998048722743988,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 42,
+        "text_color": [
+          81,
+          78,
+          71
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 35
+      }
+    },
+    {
+      "id": 38,
+      "role": "label",
+      "text": "cupidatat non proident, sunt officia",
+      "bbox": [
+        219.0,
+        4635.0,
+        1091.0,
+        4709.0
+      ],
+      "confidence": 0.9897493720054626,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 55,
+        "text_color": [
+          99,
+          97,
+          90
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 36
+      }
+    },
+    {
+      "id": 39,
+      "role": "label",
+      "text": "cupidatat non proident",
+      "bbox": [
+        1266.0,
+        4641.0,
+        1839.0,
+        4715.0
+      ],
+      "confidence": 0.9997958540916443,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 55,
+        "text_color": [
+          99,
+          96,
+          90
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 22
+      }
+    },
+    {
+      "id": 40,
+      "role": "label",
+      "text": "cupidatat non proident, sunt.",
+      "bbox": [
+        2318.0,
+        4635.0,
+        3021.0,
+        4709.0
+      ],
+      "confidence": 0.9782453179359436,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 55,
+        "text_color": [
+          100,
+          97,
+          91
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 29
+      }
+    },
+    {
+      "id": 41,
+      "role": "label",
+      "text": "cupidatat non proident.",
+      "bbox": [
+        3364.0,
+        4646.0,
+        3926.0,
+        4704.0
+      ],
+      "confidence": 0.9652676582336426,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 43,
+        "text_color": [
+          81,
+          78,
+          71
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 23
+      }
+    },
+    {
+      "id": 42,
+      "role": "title",
+      "text": "LOREM PSUM DOLOR ST AME",
+      "bbox": [
+        2717.0,
+        4944.0,
+        4185.0,
+        5059.0
+      ],
+      "confidence": 0.9470115900039673,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 86,
+        "text_color": [
+          159,
+          159,
+          159
+        ],
+        "background_color": [
+          255,
+          255,
+          255
+        ],
+        "estimated_chars": 23
+      }
+    },
+    {
+      "id": 43,
+      "role": "body",
+      "text": "Duis aute irure dolor in reprehenderit in voluptate velit esse",
+      "bbox": [
+        2706.0,
+        5110.0,
+        4371.0,
+        5185.0
+      ],
+      "confidence": 0.9862954616546631,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 56,
+        "text_color": [
+          159,
+          159,
+          159
+        ],
+        "background_color": [
+          255,
+          255,
+          255
+        ],
+        "estimated_chars": 62
+      }
+    },
+    {
+      "id": 44,
+      "role": "body",
+      "text": "cillum dolore eu fugiat nulla pariatur sint occaecat cupidatat",
+      "bbox": [
+        2706.0,
+        5196.0,
+        4421.0,
+        5271.0
+      ],
+      "confidence": 0.99362713098526,
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 56,
+        "text_color": [
+          159,
+          159,
+          159
+        ],
+        "background_color": [
+          255,
+          255,
+          255
+        ],
+        "estimated_chars": 62
+      }
+    }
+  ],
+  "layout": {
+    "structure": "title + visual region grid + description blocks",
+    "image_type": "infographic",
+    "text_role_counts": {
+      "title": 11,
+      "label": 17,
+      "body": 17
+    },
+    "visual_region_type_counts": {
+      "symbol": 4,
+      "icon": 3,
+      "decorative": 1,
+      "chart_element": 1
+    },
+    "image_shape": [
+      5500,
+      4500,
+      3
+    ]
+  },
+  "objects": [
+    {
+      "id": 0,
+      "bbox": [
+        704.1105346679688,
+        950.0692138671875,
+        1714.135498046875,
+        1643.708740234375
+      ],
+      "class_name": "Hindu temple",
+      "label": "Hindu temple",
+      "original_class_name": "illustration_japanese_building",
+      "detector_label": "bench",
+      "detector_backend": "unknown",
+      "confidence": 0.8137585520744324,
+      "fused_confidence": 0.5269,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": "symbol",
+      "semantic_score": 0.4445500075817108,
+      "icon_cluster_id": 0,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.9535398483276367,
+        "area_px": 360386,
+        "area_ratio": 0.014561050505050506,
+        "polygon": [
+          [
+            1705.0,
+            1091.0
+          ],
+          [
+            1554.0,
+            1085.0
+          ],
+          [
+            1492.0,
+            959.0
+          ],
+          [
+            934.0,
+            961.0
+          ],
+          [
+            856.0,
+            1090.0
+          ],
+          [
+            713.0,
+            1107.0
+          ],
+          [
+            874.0,
+            1213.0
+          ],
+          [
+            814.0,
+            1346.0
+          ],
+          [
+            874.0,
+            1409.0
+          ],
+          [
+            890.0,
+            1626.0
+          ],
+          [
+            1533.0,
+            1636.0
+          ],
+          [
+            1365.0,
+            1511.0
+          ],
+          [
+            1233.0,
+            1499.0
+          ],
+          [
+            1194.0,
+            1409.0
+          ],
+          [
+            1452.0,
+            1177.0
+          ]
+        ]
+      },
+      "caption": "illustration of a japanese building with a tree and a tree in front of it",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "illustration of a japanese building with a tree and a tree in front of it",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to describe the building",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      },
+      "visual_attributes": {
+        "shape": "recognizable local form",
+        "color": "multicolor",
+        "texture": "natural material texture",
+        "context": "placed naturally in a India cultural setting, featuring hindu"
+      }
+    },
+    {
+      "id": 1,
+      "bbox": [
+        2541.957275390625,
+        2207.225830078125,
+        2944.626708984375,
+        2820.46826171875
+      ],
+      "class_name": "kalaripayattu practitioner",
+      "label": "kalaripayattu practitioner",
+      "original_class_name": "silhouette_man_ninja",
+      "detector_label": "person",
+      "detector_backend": "unknown",
+      "confidence": 0.8059087991714478,
+      "fused_confidence": 0.523,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": "symbol",
+      "semantic_score": 0.9422192573547363,
+      "icon_cluster_id": 1,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.9522021412849426,
+        "area_px": 100286,
+        "area_ratio": 0.004051959595959596,
+        "polygon": [
+          [
+            2870.0,
+            2226.0
+          ],
+          [
+            2838.0,
+            2247.0
+          ],
+          [
+            2887.0,
+            2329.0
+          ],
+          [
+            2809.0,
+            2364.0
+          ],
+          [
+            2792.0,
+            2216.0
+          ],
+          [
+            2716.0,
+            2226.0
+          ],
+          [
+            2735.0,
+            2355.0
+          ],
+          [
+            2662.0,
+            2392.0
+          ],
+          [
+            2547.0,
+            2569.0
+          ],
+          [
+            2579.0,
+            2592.0
+          ],
+          [
+            2676.0,
+            2477.0
+          ],
+          [
+            2694.0,
+            2545.0
+          ],
+          [
+            2555.0,
+            2814.0
+          ],
+          [
+            2621.0,
+            2813.0
+          ],
+          [
+            2757.0,
+            2636.0
+          ],
+          [
+            2831.0,
+            2697.0
+          ],
+          [
+            2804.0,
+            2812.0
+          ],
+          [
+            2877.0,
+            2808.0
+          ],
+          [
+            2886.0,
+            2677.0
+          ],
+          [
+            2826.0,
+            2541.0
+          ],
+          [
+            2845.0,
+            2438.0
+          ],
+          [
+            2944.0,
+            2326.0
+          ]
+        ]
+      },
+      "caption": "a silhouette of a man in a ninja costume holding a bat",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "a silhouette of a man in a ninja costume holding a bat",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to be a ninja",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "adult",
+        "gender": "male"
+      },
+      "visual_attributes": {
+        "shape": "recognizable local form",
+        "color": "multicolor",
+        "texture": "natural material texture",
+        "context": "placed naturally in a India cultural setting, featuring kalaripayattu"
+      }
+    },
+    {
+      "id": 2,
+      "bbox": [
+        2641.416748046875,
+        2115.867919921875,
+        3078.982177734375,
+        2340.945556640625
+      ],
+      "class_name": "there_man_holding",
+      "label": "there_man_holding",
+      "original_class_name": "kite",
+      "detector_label": "kite",
+      "detector_backend": "unknown",
+      "confidence": 0.8052103519439697,
+      "fused_confidence": 0.5226,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": "icon",
+      "semantic_score": 0.6192771196365356,
+      "icon_cluster_id": 2,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.7791895270347595,
+        "area_px": 9852,
+        "area_ratio": 0.00039806060606060605,
+        "polygon": [
+          [
+            2643.0,
+            2119.0
+          ],
+          [
+            2651.0,
+            2134.0
+          ],
+          [
+            2800.0,
+            2213.0
+          ],
+          [
+            2851.0,
+            2233.0
+          ],
+          [
+            2880.0,
+            2228.0
+          ],
+          [
+            2656.0,
+            2116.0
+          ]
+        ]
+      },
+      "caption": "there is a man holding a red stick in his hand",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "there is a man holding a red stick in his hand",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to be a ninja",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [
+          "red"
+        ],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      }
+    },
+    {
+      "id": 3,
+      "bbox": [
+        1234.55029296875,
+        3549.393798828125,
+        2229.3818359375,
+        4106.0478515625
+      ],
+      "class_name": "red_fan",
+      "label": "red_fan",
+      "original_class_name": "umbrella",
+      "detector_label": "umbrella",
+      "detector_backend": "unknown",
+      "confidence": 0.790788471698761,
+      "fused_confidence": 0.5186,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": "decorative",
+      "semantic_score": 0.6365536451339722,
+      "icon_cluster_id": -1,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.933427631855011,
+        "area_px": 319571,
+        "area_ratio": 0.012911959595959597,
+        "polygon": [
+          [
+            1238.0,
+            3916.0
+          ],
+          [
+            1472.0,
+            4001.0
+          ],
+          [
+            1517.0,
+            3972.0
+          ],
+          [
+            1724.0,
+            4070.0
+          ],
+          [
+            1941.0,
+            3974.0
+          ],
+          [
+            1990.0,
+            3999.0
+          ],
+          [
+            2222.0,
+            3925.0
+          ],
+          [
+            2164.0,
+            3782.0
+          ],
+          [
+            2053.0,
+            3658.0
+          ],
+          [
+            1922.0,
+            3583.0
+          ],
+          [
+            1749.0,
+            3551.0
+          ],
+          [
+            1570.0,
+            3574.0
+          ],
+          [
+            1433.0,
+            3640.0
+          ],
+          [
+            1319.0,
+            3752.0
+          ]
+        ]
+      },
+      "caption": "a close up of a red fan with gold flowers on it",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "a close up of a red fan with gold flowers on it",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to describe the chinese fan",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [
+          "red"
+        ],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      }
+    },
+    {
+      "id": 4,
+      "bbox": [
+        306.051025390625,
+        3945.46337890625,
+        914.2877197265625,
+        4140.119140625
+      ],
+      "class_name": "there_potted_plant",
+      "label": "there_potted_plant",
+      "original_class_name": "bench",
+      "detector_label": "bench",
+      "detector_backend": "unknown",
+      "confidence": 0.710922360420227,
+      "fused_confidence": 0.4755,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": "chart_element",
+      "semantic_score": 0.49921515583992004,
+      "icon_cluster_id": 3,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.9805465936660767,
+        "area_px": 95391,
+        "area_ratio": 0.0038541818181818182,
+        "polygon": [
+          [
+            312.0,
+            3945.0
+          ],
+          [
+            394.0,
+            4138.0
+          ],
+          [
+            486.0,
+            4138.0
+          ],
+          [
+            522.0,
+            4112.0
+          ],
+          [
+            829.0,
+            4141.0
+          ],
+          [
+            910.0,
+            3962.0
+          ]
+        ]
+      },
+      "caption": "there is a potted plant with a bird on top",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "there is a potted plant with a bird on top",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to describe a planter",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      }
+    },
+    {
+      "id": 5,
+      "bbox": [
+        3466.36962890625,
+        3451.29541015625,
+        4194.953125,
+        4137.10107421875
+      ],
+      "class_name": "diya lamp",
+      "label": "diya lamp",
+      "original_class_name": "there_red_origami",
+      "detector_label": "umbrella",
+      "detector_backend": "unknown",
+      "confidence": 0.6967218518257141,
+      "fused_confidence": 0.4684,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": "symbol",
+      "semantic_score": 0.5212543606758118,
+      "icon_cluster_id": 4,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.9837981462478638,
+        "area_px": 239093,
+        "area_ratio": 0.009660323232323232,
+        "polygon": [
+          [
+            4154.0,
+            3458.0
+          ],
+          [
+            3744.0,
+            3550.0
+          ],
+          [
+            3686.0,
+            3738.0
+          ],
+          [
+            3659.0,
+            3594.0
+          ],
+          [
+            3592.0,
+            3567.0
+          ],
+          [
+            3479.0,
+            3617.0
+          ],
+          [
+            3561.0,
+            3641.0
+          ],
+          [
+            3528.0,
+            3794.0
+          ],
+          [
+            3675.0,
+            3998.0
+          ],
+          [
+            3786.0,
+            4047.0
+          ],
+          [
+            3772.0,
+            4129.0
+          ],
+          [
+            3894.0,
+            4086.0
+          ],
+          [
+            3911.0,
+            3968.0
+          ],
+          [
+            4186.0,
+            3580.0
+          ],
+          [
+            4116.0,
+            3558.0
+          ]
+        ]
+      },
+      "caption": "there is a red origami bird that is on display",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "there is a red origami bird that is on display",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to be a red origami bird",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [
+          "red"
+        ],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      },
+      "visual_attributes": {
+        "shape": "recognizable local form",
+        "color": "multicolor",
+        "texture": "natural material texture",
+        "context": "placed naturally in a India cultural setting, featuring diya"
+      }
+    },
+    {
+      "id": 6,
+      "bbox": [
+        2231.69482421875,
+        1186.0059814453125,
+        2414.030029296875,
+        1695.612060546875
+      ],
+      "class_name": "person_sari_standing",
+      "label": "person_sari_standing",
+      "original_class_name": "person_kimono_standing",
+      "detector_label": "person",
+      "detector_backend": "unknown",
+      "confidence": 0.5625438094139099,
+      "fused_confidence": 0.5813,
+      "quality_flags": [],
+      "semantic_type": "icon",
+      "semantic_score": 0.9871914386749268,
+      "icon_cluster_id": 5,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.9482417106628418,
+        "area_px": 63069,
+        "area_ratio": 0.0025482424242424242,
+        "polygon": [
+          [
+            2292.0,
+            1189.0
+          ],
+          [
+            2273.0,
+            1233.0
+          ],
+          [
+            2298.0,
+            1307.0
+          ],
+          [
+            2248.0,
+            1341.0
+          ],
+          [
+            2238.0,
+            1373.0
+          ],
+          [
+            2263.0,
+            1682.0
+          ],
+          [
+            2371.0,
+            1695.0
+          ],
+          [
+            2388.0,
+            1492.0
+          ],
+          [
+            2411.0,
+            1470.0
+          ],
+          [
+            2395.0,
+            1335.0
+          ],
+          [
+            2349.0,
+            1315.0
+          ],
+          [
+            2366.0,
+            1210.0
+          ],
+          [
+            2333.0,
+            1186.0
+          ]
+        ]
+      },
+      "caption": "a close up of a person in a kimono standing in front of a flag",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "a close up of a person in a kimono standing in front of a flag",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to describe the country of japan",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "standing",
+        "age": "unknown",
+        "gender": "unknown"
+      },
+      "visual_attributes": {
+        "shape": "recognizable local form",
+        "color": "multicolor",
+        "texture": "natural material texture",
+        "context": "placed naturally in a India cultural setting, featuring person"
+      }
+    },
+    {
+      "id": 7,
+      "bbox": [
+        3466.074462890625,
+        3452.541748046875,
+        4194.7724609375,
+        4137.68212890625
+      ],
+      "class_name": "diya lamp",
+      "label": "diya lamp",
+      "original_class_name": "there_red_origami",
+      "detector_label": "airplane",
+      "detector_backend": "unknown",
+      "confidence": 0.5455892086029053,
+      "fused_confidence": 0.3928,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": "symbol",
+      "semantic_score": 0.531514585018158,
+      "icon_cluster_id": 4,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.9837478399276733,
+        "area_px": 239090,
+        "area_ratio": 0.00966020202020202,
+        "polygon": [
+          [
+            4154.0,
+            3458.0
+          ],
+          [
+            3744.0,
+            3550.0
+          ],
+          [
+            3686.0,
+            3738.0
+          ],
+          [
+            3659.0,
+            3594.0
+          ],
+          [
+            3592.0,
+            3567.0
+          ],
+          [
+            3479.0,
+            3617.0
+          ],
+          [
+            3561.0,
+            3641.0
+          ],
+          [
+            3528.0,
+            3794.0
+          ],
+          [
+            3675.0,
+            3998.0
+          ],
+          [
+            3786.0,
+            4047.0
+          ],
+          [
+            3772.0,
+            4129.0
+          ],
+          [
+            3894.0,
+            4086.0
+          ],
+          [
+            3911.0,
+            3968.0
+          ],
+          [
+            4186.0,
+            3580.0
+          ],
+          [
+            4116.0,
+            3558.0
+          ]
+        ]
+      },
+      "caption": "there is a red origami bird that is on display",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "there is a red origami bird that is on display",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to be a red origami bird",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [
+          "red"
+        ],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      },
+      "visual_attributes": {
+        "shape": "recognizable local form",
+        "color": "multicolor",
+        "texture": "natural material texture",
+        "context": "placed naturally in a India cultural setting, featuring diya"
+      }
+    },
+    {
+      "id": 8,
+      "bbox": [
+        2594.720458984375,
+        3568.452880859375,
+        2940.757568359375,
+        3688.370361328125
+      ],
+      "class_name": "thali dish",
+      "label": "thali dish",
+      "original_class_name": "there_plate_sushi",
+      "detector_label": "umbrella",
+      "detector_backend": "unknown",
+      "confidence": 0.4116036295890808,
+      "fused_confidence": 0.3258,
+      "quality_flags": [
+        "detector_caption_mismatch"
+      ],
+      "semantic_type": "icon",
+      "semantic_score": 0.8906126022338867,
+      "icon_cluster_id": 6,
+      "segmentation": {
+        "enabled": true,
+        "source": "sam",
+        "score": 0.927513062953949,
+        "area_px": 26515,
+        "area_ratio": 0.0010713131313131313,
+        "polygon": [
+          [
+            2617.0,
+            3622.0
+          ],
+          [
+            2633.0,
+            3643.0
+          ],
+          [
+            2740.0,
+            3688.0
+          ],
+          [
+            2776.0,
+            3668.0
+          ],
+          [
+            2835.0,
+            3683.0
+          ],
+          [
+            2914.0,
+            3678.0
+          ],
+          [
+            2932.0,
+            3668.0
+          ],
+          [
+            2937.0,
+            3648.0
+          ],
+          [
+            2925.0,
+            3626.0
+          ],
+          [
+            2869.0,
+            3589.0
+          ],
+          [
+            2786.0,
+            3571.0
+          ],
+          [
+            2671.0,
+            3583.0
+          ]
+        ]
+      },
+      "caption": "there is a plate of sushi with a bowl of sauce on it",
+      "caption_candidates": [
+        {
+          "prompt": "",
+          "caption": "there is a plate of sushi with a bowl of sauce on it",
+          "source": "blip"
+        },
+        {
+          "prompt": "Describe this visual region precisely.",
+          "caption": "to describe the food",
+          "source": "blip"
+        },
+        {
+          "prompt": "What object, icon, text-bearing element, or symbol is visible in this region?",
+          "caption": "what object, icon, text - bearing element, or symbol is visible in this region?",
+          "source": "blip"
+        }
+      ],
+      "caption_source": "blip",
+      "attributes": {
+        "colors": [],
+        "emotion": "neutral",
+        "clothing": [],
+        "pose": "unknown",
+        "age": "unknown",
+        "gender": "unknown"
+      },
+      "visual_attributes": {
+        "shape": "recognizable local form",
+        "color": "multicolor",
+        "texture": "natural material texture",
+        "context": "placed naturally in a India cultural setting, featuring thali"
+      }
+    }
+  ],
+  "faces": [],
+  "text": {
+    "regions": [
+      {
+        "bbox": [
+          2683.0,
+          264.0,
+          4179.0,
+          539.0
+        ],
+        "confidence": 0.9706180989742279,
+        "polygon": [
+          [
+            2683.0,
+            264.0
+          ],
+          [
+            4179.0,
+            264.0
+          ],
+          [
+            4179.0,
+            539.0
+          ],
+          [
+            2683.0,
+            539.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.902060329914093
+        }
+      },
+      {
+        "bbox": [
+          523.0,
+          1816.0,
+          3999.0,
+          1971.0
+        ],
+        "confidence": 0.9738252520561217,
+        "polygon": [
+          [
+            523.0,
+            1816.0
+          ],
+          [
+            3999.0,
+            1816.0
+          ],
+          [
+            3999.0,
+            1971.0
+          ],
+          [
+            523.0,
+            1971.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9127508401870728
+        }
+      },
+      {
+        "bbox": [
+          225.0,
+          2865.0,
+          1131.0,
+          2979.0
+        ],
+        "confidence": 0.9971031427383422,
+        "polygon": [
+          [
+            225.0,
+            2865.0
+          ],
+          [
+            1131.0,
+            2865.0
+          ],
+          [
+            1131.0,
+            2979.0
+          ],
+          [
+            225.0,
+            2979.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9903438091278076
+        }
+      },
+      {
+        "bbox": [
+          1266.0,
+          2865.0,
+          1862.0,
+          2979.0
+        ],
+        "confidence": 0.9973362267017364,
+        "polygon": [
+          [
+            1266.0,
+            2865.0
+          ],
+          [
+            1862.0,
+            2865.0
+          ],
+          [
+            1862.0,
+            2979.0
+          ],
+          [
+            1266.0,
+            2979.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9911207556724548
+        }
+      },
+      {
+        "bbox": [
+          2318.0,
+          2865.0,
+          3223.0,
+          2979.0
+        ],
+        "confidence": 0.9979542076587676,
+        "polygon": [
+          [
+            2318.0,
+            2865.0
+          ],
+          [
+            3223.0,
+            2865.0
+          ],
+          [
+            3223.0,
+            2979.0
+          ],
+          [
+            2318.0,
+            2979.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9931806921958923
+        }
+      },
+      {
+        "bbox": [
+          3375.0,
+          2865.0,
+          3966.0,
+          2979.0
+        ],
+        "confidence": 0.9974380612373351,
+        "polygon": [
+          [
+            3375.0,
+            2865.0
+          ],
+          [
+            3966.0,
+            2865.0
+          ],
+          [
+            3966.0,
+            2979.0
+          ],
+          [
+            3375.0,
+            2979.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9914602041244507
+        }
+      },
+      {
+        "bbox": [
+          219.0,
+          3036.0,
+          1131.0,
+          3111.0
+        ],
+        "confidence": 0.9884241223335266,
+        "polygon": [
+          [
+            219.0,
+            3036.0
+          ],
+          [
+            1131.0,
+            3036.0
+          ],
+          [
+            1131.0,
+            3111.0
+          ],
+          [
+            219.0,
+            3111.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9614137411117554
+        }
+      },
+      {
+        "bbox": [
+          1266.0,
+          3036.0,
+          2177.0,
+          3111.0
+        ],
+        "confidence": 0.999263447523117,
+        "polygon": [
+          [
+            1266.0,
+            3036.0
+          ],
+          [
+            2177.0,
+            3036.0
+          ],
+          [
+            2177.0,
+            3111.0
+          ],
+          [
+            1266.0,
+            3111.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9975448250770569
+        }
+      },
+      {
+        "bbox": [
+          2312.0,
+          3036.0,
+          3218.0,
+          3111.0
+        ],
+        "confidence": 0.9970199942588805,
+        "polygon": [
+          [
+            2312.0,
+            3036.0
+          ],
+          [
+            3218.0,
+            3036.0
+          ],
+          [
+            3218.0,
+            3111.0
+          ],
+          [
+            2312.0,
+            3111.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.990066647529602
+        }
+      },
+      {
+        "bbox": [
+          3369.0,
+          3036.0,
+          4286.0,
+          3111.0
+        ],
+        "confidence": 0.9976722359657286,
+        "polygon": [
+          [
+            3369.0,
+            3036.0
+          ],
+          [
+            4286.0,
+            3036.0
+          ],
+          [
+            4286.0,
+            3111.0
+          ],
+          [
+            3369.0,
+            3111.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9922407865524292
+        }
+      },
+      {
+        "bbox": [
+          219.0,
+          3122.0,
+          1097.0,
+          3180.0
+        ],
+        "confidence": 0.9911280393600463,
+        "polygon": [
+          [
+            219.0,
+            3122.0
+          ],
+          [
+            1097.0,
+            3122.0
+          ],
+          [
+            1097.0,
+            3180.0
+          ],
+          [
+            219.0,
+            3180.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9704267978668213
+        }
+      },
+      {
+        "bbox": [
+          1271.0,
+          3122.0,
+          2149.0,
+          3180.0
+        ],
+        "confidence": 0.9900059640407561,
+        "polygon": [
+          [
+            1271.0,
+            3122.0
+          ],
+          [
+            2149.0,
+            3122.0
+          ],
+          [
+            2149.0,
+            3180.0
+          ],
+          [
+            1271.0,
+            3180.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9666865468025208
+        }
+      },
+      {
+        "bbox": [
+          2312.0,
+          3122.0,
+          3189.0,
+          3180.0
+        ],
+        "confidence": 0.9942332684993743,
+        "polygon": [
+          [
+            2312.0,
+            3122.0
+          ],
+          [
+            3189.0,
+            3122.0
+          ],
+          [
+            3189.0,
+            3180.0
+          ],
+          [
+            2312.0,
+            3180.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9807775616645813
+        }
+      },
+      {
+        "bbox": [
+          3375.0,
+          3122.0,
+          4258.0,
+          3180.0
+        ],
+        "confidence": 0.9922687649726867,
+        "polygon": [
+          [
+            3375.0,
+            3122.0
+          ],
+          [
+            4258.0,
+            3122.0
+          ],
+          [
+            4258.0,
+            3180.0
+          ],
+          [
+            3375.0,
+            3180.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9742292165756226
+        }
+      },
+      {
+        "bbox": [
+          219.0,
+          3197.0,
+          1052.0,
+          3254.0
+        ],
+        "confidence": 0.997417140007019,
+        "polygon": [
+          [
+            219.0,
+            3197.0
+          ],
+          [
+            1052.0,
+            3197.0
+          ],
+          [
+            1052.0,
+            3254.0
+          ],
+          [
+            219.0,
+            3254.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9913904666900635
+        }
+      },
+      {
+        "bbox": [
+          1271.0,
+          3197.0,
+          2104.0,
+          3254.0
+        ],
+        "confidence": 0.9994450867176055,
+        "polygon": [
+          [
+            1271.0,
+            3197.0
+          ],
+          [
+            2104.0,
+            3197.0
+          ],
+          [
+            2104.0,
+            3254.0
+          ],
+          [
+            1271.0,
+            3254.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9981502890586853
+        }
+      },
+      {
+        "bbox": [
+          2312.0,
+          3197.0,
+          3144.0,
+          3254.0
+        ],
+        "confidence": 0.9990029513835906,
+        "polygon": [
+          [
+            2312.0,
+            3197.0
+          ],
+          [
+            3144.0,
+            3197.0
+          ],
+          [
+            3144.0,
+            3254.0
+          ],
+          [
+            2312.0,
+            3254.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.996676504611969
+        }
+      },
+      {
+        "bbox": [
+          3375.0,
+          3197.0,
+          4213.0,
+          3254.0
+        ],
+        "confidence": 0.9907035708427429,
+        "polygon": [
+          [
+            3375.0,
+            3197.0
+          ],
+          [
+            4213.0,
+            3197.0
+          ],
+          [
+            4213.0,
+            3254.0
+          ],
+          [
+            3375.0,
+            3254.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9690119028091431
+        }
+      },
+      {
+        "bbox": [
+          214.0,
+          3266.0,
+          787.0,
+          3340.0
+        ],
+        "confidence": 0.9998924076557159,
+        "polygon": [
+          [
+            214.0,
+            3266.0
+          ],
+          [
+            787.0,
+            3266.0
+          ],
+          [
+            787.0,
+            3340.0
+          ],
+          [
+            214.0,
+            3340.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9996413588523865
+        }
+      },
+      {
+        "bbox": [
+          1266.0,
+          3266.0,
+          1839.0,
+          3340.0
+        ],
+        "confidence": 0.9953481554985046,
+        "polygon": [
+          [
+            1266.0,
+            3266.0
+          ],
+          [
+            1839.0,
+            3266.0
+          ],
+          [
+            1839.0,
+            3340.0
+          ],
+          [
+            1266.0,
+            3340.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9844938516616821
+        }
+      },
+      {
+        "bbox": [
+          2306.0,
+          3266.0,
+          2880.0,
+          3340.0
+        ],
+        "confidence": 0.9999053001403808,
+        "polygon": [
+          [
+            2306.0,
+            3266.0
+          ],
+          [
+            2880.0,
+            3266.0
+          ],
+          [
+            2880.0,
+            3340.0
+          ],
+          [
+            2306.0,
+            3340.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9996843338012695
+        }
+      },
+      {
+        "bbox": [
+          3375.0,
+          3271.0,
+          4072.0,
+          3329.0
+        ],
+        "confidence": 0.9996746122837066,
+        "polygon": [
+          [
+            3375.0,
+            3271.0
+          ],
+          [
+            4072.0,
+            3271.0
+          ],
+          [
+            4072.0,
+            3329.0
+          ],
+          [
+            3375.0,
+            3329.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9989153742790222
+        }
+      },
+      {
+        "bbox": [
+          1844.0,
+          3665.0,
+          2004.0,
+          3720.0
+        ],
+        "confidence": 0.8933078229427337,
+        "polygon": [
+          [
+            1847.0,
+            3665.0
+          ],
+          [
+            2004.0,
+            3679.0
+          ],
+          [
+            2000.0,
+            3720.0
+          ],
+          [
+            1844.0,
+            3706.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.6443594098091125
+        }
+      },
+      {
+        "bbox": [
+          214.0,
+          4240.0,
+          810.0,
+          4354.0
+        ],
+        "confidence": 0.9959363281726836,
+        "polygon": [
+          [
+            214.0,
+            4240.0
+          ],
+          [
+            810.0,
+            4240.0
+          ],
+          [
+            810.0,
+            4354.0
+          ],
+          [
+            214.0,
+            4354.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.986454427242279
+        }
+      },
+      {
+        "bbox": [
+          1282.0,
+          4240.0,
+          2177.0,
+          4354.0
+        ],
+        "confidence": 0.9988403916358948,
+        "polygon": [
+          [
+            1282.0,
+            4240.0
+          ],
+          [
+            2177.0,
+            4240.0
+          ],
+          [
+            2177.0,
+            4354.0
+          ],
+          [
+            1282.0,
+            4354.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9961346387863159
+        }
+      },
+      {
+        "bbox": [
+          2318.0,
+          4240.0,
+          2908.0,
+          4354.0
+        ],
+        "confidence": 0.9983285188674926,
+        "polygon": [
+          [
+            2318.0,
+            4240.0
+          ],
+          [
+            2908.0,
+            4240.0
+          ],
+          [
+            2908.0,
+            4354.0
+          ],
+          [
+            2318.0,
+            4354.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9944283962249756
+        }
+      },
+      {
+        "bbox": [
+          3369.0,
+          4240.0,
+          4269.0,
+          4354.0
+        ],
+        "confidence": 0.998890048265457,
+        "polygon": [
+          [
+            3369.0,
+            4240.0
+          ],
+          [
+            4269.0,
+            4240.0
+          ],
+          [
+            4269.0,
+            4354.0
+          ],
+          [
+            3369.0,
+            4354.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9963001608848572
+        }
+      },
+      {
+        "bbox": [
+          214.0,
+          4411.0,
+          1131.0,
+          4486.0
+        ],
+        "confidence": 0.9998556792736053,
+        "polygon": [
+          [
+            214.0,
+            4411.0
+          ],
+          [
+            1131.0,
+            4411.0
+          ],
+          [
+            1131.0,
+            4486.0
+          ],
+          [
+            214.0,
+            4486.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9995189309120178
+        }
+      },
+      {
+        "bbox": [
+          1271.0,
+          4411.0,
+          2177.0,
+          4486.0
+        ],
+        "confidence": 0.9960827767848968,
+        "polygon": [
+          [
+            1271.0,
+            4411.0
+          ],
+          [
+            2177.0,
+            4411.0
+          ],
+          [
+            2177.0,
+            4486.0
+          ],
+          [
+            1271.0,
+            4486.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9869425892829895
+        }
+      },
+      {
+        "bbox": [
+          2318.0,
+          4411.0,
+          3229.0,
+          4486.0
+        ],
+        "confidence": 0.9979852139949799,
+        "polygon": [
+          [
+            2318.0,
+            4411.0
+          ],
+          [
+            3229.0,
+            4411.0
+          ],
+          [
+            3229.0,
+            4486.0
+          ],
+          [
+            2318.0,
+            4486.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9932840466499329
+        }
+      },
+      {
+        "bbox": [
+          3358.0,
+          4411.0,
+          4269.0,
+          4486.0
+        ],
+        "confidence": 0.9998394429683685,
+        "polygon": [
+          [
+            3358.0,
+            4411.0
+          ],
+          [
+            4269.0,
+            4411.0
+          ],
+          [
+            4269.0,
+            4486.0
+          ],
+          [
+            3358.0,
+            4486.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9994648098945618
+        }
+      },
+      {
+        "bbox": [
+          214.0,
+          4486.0,
+          1102.0,
+          4560.0
+        ],
+        "confidence": 0.9998598635196685,
+        "polygon": [
+          [
+            214.0,
+            4486.0
+          ],
+          [
+            1102.0,
+            4486.0
+          ],
+          [
+            1102.0,
+            4560.0
+          ],
+          [
+            214.0,
+            4560.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9995328783988953
+        }
+      },
+      {
+        "bbox": [
+          3364.0,
+          4486.0,
+          4247.0,
+          4560.0
+        ],
+        "confidence": 0.9996810495853423,
+        "polygon": [
+          [
+            3364.0,
+            4486.0
+          ],
+          [
+            4247.0,
+            4486.0
+          ],
+          [
+            4247.0,
+            4560.0
+          ],
+          [
+            3364.0,
+            4560.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9989368319511414
+        }
+      },
+      {
+        "bbox": [
+          1277.0,
+          4497.0,
+          2143.0,
+          4555.0
+        ],
+        "confidence": 0.9981343090534209,
+        "polygon": [
+          [
+            1277.0,
+            4497.0
+          ],
+          [
+            2143.0,
+            4497.0
+          ],
+          [
+            2143.0,
+            4555.0
+          ],
+          [
+            1277.0,
+            4555.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9937810301780701
+        }
+      },
+      {
+        "bbox": [
+          2323.0,
+          4497.0,
+          3201.0,
+          4555.0
+        ],
+        "confidence": 0.9945625722408293,
+        "polygon": [
+          [
+            2323.0,
+            4497.0
+          ],
+          [
+            3201.0,
+            4497.0
+          ],
+          [
+            3201.0,
+            4555.0
+          ],
+          [
+            2323.0,
+            4555.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9818752408027649
+        }
+      },
+      {
+        "bbox": [
+          214.0,
+          4560.0,
+          1058.0,
+          4635.0
+        ],
+        "confidence": 0.9996614158153534,
+        "polygon": [
+          [
+            214.0,
+            4560.0
+          ],
+          [
+            1058.0,
+            4560.0
+          ],
+          [
+            1058.0,
+            4635.0
+          ],
+          [
+            214.0,
+            4635.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.998871386051178
+        }
+      },
+      {
+        "bbox": [
+          2311.0,
+          4554.0,
+          3162.0,
+          4641.0
+        ],
+        "confidence": 0.9906658768653869,
+        "polygon": [
+          [
+            2311.0,
+            4566.0
+          ],
+          [
+            3161.0,
+            4554.0
+          ],
+          [
+            3162.0,
+            4629.0
+          ],
+          [
+            2313.0,
+            4641.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9688862562179565
+        }
+      },
+      {
+        "bbox": [
+          3369.0,
+          4572.0,
+          4196.0,
+          4629.0
+        ],
+        "confidence": 0.9994146168231963,
+        "polygon": [
+          [
+            3369.0,
+            4572.0
+          ],
+          [
+            4196.0,
+            4572.0
+          ],
+          [
+            4196.0,
+            4629.0
+          ],
+          [
+            3369.0,
+            4629.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.998048722743988
+        }
+      },
+      {
+        "bbox": [
+          219.0,
+          4635.0,
+          1091.0,
+          4709.0
+        ],
+        "confidence": 0.9969248116016387,
+        "polygon": [
+          [
+            219.0,
+            4635.0
+          ],
+          [
+            1091.0,
+            4635.0
+          ],
+          [
+            1091.0,
+            4709.0
+          ],
+          [
+            219.0,
+            4709.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9897493720054626
+        }
+      },
+      {
+        "bbox": [
+          1266.0,
+          4641.0,
+          1839.0,
+          4715.0
+        ],
+        "confidence": 0.9999387562274933,
+        "polygon": [
+          [
+            1266.0,
+            4641.0
+          ],
+          [
+            1839.0,
+            4641.0
+          ],
+          [
+            1839.0,
+            4715.0
+          ],
+          [
+            1266.0,
+            4715.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9997958540916443
+        }
+      },
+      {
+        "bbox": [
+          2318.0,
+          4635.0,
+          3021.0,
+          4709.0
+        ],
+        "confidence": 0.993473595380783,
+        "polygon": [
+          [
+            2318.0,
+            4635.0
+          ],
+          [
+            3021.0,
+            4635.0
+          ],
+          [
+            3021.0,
+            4709.0
+          ],
+          [
+            2318.0,
+            4709.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9782453179359436
+        }
+      },
+      {
+        "bbox": [
+          3364.0,
+          4646.0,
+          3926.0,
+          4704.0
+        ],
+        "confidence": 0.9895802974700927,
+        "polygon": [
+          [
+            3364.0,
+            4646.0
+          ],
+          [
+            3926.0,
+            4646.0
+          ],
+          [
+            3926.0,
+            4704.0
+          ],
+          [
+            3364.0,
+            4704.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9652676582336426
+        }
+      },
+      {
+        "bbox": [
+          2717.0,
+          4944.0,
+          4185.0,
+          5059.0
+        ],
+        "confidence": 0.98410347700119,
+        "polygon": [
+          [
+            2717.0,
+            4944.0
+          ],
+          [
+            4185.0,
+            4944.0
+          ],
+          [
+            4185.0,
+            5059.0
+          ],
+          [
+            2717.0,
+            5059.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9470115900039673
+        }
+      },
+      {
+        "bbox": [
+          2706.0,
+          5110.0,
+          4371.0,
+          5185.0
+        ],
+        "confidence": 0.9958886384963989,
+        "polygon": [
+          [
+            2706.0,
+            5110.0
+          ],
+          [
+            4371.0,
+            5110.0
+          ],
+          [
+            4371.0,
+            5185.0
+          ],
+          [
+            2706.0,
+            5185.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.9862954616546631
+        }
+      },
+      {
+        "bbox": [
+          2706.0,
+          5196.0,
+          4421.0,
+          5271.0
+        ],
+        "confidence": 0.9980881392955779,
+        "polygon": [
+          [
+            2706.0,
+            5196.0
+          ],
+          [
+            4421.0,
+            5196.0
+          ],
+          [
+            4421.0,
+            5271.0
+          ],
+          [
+            2706.0,
+            5271.0
+          ]
+        ],
+        "calibration": {
+          "best_iou": 1.0,
+          "best_ocr_confidence": 0.99362713098526
+        }
+      }
+    ],
+    "extracted": [
+      {
+        "text": "JAPAN",
+        "bbox": [
+          2683.0,
+          264.0,
+          4179.0,
+          539.0
+        ],
+        "confidence": 0.902060329914093,
+        "polygon": [
+          [
+            2683.0,
+            264.0
+          ],
+          [
+            4179.0,
+            264.0
+          ],
+          [
+            4179.0,
+            539.0
+          ],
+          [
+            2683.0,
+            539.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 206,
+          "text_color": [
+            193,
+            65,
+            51
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 5
+        }
+      },
+      {
+        "text": "INFOGRAPHICS ELEMENTS:",
+        "bbox": [
+          523.0,
+          1816.0,
+          3999.0,
+          1971.0
+        ],
+        "confidence": 0.9127508401870728,
+        "polygon": [
+          [
+            523.0,
+            1816.0
+          ],
+          [
+            3999.0,
+            1816.0
+          ],
+          [
+            3999.0,
+            1971.0
+          ],
+          [
+            523.0,
+            1971.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 116,
+          "text_color": [
+            78,
+            95,
+            91
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 22
+        }
+      },
+      {
+        "text": "CONSECTETUR ADIPIS",
+        "bbox": [
+          225.0,
+          2865.0,
+          1131.0,
+          2979.0
+        ],
+        "confidence": 0.9903438091278076,
+        "polygon": [
+          [
+            225.0,
+            2865.0
+          ],
+          [
+            1131.0,
+            2865.0
+          ],
+          [
+            1131.0,
+            2979.0
+          ],
+          [
+            225.0,
+            2979.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 85,
+          "text_color": [
+            190,
+            3,
+            24
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 18
+        }
+      },
+      {
+        "text": "DOLOR IPSUM",
+        "bbox": [
+          1266.0,
+          2865.0,
+          1862.0,
+          2979.0
+        ],
+        "confidence": 0.9911207556724548,
+        "polygon": [
+          [
+            1266.0,
+            2865.0
+          ],
+          [
+            1862.0,
+            2865.0
+          ],
+          [
+            1862.0,
+            2979.0
+          ],
+          [
+            1266.0,
+            2979.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 85,
+          "text_color": [
+            78,
+            76,
+            69
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 11
+        }
+      },
+      {
+        "text": "CONSECTETUR ADIPIS",
+        "bbox": [
+          2318.0,
+          2865.0,
+          3223.0,
+          2979.0
+        ],
+        "confidence": 0.9931806921958923,
+        "polygon": [
+          [
+            2318.0,
+            2865.0
+          ],
+          [
+            3223.0,
+            2865.0
+          ],
+          [
+            3223.0,
+            2979.0
+          ],
+          [
+            2318.0,
+            2979.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 85,
+          "text_color": [
+            190,
+            3,
+            24
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 18
+        }
+      },
+      {
+        "text": "DOLOR IPSUM",
+        "bbox": [
+          3375.0,
+          2865.0,
+          3966.0,
+          2979.0
+        ],
+        "confidence": 0.9914602041244507,
+        "polygon": [
+          [
+            3375.0,
+            2865.0
+          ],
+          [
+            3966.0,
+            2865.0
+          ],
+          [
+            3966.0,
+            2979.0
+          ],
+          [
+            3375.0,
+            2979.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 85,
+          "text_color": [
+            78,
+            76,
+            69
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 11
+        }
+      },
+      {
+        "text": "Duis aute'irure dolor in reprehenderit",
+        "bbox": [
+          219.0,
+          3036.0,
+          1131.0,
+          3111.0
+        ],
+        "confidence": 0.9614137411117554,
+        "polygon": [
+          [
+            219.0,
+            3036.0
+          ],
+          [
+            1131.0,
+            3036.0
+          ],
+          [
+            1131.0,
+            3111.0
+          ],
+          [
+            219.0,
+            3111.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 56,
+          "text_color": [
+            99,
+            97,
+            89
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 38
+        }
+      },
+      {
+        "text": "Duis aute irure dolor in reprehenderit",
+        "bbox": [
+          1266.0,
+          3036.0,
+          2177.0,
+          3111.0
+        ],
+        "confidence": 0.9975448250770569,
+        "polygon": [
+          [
+            1266.0,
+            3036.0
+          ],
+          [
+            2177.0,
+            3036.0
+          ],
+          [
+            2177.0,
+            3111.0
+          ],
+          [
+            1266.0,
+            3111.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 56,
+          "text_color": [
+            100,
+            97,
+            90
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 38
+        }
+      },
+      {
+        "text": "Duis aute irure dolor in reprehenderit",
+        "bbox": [
+          2312.0,
+          3036.0,
+          3218.0,
+          3111.0
+        ],
+        "confidence": 0.990066647529602,
+        "polygon": [
+          [
+            2312.0,
+            3036.0
+          ],
+          [
+            3218.0,
+            3036.0
+          ],
+          [
+            3218.0,
+            3111.0
+          ],
+          [
+            2312.0,
+            3111.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 56,
+          "text_color": [
+            99,
+            96,
+            89
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 38
+        }
+      },
+      {
+        "text": " Duis aute irure dolor in reprehenderit",
+        "bbox": [
+          3369.0,
+          3036.0,
+          4286.0,
+          3111.0
+        ],
+        "confidence": 0.9922407865524292,
+        "polygon": [
+          [
+            3369.0,
+            3036.0
+          ],
+          [
+            4286.0,
+            3036.0
+          ],
+          [
+            4286.0,
+            3111.0
+          ],
+          [
+            3369.0,
+            3111.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 56,
+          "text_color": [
+            99,
+            97,
+            90
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 38
+        }
+      },
+      {
+        "text": "voluptate velit esse cillum dolore eu",
+        "bbox": [
+          219.0,
+          3122.0,
+          1097.0,
+          3180.0
+        ],
+        "confidence": 0.9704267978668213,
+        "polygon": [
+          [
+            219.0,
+            3122.0
+          ],
+          [
+            1097.0,
+            3122.0
+          ],
+          [
+            1097.0,
+            3180.0
+          ],
+          [
+            219.0,
+            3180.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 43,
+          "text_color": [
+            81,
+            78,
+            71
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 37
+        }
+      },
+      {
+        "text": "voluptate velit esse cillum dolore eu",
+        "bbox": [
+          1271.0,
+          3122.0,
+          2149.0,
+          3180.0
+        ],
+        "confidence": 0.9666865468025208,
+        "polygon": [
+          [
+            1271.0,
+            3122.0
+          ],
+          [
+            2149.0,
+            3122.0
+          ],
+          [
+            2149.0,
+            3180.0
+          ],
+          [
+            1271.0,
+            3180.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 43,
+          "text_color": [
+            82,
+            79,
+            72
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 37
+        }
+      },
+      {
+        "text": "voluptate velit esse cillum dolore eu",
+        "bbox": [
+          2312.0,
+          3122.0,
+          3189.0,
+          3180.0
+        ],
+        "confidence": 0.9807775616645813,
+        "polygon": [
+          [
+            2312.0,
+            3122.0
+          ],
+          [
+            3189.0,
+            3122.0
+          ],
+          [
+            3189.0,
+            3180.0
+          ],
+          [
+            2312.0,
+            3180.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 43,
+          "text_color": [
+            81,
+            78,
+            71
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 37
+        }
+      },
+      {
+        "text": "voluptate velit esse cillum dolore eu",
+        "bbox": [
+          3375.0,
+          3122.0,
+          4258.0,
+          3180.0
+        ],
+        "confidence": 0.9742292165756226,
+        "polygon": [
+          [
+            3375.0,
+            3122.0
+          ],
+          [
+            4258.0,
+            3122.0
+          ],
+          [
+            4258.0,
+            3180.0
+          ],
+          [
+            3375.0,
+            3180.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 43,
+          "text_color": [
+            82,
+            79,
+            72
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 37
+        }
+      },
+      {
+        "text": "fugiat nulla pariatur sint occaecat",
+        "bbox": [
+          219.0,
+          3197.0,
+          1052.0,
+          3254.0
+        ],
+        "confidence": 0.9913904666900635,
+        "polygon": [
+          [
+            219.0,
+            3197.0
+          ],
+          [
+            1052.0,
+            3197.0
+          ],
+          [
+            1052.0,
+            3254.0
+          ],
+          [
+            219.0,
+            3254.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 42,
+          "text_color": [
+            81,
+            78,
+            71
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 35
+        }
+      },
+      {
+        "text": "fugiat nulla pariatur sint occaecat",
+        "bbox": [
+          1271.0,
+          3197.0,
+          2104.0,
+          3254.0
+        ],
+        "confidence": 0.9981502890586853,
+        "polygon": [
+          [
+            1271.0,
+            3197.0
+          ],
+          [
+            2104.0,
+            3197.0
+          ],
+          [
+            2104.0,
+            3254.0
+          ],
+          [
+            1271.0,
+            3254.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 42,
+          "text_color": [
+            81,
+            78,
+            71
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 35
+        }
+      },
+      {
+        "text": "fugiat nulla pariatur sint occaecat",
+        "bbox": [
+          2312.0,
+          3197.0,
+          3144.0,
+          3254.0
+        ],
+        "confidence": 0.996676504611969,
+        "polygon": [
+          [
+            2312.0,
+            3197.0
+          ],
+          [
+            3144.0,
+            3197.0
+          ],
+          [
+            3144.0,
+            3254.0
+          ],
+          [
+            2312.0,
+            3254.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 42,
+          "text_color": [
+            81,
+            78,
+            71
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 35
+        }
+      },
+      {
+        "text": "fugiat nulla pariatur sint occaecat",
+        "bbox": [
+          3375.0,
+          3197.0,
+          4213.0,
+          3254.0
+        ],
+        "confidence": 0.9690119028091431,
+        "polygon": [
+          [
+            3375.0,
+            3197.0
+          ],
+          [
+            4213.0,
+            3197.0
+          ],
+          [
+            4213.0,
+            3254.0
+          ],
+          [
+            3375.0,
+            3254.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 42,
+          "text_color": [
+            81,
+            78,
+            71
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 35
+        }
+      },
+      {
+        "text": "cupidatat non proident",
+        "bbox": [
+          214.0,
+          3266.0,
+          787.0,
+          3340.0
+        ],
+        "confidence": 0.9996413588523865,
+        "polygon": [
+          [
+            214.0,
+            3266.0
+          ],
+          [
+            787.0,
+            3266.0
+          ],
+          [
+            787.0,
+            3340.0
+          ],
+          [
+            214.0,
+            3340.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 55,
+          "text_color": [
+            99,
+            96,
+            89
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 22
+        }
+      },
+      {
+        "text": "cupidatat non proident",
+        "bbox": [
+          1266.0,
+          3266.0,
+          1839.0,
+          3340.0
+        ],
+        "confidence": 0.9844938516616821,
+        "polygon": [
+          [
+            1266.0,
+            3266.0
+          ],
+          [
+            1839.0,
+            3266.0
+          ],
+          [
+            1839.0,
+            3340.0
+          ],
+          [
+            1266.0,
+            3340.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 55,
+          "text_color": [
+            98,
+            95,
+            88
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 22
+        }
+      },
+      {
+        "text": "cupidatat non proident",
+        "bbox": [
+          2306.0,
+          3266.0,
+          2880.0,
+          3340.0
+        ],
+        "confidence": 0.9996843338012695,
+        "polygon": [
+          [
+            2306.0,
+            3266.0
+          ],
+          [
+            2880.0,
+            3266.0
+          ],
+          [
+            2880.0,
+            3340.0
+          ],
+          [
+            2306.0,
+            3340.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 55,
+          "text_color": [
+            99,
+            97,
+            90
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 22
+        }
+      },
+      {
+        "text": "cupidatat non proident, sunt",
+        "bbox": [
+          3375.0,
+          3271.0,
+          4072.0,
+          3329.0
+        ],
+        "confidence": 0.9989153742790222,
+        "polygon": [
+          [
+            3375.0,
+            3271.0
+          ],
+          [
+            4072.0,
+            3271.0
+          ],
+          [
+            4072.0,
+            3329.0
+          ],
+          [
+            3375.0,
+            3329.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 43,
+          "text_color": [
+            81,
+            78,
+            71
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 28
+        }
+      },
+      {
+        "text": "XXX",
+        "bbox": [
+          1844.0,
+          3665.0,
+          2004.0,
+          3720.0
+        ],
+        "confidence": 0.6443594098091125,
+        "polygon": [
+          [
+            1847.0,
+            3665.0
+          ],
+          [
+            2004.0,
+            3679.0
+          ],
+          [
+            2000.0,
+            3720.0
+          ],
+          [
+            1844.0,
+            3706.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 41,
+          "text_color": [
+            197,
+            3,
+            18
+          ],
+          "background_color": [
+            233,
+            166,
+            83
+          ],
+          "estimated_chars": 3
+        }
+      },
+      {
+        "text": "DOLOR IPSUM",
+        "bbox": [
+          214.0,
+          4240.0,
+          810.0,
+          4354.0
+        ],
+        "confidence": 0.986454427242279,
+        "polygon": [
+          [
+            214.0,
+            4240.0
+          ],
+          [
+            810.0,
+            4240.0
+          ],
+          [
+            810.0,
+            4354.0
+          ],
+          [
+            214.0,
+            4354.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 85,
+          "text_color": [
+            78,
+            76,
+            69
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 11
+        }
+      },
+      {
+        "text": "CONSECTETUR ADIPIS",
+        "bbox": [
+          1282.0,
+          4240.0,
+          2177.0,
+          4354.0
+        ],
+        "confidence": 0.9961346387863159,
+        "polygon": [
+          [
+            1282.0,
+            4240.0
+          ],
+          [
+            2177.0,
+            4240.0
+          ],
+          [
+            2177.0,
+            4354.0
+          ],
+          [
+            1282.0,
+            4354.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 85,
+          "text_color": [
+            190,
+            3,
+            24
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 18
+        }
+      },
+      {
+        "text": "DOLOR IPSUM",
+        "bbox": [
+          2318.0,
+          4240.0,
+          2908.0,
+          4354.0
+        ],
+        "confidence": 0.9944283962249756,
+        "polygon": [
+          [
+            2318.0,
+            4240.0
+          ],
+          [
+            2908.0,
+            4240.0
+          ],
+          [
+            2908.0,
+            4354.0
+          ],
+          [
+            2318.0,
+            4354.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 85,
+          "text_color": [
+            78,
+            76,
+            69
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 11
+        }
+      },
+      {
+        "text": "CONSECTETUR ADIPIS",
+        "bbox": [
+          3369.0,
+          4240.0,
+          4269.0,
+          4354.0
+        ],
+        "confidence": 0.9963001608848572,
+        "polygon": [
+          [
+            3369.0,
+            4240.0
+          ],
+          [
+            4269.0,
+            4240.0
+          ],
+          [
+            4269.0,
+            4354.0
+          ],
+          [
+            3369.0,
+            4354.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 85,
+          "text_color": [
+            190,
+            3,
+            24
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 18
+        }
+      },
+      {
+        "text": "Duis aute irure dolor in reprehenderit",
+        "bbox": [
+          214.0,
+          4411.0,
+          1131.0,
+          4486.0
+        ],
+        "confidence": 0.9995189309120178,
+        "polygon": [
+          [
+            214.0,
+            4411.0
+          ],
+          [
+            1131.0,
+            4411.0
+          ],
+          [
+            1131.0,
+            4486.0
+          ],
+          [
+            214.0,
+            4486.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 56,
+          "text_color": [
+            98,
+            95,
+            88
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 38
+        }
+      },
+      {
+        "text": "Duis aute irure dolor in reprehenderit",
+        "bbox": [
+          1271.0,
+          4411.0,
+          2177.0,
+          4486.0
+        ],
+        "confidence": 0.9869425892829895,
+        "polygon": [
+          [
+            1271.0,
+            4411.0
+          ],
+          [
+            2177.0,
+            4411.0
+          ],
+          [
+            2177.0,
+            4486.0
+          ],
+          [
+            1271.0,
+            4486.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 56,
+          "text_color": [
+            98,
+            95,
+            89
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 38
+        }
+      },
+      {
+        "text": "Duis aute irure dolor in reprehenderit",
+        "bbox": [
+          2318.0,
+          4411.0,
+          3229.0,
+          4486.0
+        ],
+        "confidence": 0.9932840466499329,
+        "polygon": [
+          [
+            2318.0,
+            4411.0
+          ],
+          [
+            3229.0,
+            4411.0
+          ],
+          [
+            3229.0,
+            4486.0
+          ],
+          [
+            2318.0,
+            4486.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 56,
+          "text_color": [
+            98,
+            95,
+            89
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 38
+        }
+      },
+      {
+        "text": "Duis aute irure dolor in reprehenderit",
+        "bbox": [
+          3358.0,
+          4411.0,
+          4269.0,
+          4486.0
+        ],
+        "confidence": 0.9994648098945618,
+        "polygon": [
+          [
+            3358.0,
+            4411.0
+          ],
+          [
+            4269.0,
+            4411.0
+          ],
+          [
+            4269.0,
+            4486.0
+          ],
+          [
+            3358.0,
+            4486.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 56,
+          "text_color": [
+            98,
+            95,
+            89
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 38
+        }
+      },
+      {
+        "text": "voluptate velit esse cillum dolore eu",
+        "bbox": [
+          214.0,
+          4486.0,
+          1102.0,
+          4560.0
+        ],
+        "confidence": 0.9995328783988953,
+        "polygon": [
+          [
+            214.0,
+            4486.0
+          ],
+          [
+            1102.0,
+            4486.0
+          ],
+          [
+            1102.0,
+            4560.0
+          ],
+          [
+            214.0,
+            4560.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 55,
+          "text_color": [
+            98,
+            96,
+            89
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 37
+        }
+      },
+      {
+        "text": "voluptate velit esse cillum dolore eu",
+        "bbox": [
+          3364.0,
+          4486.0,
+          4247.0,
+          4560.0
+        ],
+        "confidence": 0.9989368319511414,
+        "polygon": [
+          [
+            3364.0,
+            4486.0
+          ],
+          [
+            4247.0,
+            4486.0
+          ],
+          [
+            4247.0,
+            4560.0
+          ],
+          [
+            3364.0,
+            4560.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 55,
+          "text_color": [
+            99,
+            96,
+            90
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 37
+        }
+      },
+      {
+        "text": "voluptate velit esse cillum dolore eu",
+        "bbox": [
+          1277.0,
+          4497.0,
+          2143.0,
+          4555.0
+        ],
+        "confidence": 0.9937810301780701,
+        "polygon": [
+          [
+            1277.0,
+            4497.0
+          ],
+          [
+            2143.0,
+            4497.0
+          ],
+          [
+            2143.0,
+            4555.0
+          ],
+          [
+            1277.0,
+            4555.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 43,
+          "text_color": [
+            82,
+            79,
+            72
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 37
+        }
+      },
+      {
+        "text": "voluptate velit esse cillum dolore eu",
+        "bbox": [
+          2323.0,
+          4497.0,
+          3201.0,
+          4555.0
+        ],
+        "confidence": 0.9818752408027649,
+        "polygon": [
+          [
+            2323.0,
+            4497.0
+          ],
+          [
+            3201.0,
+            4497.0
+          ],
+          [
+            3201.0,
+            4555.0
+          ],
+          [
+            2323.0,
+            4555.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 43,
+          "text_color": [
+            82,
+            79,
+            72
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 37
+        }
+      },
+      {
+        "text": "fugiat nulla pariatur sint occaecat",
+        "bbox": [
+          214.0,
+          4560.0,
+          1058.0,
+          4635.0
+        ],
+        "confidence": 0.998871386051178,
+        "polygon": [
+          [
+            214.0,
+            4560.0
+          ],
+          [
+            1058.0,
+            4560.0
+          ],
+          [
+            1058.0,
+            4635.0
+          ],
+          [
+            214.0,
+            4635.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 56,
+          "text_color": [
+            100,
+            98,
+            91
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 35
+        }
+      },
+      {
+        "text": "fugiat nulla pariatur sint occaecat",
+        "bbox": [
+          2311.0,
+          4554.0,
+          3162.0,
+          4641.0
+        ],
+        "confidence": 0.9688862562179565,
+        "polygon": [
+          [
+            2311.0,
+            4566.0
+          ],
+          [
+            3161.0,
+            4554.0
+          ],
+          [
+            3162.0,
+            4629.0
+          ],
+          [
+            2313.0,
+            4641.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 65,
+          "text_color": [
+            100,
+            98,
+            91
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 35
+        }
+      },
+      {
+        "text": "fugiat nulla pariatur sint occaecat",
+        "bbox": [
+          3369.0,
+          4572.0,
+          4196.0,
+          4629.0
+        ],
+        "confidence": 0.998048722743988,
+        "polygon": [
+          [
+            3369.0,
+            4572.0
+          ],
+          [
+            4196.0,
+            4572.0
+          ],
+          [
+            4196.0,
+            4629.0
+          ],
+          [
+            3369.0,
+            4629.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 42,
+          "text_color": [
+            81,
+            78,
+            71
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 35
+        }
+      },
+      {
+        "text": "cupidatat non proident, sunt officia",
+        "bbox": [
+          219.0,
+          4635.0,
+          1091.0,
+          4709.0
+        ],
+        "confidence": 0.9897493720054626,
+        "polygon": [
+          [
+            219.0,
+            4635.0
+          ],
+          [
+            1091.0,
+            4635.0
+          ],
+          [
+            1091.0,
+            4709.0
+          ],
+          [
+            219.0,
+            4709.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 55,
+          "text_color": [
+            99,
+            97,
+            90
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 36
+        }
+      },
+      {
+        "text": "cupidatat non proident",
+        "bbox": [
+          1266.0,
+          4641.0,
+          1839.0,
+          4715.0
+        ],
+        "confidence": 0.9997958540916443,
+        "polygon": [
+          [
+            1266.0,
+            4641.0
+          ],
+          [
+            1839.0,
+            4641.0
+          ],
+          [
+            1839.0,
+            4715.0
+          ],
+          [
+            1266.0,
+            4715.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 55,
+          "text_color": [
+            99,
+            96,
+            90
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 22
+        }
+      },
+      {
+        "text": "cupidatat non proident, sunt.",
+        "bbox": [
+          2318.0,
+          4635.0,
+          3021.0,
+          4709.0
+        ],
+        "confidence": 0.9782453179359436,
+        "polygon": [
+          [
+            2318.0,
+            4635.0
+          ],
+          [
+            3021.0,
+            4635.0
+          ],
+          [
+            3021.0,
+            4709.0
+          ],
+          [
+            2318.0,
+            4709.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 55,
+          "text_color": [
+            100,
+            97,
+            91
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 29
+        }
+      },
+      {
+        "text": "cupidatat non proident.",
+        "bbox": [
+          3364.0,
+          4646.0,
+          3926.0,
+          4704.0
+        ],
+        "confidence": 0.9652676582336426,
+        "polygon": [
+          [
+            3364.0,
+            4646.0
+          ],
+          [
+            3926.0,
+            4646.0
+          ],
+          [
+            3926.0,
+            4704.0
+          ],
+          [
+            3364.0,
+            4704.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 43,
+          "text_color": [
+            81,
+            78,
+            71
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 23
+        }
+      },
+      {
+        "text": "LOREM PSUM DOLOR ST AME",
+        "bbox": [
+          2717.0,
+          4944.0,
+          4185.0,
+          5059.0
+        ],
+        "confidence": 0.9470115900039673,
+        "polygon": [
+          [
+            2717.0,
+            4944.0
+          ],
+          [
+            4185.0,
+            4944.0
+          ],
+          [
+            4185.0,
+            5059.0
+          ],
+          [
+            2717.0,
+            5059.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 86,
+          "text_color": [
+            159,
+            159,
+            159
+          ],
+          "background_color": [
+            255,
+            255,
+            255
+          ],
+          "estimated_chars": 23
+        }
+      },
+      {
+        "text": "Duis aute irure dolor in reprehenderit in voluptate velit esse",
+        "bbox": [
+          2706.0,
+          5110.0,
+          4371.0,
+          5185.0
+        ],
+        "confidence": 0.9862954616546631,
+        "polygon": [
+          [
+            2706.0,
+            5110.0
+          ],
+          [
+            4371.0,
+            5110.0
+          ],
+          [
+            4371.0,
+            5185.0
+          ],
+          [
+            2706.0,
+            5185.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 56,
+          "text_color": [
+            159,
+            159,
+            159
+          ],
+          "background_color": [
+            255,
+            255,
+            255
+          ],
+          "estimated_chars": 62
+        }
+      },
+      {
+        "text": "cillum dolore eu fugiat nulla pariatur sint occaecat cupidatat",
+        "bbox": [
+          2706.0,
+          5196.0,
+          4421.0,
+          5271.0
+        ],
+        "confidence": 0.99362713098526,
+        "polygon": [
+          [
+            2706.0,
+            5196.0
+          ],
+          [
+            4421.0,
+            5196.0
+          ],
+          [
+            4421.0,
+            5271.0
+          ],
+          [
+            2706.0,
+            5271.0
+          ]
+        ],
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 56,
+          "text_color": [
+            159,
+            159,
+            159
+          ],
+          "background_color": [
+            255,
+            255,
+            255
+          ],
+          "estimated_chars": 62
+        }
+      }
+    ],
+    "full_text": "JAPAN INFOGRAPHICS ELEMENTS: CONSECTETUR ADIPIS DOLOR IPSUM CONSECTETUR ADIPIS DOLOR IPSUM Duis aute'irure dolor in reprehenderit Duis aute irure dolor in reprehenderit Duis aute irure dolor in reprehenderit  Duis aute irure dolor in reprehenderit voluptate velit esse cillum dolore eu voluptate velit esse cillum dolore eu voluptate velit esse cillum dolore eu voluptate velit esse cillum dolore eu fugiat nulla pariatur sint occaecat fugiat nulla pariatur sint occaecat fugiat nulla pariatur sint occaecat fugiat nulla pariatur sint occaecat cupidatat non proident cupidatat non proident cupidatat non proident cupidatat non proident, sunt XXX DOLOR IPSUM CONSECTETUR ADIPIS DOLOR IPSUM CONSECTETUR ADIPIS Duis aute irure dolor in reprehenderit Duis aute irure dolor in reprehenderit Duis aute irure dolor in reprehenderit Duis aute irure dolor in reprehenderit voluptate velit esse cillum dolore eu voluptate velit esse cillum dolore eu voluptate velit esse cillum dolore eu voluptate velit esse cillum dolore eu fugiat nulla pariatur sint occaecat fugiat nulla pariatur sint occaecat fugiat nulla pariatur sint occaecat cupidatat non proident, sunt officia cupidatat non proident cupidatat non proident, sunt. cupidatat non proident. LOREM PSUM DOLOR ST AME Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur sint occaecat cupidatat",
+    "typography": {
+      "font_families": [
+        {
+          "name": "arial.ttf",
+          "count": 45
+        }
+      ],
+      "font_weights": {
+        "normal": 45,
+        "bold": 0
+      },
+      "avg_font_size": 62.31,
+      "styled_regions": 45
+    },
+    "object_links": [
+      {
+        "text_index": 0,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 1,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 2,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 3,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 4,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 5,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 6,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 7,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 8,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 9,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 10,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 11,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 12,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 13,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 14,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 15,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 16,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 17,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 18,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 19,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 20,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 21,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 22,
+        "object_index": -1,
+        "overlap_iou": 0.0159
+      },
+      {
+        "text_index": 23,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 24,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 25,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 26,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 27,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 28,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 29,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 30,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 31,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 32,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 33,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 34,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 35,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 36,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 37,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 38,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 39,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 40,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 41,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 42,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 43,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      },
+      {
+        "text_index": 44,
+        "object_index": -1,
+        "overlap_iou": 0.0
+      }
+    ]
+  },
+  "quality_summary": {
+    "object_count": 9,
+    "face_count": 0,
+    "text_region_count": 45,
+    "ocr_text_count": 45,
+    "linked_text_count": 0,
+    "object_avg_confidence": 0.6826,
+    "text_region_avg_confidence": 0.993,
+    "ocr_avg_confidence": 0.9766,
+    "sam_enabled": true,
+    "sam_available": true,
+    "sam_reason": "ready",
+    "sam_segmented_object_count": 9,
+    "visual_region_count": 9,
+    "uncertain_visual_region_count": 0
+  },
+  "infographic_analysis": {
+    "enabled": true,
+    "mode": "infographic",
+    "icon_cluster_count": 7,
+    "text_region_count": 45,
+    "semantic_focus": "mixed"
+  },
+  "edit_text": [
+    {
+      "bbox": [
+        2683,
+        264,
+        4179,
+        539
+      ],
+      "original": "JAPAN",
+      "translated": "INDIA",
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 206,
+        "text_color": [
+          193,
+          65,
+          51
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 5
+      }
+    },
+    {
+      "bbox": [
+        523,
+        1816,
+        3999,
+        1971
+      ],
+      "original": "INFOGRAPHICS ELEMENTS:",
+      "translated": "GRAPHIC DESIGN ELEMENTS",
+      "style": {
+        "font_family": "arial.ttf",
+        "font_weight": "normal",
+        "font_size": 116,
+        "text_color": [
+          78,
+          95,
+          91
+        ],
+        "background_color": [
+          252,
+          253,
+          248
+        ],
+        "estimated_chars": 22
+      }
+    }
+  ],
+  "edit_plan": {
+    "target_culture": "India",
+    "transformations": [
+      {
+        "original_object": "illustration_japanese_building",
+        "original_type": "object",
+        "target_object": "Hindu temple",
+        "rationale": "Hindu temple is a culturally salient and visually editable substitute for a Japanese building in an Indian context",
+        "confidence": 0.85,
+        "visual_attributes": {
+          "shape": "recognizable local form",
+          "color": "multicolor",
+          "texture": "natural material texture",
+          "context": "placed naturally in a India cultural setting, featuring hindu"
+        }
+      },
+      {
+        "original_object": "silhouette_man_ninja",
+        "original_type": "object",
+        "target_object": "kalaripayattu practitioner",
+        "rationale": "Kalaripayattu practitioner is a culturally salient and visually editable substitute in the context of Japan-inspired infographics adapted for India",
+        "confidence": 0.85,
+        "visual_attributes": {
+          "shape": "recognizable local form",
+          "color": "multicolor",
+          "texture": "natural material texture",
+          "context": "placed naturally in a India cultural setting, featuring kalaripayattu"
+        }
+      },
+      {
+        "original_object": "there_red_origami",
+        "original_type": "object",
+        "target_object": "diya lamp",
+        "rationale": "Diya lamp is a culturally salient and visually editable object in the context of India, making it a suitable substitute for the original object",
+        "confidence": 0.85,
+        "visual_attributes": {
+          "shape": "recognizable local form",
+          "color": "multicolor",
+          "texture": "natural material texture",
+          "context": "placed naturally in a India cultural setting, featuring diya"
+        }
+      },
+      {
+        "original_object": "person_kimono_standing",
+        "original_type": "object",
+        "target_object": "person_sari_standing",
+        "rationale": "The sari is a traditional and culturally salient garment in India, making it a suitable substitute for the kimono in this context",
+        "confidence": 0.85,
+        "visual_attributes": {
+          "shape": "recognizable local form",
+          "color": "multicolor",
+          "texture": "natural material texture",
+          "context": "placed naturally in a India cultural setting, featuring person"
+        }
+      },
+      {
+        "original_object": "there_red_origami",
+        "original_type": "object",
+        "target_object": "diya lamp",
+        "rationale": "The diya lamp is a culturally salient and visually editable object in the context of India, making it a suitable substitute for the origami object in the Japan infographics elements scene.",
+        "confidence": 0.85,
+        "visual_attributes": {
+          "shape": "recognizable local form",
+          "color": "multicolor",
+          "texture": "natural material texture",
+          "context": "placed naturally in a India cultural setting, featuring diya"
+        }
+      },
+      {
+        "original_object": "there_plate_sushi",
+        "original_type": "object",
+        "target_object": "thali dish",
+        "rationale": "Thali dish is a commonly recognized and culturally salient object in India that fits well in the given scene context",
+        "confidence": 0.85,
+        "visual_attributes": {
+          "shape": "recognizable local form",
+          "color": "multicolor",
+          "texture": "natural material texture",
+          "context": "placed naturally in a India cultural setting, featuring thali"
+        }
+      }
+    ],
+    "preservations": [
+      {
+        "original_object": "there_man_holding",
+        "rationale": "Infographic mode: preserving COCO-style object to avoid semantic drift."
+      },
+      {
+        "original_object": "red_fan",
+        "rationale": "Infographic mode: preserving COCO-style object to avoid semantic drift."
+      },
+      {
+        "original_object": "there_potted_plant",
+        "rationale": "Infographic mode: preserving COCO-style object to avoid semantic drift."
+      }
+    ],
+    "edit_text": [
+      {
+        "bbox": [
+          2683,
+          264,
+          4179,
+          539
+        ],
+        "original": "JAPAN",
+        "translated": "INDIA",
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 206,
+          "text_color": [
+            193,
+            65,
+            51
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 5
+        }
+      },
+      {
+        "bbox": [
+          523,
+          1816,
+          3999,
+          1971
+        ],
+        "original": "INFOGRAPHICS ELEMENTS:",
+        "translated": "GRAPHIC DESIGN ELEMENTS",
+        "style": {
+          "font_family": "arial.ttf",
+          "font_weight": "normal",
+          "font_size": 116,
+          "text_color": [
+            78,
+            95,
+            91
+          ],
+          "background_color": [
+            252,
+            253,
+            248
+          ],
+          "estimated_chars": 22
+        }
+      }
+    ],
+    "region_replace": [],
+    "scene_adaptation": {
+      "scene": "Fort",
+      "elements": [
+        "Fort details",
+        "India local context"
+      ],
+      "lighting": "natural",
+      "style": "vibrant",
+      "override_mode": "none",
+      "override_reason": "localized_object_transforms_present",
+      "consistency_graph": {
+        "nodes": [
+          {
+            "id": "obj:hindu temple",
+            "label": "Hindu temple",
+            "culture": "India",
+            "category": "object"
+          },
+          {
+            "id": "obj:kalaripayattu practitioner",
+            "label": "kalaripayattu practitioner",
+            "culture": "India",
+            "category": "object"
+          },
+          {
+            "id": "obj:diya lamp",
+            "label": "diya lamp",
+            "culture": "India",
+            "category": "object"
+          },
+          {
+            "id": "obj:person sari standing",
+            "label": "person_sari_standing",
+            "culture": "India",
+            "category": "object"
+          },
+          {
+            "id": "obj:diya lamp",
+            "label": "diya lamp",
+            "culture": "India",
+            "category": "object"
+          },
+          {
+            "id": "obj:thali dish",
+            "label": "thali dish",
+            "culture": "India",
+            "category": "object"
+          }
+        ],
+        "edges": [
+          {
+            "source": "obj:hindu temple",
+            "target": "obj:kalaripayattu practitioner",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:hindu temple",
+            "target": "obj:diya lamp",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:hindu temple",
+            "target": "obj:person sari standing",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:hindu temple",
+            "target": "obj:diya lamp",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:hindu temple",
+            "target": "obj:thali dish",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:kalaripayattu practitioner",
+            "target": "obj:diya lamp",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:kalaripayattu practitioner",
+            "target": "obj:person sari standing",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:kalaripayattu practitioner",
+            "target": "obj:diya lamp",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:kalaripayattu practitioner",
+            "target": "obj:thali dish",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:diya lamp",
+            "target": "obj:person sari standing",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:diya lamp",
+            "target": "obj:diya lamp",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:diya lamp",
+            "target": "obj:thali dish",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:person sari standing",
+            "target": "obj:diya lamp",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:person sari standing",
+            "target": "obj:thali dish",
+            "relation": "same_target_culture"
+          },
+          {
+            "source": "obj:diya lamp",
+            "target": "obj:thali dish",
+            "relation": "same_target_culture"
+          }
+        ]
+      }
+    }
+  }
+}

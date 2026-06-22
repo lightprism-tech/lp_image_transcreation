@@ -1,33 +1,30 @@
 from pathlib import Path
-from typing import Any, Dict
 
-import yaml
+from src.utilities.yaml_prompts import (
+    get_prompt as _get_prompt,
+    get_prompt_dict as _get_prompt_dict,
+    get_prompt_list as _get_prompt_list,
+    load_prompts_from_yaml,
+)
 
 _PROMPT_FILE = Path(__file__).resolve().parent / "config" / "realization.yaml"
-
-
-def _load_yaml(path: Path) -> Dict[str, Any]:
-    with open(path, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f) or {}
-
-
-_PROMPTS = _load_yaml(_PROMPT_FILE).get("prompts", {})
+_PROMPTS = load_prompts_from_yaml(_PROMPT_FILE)
 
 
 def get_prompt(path: str, default: str = "") -> str:
-    node: Any = _PROMPTS
-    for key in (path or "").split("."):
-        if not isinstance(node, dict):
-            return default
-        node = node.get(key)
-    return str(node) if isinstance(node, str) else default
+    return _get_prompt(_PROMPTS, path, default)
+
+
+def require_prompt(path: str) -> str:
+    value = get_prompt(path)
+    if not str(value).strip():
+        raise KeyError(f"Missing required realization prompt: {path}")
+    return str(value).strip()
 
 
 def get_prompt_list(path: str, default: list | None = None) -> list:
-    default = default or []
-    node: Any = _PROMPTS
-    for key in (path or "").split("."):
-        if not isinstance(node, dict):
-            return list(default)
-        node = node.get(key)
-    return list(node) if isinstance(node, list) else list(default)
+    return _get_prompt_list(_PROMPTS, path, default)
+
+
+def get_prompt_dict(path: str, default: dict | None = None) -> dict:
+    return _get_prompt_dict(_PROMPTS, path, default)

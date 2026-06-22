@@ -1,0 +1,28 @@
+[
+  {
+    "input": "japan.png",
+    "selected": [
+      "Saree",
+      "Saree",
+      "Amritsari kulcha",
+      "Himalayas"
+    ],
+    "score": 0.0
+  },
+  {
+    "input": "japan.png",
+    "selected": [
+      "Saree",
+      "Sherwani"
+    ],
+    "score": 0.0
+  },
+  {
+    "input": "japan.png",
+    "selected": [
+      "Saree",
+      "Sherwani"
+    ],
+    "score": 0.0
+  }
+]

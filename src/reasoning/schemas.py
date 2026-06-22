@@ -47,6 +47,14 @@ class Transformation(BaseModel):
     rationale: str
     confidence: float
     visual_attributes: Dict[str, str] = Field(default_factory=dict)
+    object_id: Optional[int] = None
+    bbox: Optional[List[int]] = None
+    placement: Optional[str] = None
+    size: Optional[str] = None
+    polygon: Optional[List[Any]] = None
+    segmentation: Optional[Dict[str, Any]] = None
+    edit_region: Optional[Dict[str, Any]] = None
+    detector_bbox: Optional[List[int]] = None
 
 class Preservation(BaseModel):
     original_object: str

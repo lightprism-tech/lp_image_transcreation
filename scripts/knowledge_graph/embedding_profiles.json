@@ -1,0 +1,316 @@
+{
+  "description": "Multi-view embedding profiles for transcreation similarity. Aliases map long graph labels to canonical profile keys.",
+  "config": {
+    "view_names": ["semantic", "visual", "functional"],
+    "view_weights": {
+      "semantic": 0.45,
+      "visual": 0.35,
+      "functional": 0.20
+    },
+    "combined_text_separator": " | "
+  },
+  "profiles": {
+    "burger": {
+      "semantic": "American handheld fast-food burger, standalone casual meal, bun with patty and fillings, youth and street advertising",
+      "visual": "round layered sandwich, sesame bun, visible filling stack, handheld single portion",
+      "functional": "handheld standalone meal, individual serving, fast food and street food context, replaceable object-level food icon"
+    },
+    "hot_dog": {
+      "semantic": "American handheld hot dog in bun, casual fast food and street vendor snack",
+      "visual": "elongated bun, sausage center, handheld portable shape",
+      "functional": "handheld standalone snack meal, individual serving, street food context"
+    },
+    "pizza": {
+      "semantic": "Western fast food pizza slice or pie, casual shared or individual meal",
+      "visual": "triangular slice or round pie, cheese and toppings, handheld or plate",
+      "functional": "handheld or plate casual meal, fast food advertising context"
+    },
+    "vada_pav": {
+      "semantic": "Indian Maharashtra street food vada pav, spiced potato fritter in bread roll, youth and vendor culture",
+      "visual": "round pav bun, golden fried vada, green chutney, handheld street snack",
+      "functional": "handheld standalone snack meal, individual portion, street food and casual ad context"
+    },
+    "kathi_roll": {
+      "semantic": "Indian Kolkata street kathi roll, paratha wrap with spiced filling, portable lunch",
+      "visual": "cylindrical wrap, layered paratha, visible filling at ends, handheld",
+      "functional": "handheld portable meal, street food, casual youth advertising substitute for burger or wrap"
+    },
+    "aloo_tikki_burger": {
+      "semantic": "Indian localized burger-style snack, bun with spiced potato tikki patty, brand localization fast food",
+      "visual": "burger silhouette, bun layers, round patty, handheld western-shaped Indian food",
+      "functional": "handheld standalone meal, fast food localization, high visual parity with burger ads"
+    },
+    "pav_bhaji": {
+      "semantic": "Indian Mumbai street pav bhaji, buttered pav with spiced vegetable mash, stall food",
+      "visual": "plate with bhaji and pav rolls, mashed vegetables, street stall presentation",
+      "functional": "plate-based street snack, weaker burger substitute, shared stall serving"
+    },
+    "samosa": {
+      "semantic": "Indian fried samosa snack, triangular pastry with spiced filling, street vendor food",
+      "visual": "triangular fried pastry, golden crust, handheld snack size",
+      "functional": "handheld snack, street food, moderate substitute for western handheld icons"
+    },
+    "chapati": {
+      "semantic": "Indian daily flatbread chapati, home meal component, not a standalone handheld fast food item",
+      "visual": "round flat bread, thin disc, plate or stack presentation",
+      "functional": "meal component flatbread, shared plate serving, home and family meal context"
+    },
+    "thali": {
+      "semantic": "Indian full thali plate meal with multiple curries and breads, restaurant or home dining",
+      "visual": "round steel platter, multiple small bowls, variety of colors, not handheld",
+      "functional": "full plate meal, shared or restaurant serving, poor object-level burger substitute"
+    },
+    "dosa": {
+      "semantic": "South Indian dosa crepe, breakfast and street food, crispy rice batter wrap",
+      "visual": "large thin crepe, golden crisp surface, cone or roll on plate",
+      "functional": "standalone meal on plate, street food breakfast, not western bun shape"
+    },
+    "idli": {
+      "semantic": "South Indian steamed idli, breakfast snack, white round rice cakes",
+      "visual": "small white round cakes, stacked or plated, soft texture",
+      "functional": "small portion snack meal, breakfast context, not handheld western fast food"
+    },
+    "masala_dosa": {
+      "semantic": "South Indian masala dosa breakfast crepe, crispy rice batter with potato masala filling",
+      "visual": "large thin golden crepe folded on plate with chutney sambar, breakfast spread",
+      "functional": "plated standalone breakfast meal, western pancake and crepe substitute"
+    },
+    "uttapam": {
+      "semantic": "South Indian uttapam thick rice pancake breakfast, vegetable toppings on griddle cake",
+      "visual": "round thick pancake with onion tomato chili toppings on plate, golden brown surface",
+      "functional": "plated breakfast meal, high visual parity with western pancakes on plate"
+    },
+    "poha": {
+      "semantic": "Indian poha breakfast, flattened rice with peas peanuts and turmeric on plate",
+      "visual": "yellow flattened rice pile on plate with green peas and peanuts",
+      "functional": "plated breakfast meal, hash brown and breakfast plate substitute"
+    },
+    "medu_vada": {
+      "semantic": "South Indian medu vada fried lentil donut, breakfast side with sambar chutney",
+      "visual": "golden brown ring shaped fritters on plate, crispy fried texture",
+      "functional": "fried breakfast side, sausage and protein side substitute on breakfast plate"
+    },
+    "aloo_paratha": {
+      "semantic": "North Indian aloo paratha stuffed potato flatbread breakfast with curd pickle",
+      "visual": "golden stuffed flatbread rounds on plate with butter or curd",
+      "functional": "plated breakfast bread item, pancake stack and hash brown plate substitute"
+    },
+    "filter_coffee": {
+      "semantic": "South Indian filter coffee in steel tumbler davara, frothy milk coffee breakfast drink",
+      "visual": "metal tumbler and davara set, dark coffee with foam, morning beverage",
+      "functional": "breakfast beverage cup, tea and coffee mug substitute in food scenes"
+    },
+    "masala_chai": {
+      "semantic": "Indian masala chai spiced milk tea, roadside stall breakfast beverage",
+      "visual": "glass or kulhad cup with amber milky tea and steam",
+      "functional": "hot beverage in cup, breakfast tea substitute"
+    },
+    "indian_breakfast_dhaba": {
+      "semantic": "Indian breakfast dhaba roadside eatery, morning food counter with plates and kitchen",
+      "visual": "busy food stall counter, steel plates, morning light, casual dining",
+      "functional": "breakfast food venue backdrop, western diner and kitchen scene substitute"
+    },
+    "biryani": {
+      "semantic": "Indian spiced biryani rice dish, celebration and restaurant meal",
+      "visual": "rice with saffron color, meat or veg pieces, bowl or handi presentation",
+      "functional": "bowl standalone meal, restaurant context, not handheld sandwich"
+    },
+    "japanese_traditional_clothing": {
+      "semantic": "Japanese traditional clothing kimono yukata hakama, festival formal and cultural dress",
+      "visual": "wrapped robe wide sleeves obi sash patterned silk fabric",
+      "functional": "full body traditional garment; India transcreation maps to saree sherwani lehenga salwar kameez"
+    },
+    "kimono": {
+      "semantic": "Japanese traditional kimono robe, festival and formal cultural dress",
+      "visual": "wide sleeves, wrapped robe, obi sash, elegant fabric patterns",
+      "functional": "traditional full-body garment; India transcreation substitute saree or lehenga"
+    },
+    "yukata": {
+      "semantic": "Japanese summer yukata cotton kimono, festival and casual traditional dress",
+      "visual": "light cotton robe, simpler patterns, obi sash, festival wear",
+      "functional": "casual traditional Japanese garment; India transcreation maps to saree or kurta"
+    },
+    "hakama": {
+      "semantic": "Japanese hakama pleated traditional trousers or skirt, formal ceremony dress",
+      "visual": "wide pleated legs, waist tie, formal dark or patterned fabric",
+      "functional": "formal Japanese lower garment; India transcreation maps to sherwani or dhoti kurta"
+    },
+    "saree": {
+      "semantic": "Indian saree draped garment, festive wedding and family formal dress",
+      "visual": "six yard draped fabric, pallu over shoulder, rich silk or cotton",
+      "functional": "traditional draped clothing, festival wedding context, Japan kimono yukata equivalent"
+    },
+    "lehenga": {
+      "semantic": "Indian bridal lehenga skirt blouse and dupatta, wedding festive dress",
+      "visual": "long embroidered skirt, choli blouse, dupatta drape, jewel tones",
+      "functional": "festive Indian women's formal wear, kimono festival dress equivalent"
+    },
+    "salwar_kameez": {
+      "semantic": "Indian salwar kameez tunic and trousers, everyday and festive family wear",
+      "visual": "kameez tunic, salwar trousers, dupatta scarf optional",
+      "functional": "versatile Indian women's clothing, casual Japan yukata equivalent"
+    },
+    "sherwani": {
+      "semantic": "Indian men's sherwani formal coat, wedding and celebration attire",
+      "visual": "long embroidered coat, tailored fit, festive colors",
+      "functional": "formal traditional menswear, wedding ceremony clothing"
+    },
+    "kurta": {
+      "semantic": "Indian kurta tunic, casual and festive family wear",
+      "visual": "collarless tunic, straight cut, cotton or silk fabric",
+      "functional": "casual traditional top, festival and family scenes"
+    },
+    "paper_lantern": {
+      "semantic": "Japanese festival paper lantern, warm hanging decorative light",
+      "visual": "glowing paper sphere or cylinder, hanging string, warm orange light",
+      "functional": "festival lighting decoration, small object replacement, pairs with diya in India"
+    },
+    "diya": {
+      "semantic": "Indian clay diya oil lamp, Diwali and festival warm lighting",
+      "visual": "small clay lamp, visible flame, warm golden glow",
+      "functional": "festival lighting accent, tabletop or floor placement, lantern equivalent"
+    },
+    "marigold_garland": {
+      "semantic": "Indian marigold flower garland, wedding and festival floral decoration",
+      "visual": "orange marigold flowers, strung garland, dense floral texture",
+      "functional": "festive floral decoration, sakura and cherry blossom equivalent"
+    },
+    "cherry_blossom": {
+      "semantic": "Japanese sakura cherry blossom, spring festival floral branches",
+      "visual": "pink petals on branches, delicate spring flowers, light airy composition",
+      "functional": "decorative floral element, festival background, maps to marigold garlands in India"
+    },
+    "rangoli": {
+      "semantic": "Indian rangoli floor art, colorful powder patterns at entrance",
+      "visual": "geometric floral floor pattern, bright powder colors, flat decoration",
+      "functional": "home and festival floor decoration, non-hanging floral substitute"
+    },
+    "torii_gate": {
+      "semantic": "Japanese Shinto torii gate, red shrine entrance, religious cultural landmark",
+      "visual": "two red pillars, curved top lintel, vermillion paint, outdoor shrine",
+      "functional": "religious architecture gateway, high sensitivity, requires safe India substitute"
+    },
+    "temple": {
+      "semantic": "Indian temple religious architecture, dome or spire worship building",
+      "visual": "stone temple facade, dome gopuram or shikhara, sacred entrance",
+      "functional": "religious worship building, high sensitivity, human review for marketing"
+    },
+    "mandap": {
+      "semantic": "Indian wedding mandap pavilion, ceremonial canopy with pillars",
+      "visual": "four pillar canopy, fabric drapes, marigold decoration, outdoor ceremony",
+      "functional": "ceremonial structure, wedding festival, medium-risk architecture substitute"
+    },
+    "decorative_festival_arch": {
+      "semantic": "Decorated Indian festival arch or courtyard entrance, non-religious celebratory backdrop",
+      "visual": "fabric draped arch, flowers and lights, marketing-safe festive frame",
+      "functional": "safe visual backdrop, festival ad, torii replacement without temple worship"
+    },
+    "sushi_plate": {
+      "semantic": "Japanese sushi plate, rice and fish presentation, restaurant meal",
+      "visual": "rectangular plate, rice blocks, fish slices, minimalist arrangement",
+      "functional": "plated standalone meal, restaurant context, maps to dosa or thali in India"
+    },
+    "ramen_bowl": {
+      "semantic": "Japanese ramen noodle bowl, broth and toppings, casual street meal",
+      "visual": "deep bowl, noodles, broth surface, chopsticks optional",
+      "functional": "bowl standalone meal, street food, maps to Indian noodle or curry bowl"
+    },
+    "indian_flag": {
+      "semantic": "Indian national flag Ashoka Chakra tricolor, civic and patriotic symbol, handheld or pole outdoors",
+      "visual": "horizontal saffron white green stripes, navy chakra center, fabric folds and fly edges",
+      "functional": "national flag object for localized bbox replacement, preserve scale and placement in scene"
+    },
+    "american_flag": {
+      "semantic": "United States national flag stars and stripes, patriotic symbol, waving outdoors",
+      "visual": "rectangular field, blue canton with white stars, red white stripes, fabric texture",
+      "functional": "source flag for transcreation to target culture flag, bbox-localized fabric replacement"
+    },
+    "japanese_flag": {
+      "semantic": "Japanese Hinomaru national flag, white field red disc, civic handheld or pole display",
+      "visual": "white background, centered crimson circle, smooth fabric wave folds",
+      "functional": "national flag icon for culture swap, maintain original bbox and perspective"
+    },
+    "peacock": {
+      "semantic": "Indian national bird peacock, symbolic animal in garden or celebration",
+      "visual": "iridescent blue green plumage, fanned tail feathers, ornate bird",
+      "functional": "symbolic animal replacement, decorative or background fauna"
+    },
+    "pret": {
+      "semantic": "Indian folklore pret spirit, ethereal festive night figure",
+      "visual": "pale humanoid spirit, mist-like translucent body",
+      "functional": "mythology symbol, Halloween ghost substitute in Indian context"
+    }
+  },
+  "aliases": {
+    "burger": "burger",
+    "hot dog": "hot_dog",
+    "pizza": "pizza",
+    "vada pav": "vada_pav",
+    "kathi roll": "kathi_roll",
+    "kathi roll kolkata street wrap": "kathi_roll",
+    "aloo tikki burger": "aloo_tikki_burger",
+    "chaat aloo tikki varanasi lane": "aloo_tikki_burger",
+    "pav bhaji": "pav_bhaji",
+    "samosa": "samosa",
+    "chapati": "chapati",
+    "thali plate": "thali",
+    "thali platter": "thali",
+    "dosa": "dosa",
+    "idli": "idli",
+    "masala dosa": "masala_dosa",
+    "uttapam": "uttapam",
+    "poha": "poha",
+    "medu vada": "medu_vada",
+    "aloo paratha": "aloo_paratha",
+    "filter coffee": "filter_coffee",
+    "masala chai": "masala_chai",
+    "indian breakfast dhaba": "indian_breakfast_dhaba",
+    "biryani": "biryani",
+    "hyderabadi biryani dum sealed": "biryani",
+    "japanese traditional clothing": "japanese_traditional_clothing",
+    "japanese_traditional_clothing": "japanese_traditional_clothing",
+    "kimono": "japanese_traditional_clothing",
+    "yukata": "yukata",
+    "hakama": "hakama",
+    "obi": "japanese_traditional_clothing",
+    "woman kimono": "japanese_traditional_clothing",
+    "woman_kimono": "japanese_traditional_clothing",
+    "araffe woman kimono": "japanese_traditional_clothing",
+    "araffe_woman_kimono": "japanese_traditional_clothing",
+    "woman in kimono": "japanese_traditional_clothing",
+    "woman_in_kimono": "japanese_traditional_clothing",
+    "saree": "saree",
+    "lehenga": "lehenga",
+    "bridal lehenga": "lehenga",
+    "salwar kameez": "salwar_kameez",
+    "salwar_kameez": "salwar_kameez",
+    "banarasi silk saree brocade wedding": "saree",
+    "sherwani": "sherwani",
+    "kurta": "kurta",
+    "kurta pajama": "kurta",
+    "paper lantern": "paper_lantern",
+    "diya": "diya",
+    "marigold garland": "marigold_garland",
+    "cherry blossom": "cherry_blossom",
+    "sakura": "cherry_blossom",
+    "rangoli": "rangoli",
+    "torii gate": "torii_gate",
+    "temple": "temple",
+    "mandap": "mandap",
+    "wedding mandap": "mandap",
+    "decorative festival arch": "decorative_festival_arch",
+    "sushi plate": "sushi_plate",
+    "ramen bowl": "ramen_bowl",
+    "peacock": "peacock",
+    "pret": "pret",
+    "indian flag": "indian_flag",
+    "india flag": "indian_flag",
+    "american flag": "american_flag",
+    "united states flag": "american_flag",
+    "usa flag": "american_flag",
+    "us flag": "american_flag",
+    "japanese flag": "japanese_flag",
+    "japan flag": "japanese_flag",
+    "hinomaru": "japanese_flag"
+  }
+}
